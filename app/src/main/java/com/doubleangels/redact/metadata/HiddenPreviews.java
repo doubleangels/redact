@@ -14,6 +14,7 @@ import androidx.exifinterface.media.ExifInterface;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -150,7 +151,14 @@ public final class HiddenPreviews {
     /** The EXIF IFD1 thumbnail, which {@link ExifInterface} finds in every format it reads. */
     private static void exifThumbnail(@NonNull FileInputStream in, @NonNull Collector found) {
         try {
-            ExifInterface exif = new ExifInterface(in.getFD());
+            // From a stream, not the descriptor: given a descriptor, ExifInterface reads the
+            // thumbnail later through a copy of it that it has already closed.
+            ExifInterface exif = new ExifInterface(new java.io.BufferedInputStream(new FilterInputStream(in) {
+                @Override
+                public void close() {
+                    // The caller still needs the file.
+                }
+            }, 64 * 1024));
             if (!exif.hasThumbnail()) {
                 return;
             }
