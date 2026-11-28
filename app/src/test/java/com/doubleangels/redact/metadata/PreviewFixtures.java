@@ -116,13 +116,14 @@ final class PreviewFixtures {
         ByteArrayOutputStream tiff = new ByteArrayOutputStream();
         // Header, big-endian, IFD0 at 8.
         write(tiff, 'M', 'M', 0, 42, 0, 0, 0, 8);
-        // IFD0: no entries, next IFD (IFD1) at 14.
-        write(tiff, 0, 0);
-        u32(tiff, 14);
-        // IFD1 at 14: three entries, then next = 0, then the thumbnail at 14 + 2 + 36 + 4 = 56.
+        // IFD0: one entry (ExifInterface stops at an empty IFD0), next IFD (IFD1) at 26.
+        write(tiff, 0, 1);
+        entry(tiff, 0x0112, 3, 1, 1 << 16);           // Orientation: normal
+        u32(tiff, 26);
+        // IFD1 at 26: three entries, then next = 0, then the thumbnail at 26 + 2 + 36 + 4 = 68.
         write(tiff, 0, 3);
         entry(tiff, 0x0103, 3, 1, 6 << 16);           // Compression: JPEG (SHORT, left-justified)
-        entry(tiff, 0x0201, 4, 1, 56);                // JPEGInterchangeFormat
+        entry(tiff, 0x0201, 4, 1, 68);                // JPEGInterchangeFormat
         entry(tiff, 0x0202, 4, 1, thumbnail.length);  // JPEGInterchangeFormatLength
         u32(tiff, 0);
         tiff.write(thumbnail, 0, thumbnail.length);

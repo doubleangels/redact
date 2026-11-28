@@ -170,7 +170,7 @@ public final class OriginalReplacer {
             writeAndCheck(cleanCopy, original, cleanHash);
         } catch (IOException | RuntimeException e) {
             SentryManager.logEvent("clean", "Writing the clean version over an original failed: "
-                    + SentryManager.errorType(e) + ".");
+                    + e.getClass().getSimpleName() + ".");
             return report(putBack(original, cleanCopy, backup, note, backupHash, mime));
         }
         removeBackup(backup, note);
@@ -196,7 +196,7 @@ public final class OriginalReplacer {
             } catch (IOException | RuntimeException saveFailed) {
                 // The backup stays in private storage; the next start tries again (recover).
                 SentryManager.logEvent("clean", "An original's backup could not be saved as a new file: "
-                        + SentryManager.errorType(saveFailed) + ".");
+                        + saveFailed.getClass().getSimpleName() + ".");
             }
             return new Result(original, cleanCopy, Outcome.BACKUP_SAVED, REASON_WRITE_FAILED);
         }
@@ -233,7 +233,7 @@ public final class OriginalReplacer {
                 }
             } catch (IOException | RuntimeException e) {
                 SentryManager.logEvent("clean", "A leftover original backup could not be sorted out: "
-                        + SentryManager.errorType(e) + ".");
+                        + e.getClass().getSimpleName() + ".");
             }
         }
         // A backup without a note was cut off before its note was written: the original was
@@ -440,7 +440,7 @@ public final class OriginalReplacer {
             } catch (RuntimeException e) {
                 // Android keeps its own date; the photo may move to the day it was cleaned.
                 SentryManager.logEvent("clean", "The gallery date of a replaced original could not be kept: "
-                        + SentryManager.errorType(e) + ".");
+                        + e.getClass().getSimpleName() + ".");
             }
         }
     }
