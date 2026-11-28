@@ -854,6 +854,19 @@ final class ImageCleaner {
                 rebuildFailed = true;
             }
         }
+        if (isTiffSpec(outputFormat) && TiffContainerMetadata.isTiff(source)) {
+            // Rebuilt IFD by IFD with the raw or picture data byte for byte. A DNG it can't
+            // rebuild is re-encoded as a JPEG below, as before; a TIFF Android can't decode fails.
+            try {
+                TiffContainerMetadata.rebuild(source, target, neutralIcc);
+                countPicturePath(fromPixels, "rebuilt");
+                return outputFormat;
+            } catch (IOException | RuntimeException e) {
+                SentryManager.logEvent("image", "The TIFF or DNG could not be rebuilt without its metadata, so the app is re-encoding it: "
+                        + e.getClass().getSimpleName() + ".");
+                rebuildFailed = true;
+            }
+        }
         if (".gif".equalsIgnoreCase(outputFormat.extension) && GifContainerMetadata.isGif(source)) {
             // Rebuilt block by block, which keeps every frame, its timing and transparency.
             try {
@@ -919,6 +932,11 @@ final class ImageCleaner {
     static String withExtension(@NonNull String name, @NonNull String extension) {
         int dot = name.lastIndexOf('.');
         return (dot > 0 ? name.substring(0, dot) : name) + extension;
+    }
+
+    private static boolean isTiffSpec(@NonNull FormatConverter.ImageFormatSpec spec) {
+        String ext = spec.extension.toLowerCase(Locale.ROOT);
+        return ext.equals(".dng") || ext.equals(".tif") || ext.equals(".tiff");
     }
 
     @NonNull

@@ -9,7 +9,7 @@ Plans for features that aren't built yet. Each one lists its phases, what's done
 | [Clean Presets](clean-presets.md) | One choice that sets Clean's keep options for a purpose | Small to medium | Done |
 | [Video Censor](video-censor.md) | Black, Pixelate and Blur for fixed and moving areas of a video | Large | Built (device checks left) |
 | [Video Tracking](video-tracking.md) | Track a drawn area through a video and suggest faces, on the phone | Large | Planned |
-| [More Formats](more-formats.md) | Keep DNG raw photos as DNG, open TIFF, and test more video containers | Medium to large | Planned |
+| [More Formats](more-formats.md) | Keep DNG raw photos as DNG, open TIFF, and test more video containers | Medium to large | DNG and TIFF built; video containers and Scan rows planned |
 | [Privacy Additions](privacy-additions.md) | Warnings about faces and text in a photo, suggested censor areas, screenshot cleanup, permanent delete and a camera fingerprint study | Large | Planned |
 | [Private Notifications](private-notifications.md) | Keep counts and locations removed off the lock screen and off paired watches | Small | Built (emulator lock-screen check left) |
 | [Video Censor Additions](video-censor-additions.md) | Mute or bleep part of a video's sound, trim or cut sections, and the brush on video | Large | Planned |

@@ -62,7 +62,7 @@ import java.util.zip.Inflater;
  */
 public final class ImageContainerMetadata {
 
-    public enum Format { JPEG, PNG, WEBP, HEIF, GIF, OTHER }
+    public enum Format { JPEG, PNG, WEBP, HEIF, GIF, TIFF, OTHER }
 
     /** What a finding says about the file, for the clean summary. */
     public enum Kind { LOCATION, DATE, NAME, DEVICE, OTHER }
@@ -336,6 +336,9 @@ public final class ImageContainerMetadata {
         }
         if (first.length >= 6 && first[0] == 'G' && first[1] == 'I' && first[2] == 'F' && first[3] == '8') {
             return GifContainerMetadata.scan(channel);
+        }
+        if (TiffContainerMetadata.isTiff(first, first.length)) {
+            return TiffContainerMetadata.scan(channel);
         }
         Walker walker = new Walker(channel, null);
         try {

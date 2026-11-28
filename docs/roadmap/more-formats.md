@@ -4,7 +4,7 @@ Lets Clean keep DNG raw photos as DNG instead of turning them into JPEGs, opens 
 
 | | |
 |---|---|
-| **Status** | Planned |
+| **Status** | Phases 2 to 4 built for DNG and TIFF. Phase 1 (video containers, on the emulator), Scan's plain-word rows and Convert from TIFF planned |
 | **Branch** | `dev` |
 | **Size** | Medium to large. 6 phases. Phase 1 is about an hour, the rest is the TIFF rebuilder |
 | **Depends on** | Nothing |
@@ -191,6 +191,15 @@ A clean always writes a new MP4 or WebM and checks the output, so other containe
 | A malicious TIFF exploits the walker | Hard limits on IFDs, tags and offsets, no recursion without a depth limit, and fuzz tests on the walker |
 | Large DNGs run out of memory | Strips and tiles are streamed with `MediaSizeLimits.copyStream`, never held whole |
 | Phase 1 finds a container that fails | Fix it or document it. Either way the answer is written down |
+
+## As built
+
+- `TiffContainerMetadata` (metadata) walks classic TIFF in both byte orders: IFD chains, SubIFDs, and the Exif and GPS IFDs for Scan and the check, with limits on IFDs (64), entries (4096), value sizes (64 MB), strips and nesting, and a loop check. BigTIFF is refused.
+- **Rebuild.** Every kept IFD is written with only the `KEPT` tags, in the source's byte order so values are copied as they are, with strip, tile and SubIFD offsets rewritten and the data streamed byte for byte. The colour profile's header is cleared, and with Strict Clean or a share it keeps only its colour tags. JPEG strips or tiles keep only the segments a decoder needs: APP1 to APP13, APP15 and comments are cut, and the compressed data is copied. This replaces the plan's "drop or fail" for previews, because dropping IFD0 would also drop the DNG's raw SubIFD.
+- **Routing.** `resolveCleanFormat` gives `.dng` and `.tif` specs whose fallback encoder is JPEG. `ImageCleaner` rebuilds them; a DNG that can't be rebuilt goes the old JPEG way, and a TIFF fails, since Android can't decode it.
+- **Check.** `CleanVerifier` allows the picture-structure tags ExifInterface names, in a TIFF only, and requires `TiffContainerMetadata.scan` to walk the file completely and find nothing outside its allowlist, by tag number. The EXIF-block check, which a TIFF can't pass by design, is replaced by that walk for TIFF.
+- **Keep options** don't write tags back into a DNG or TIFF yet; they keep only picture and develop tags, as Strict Clean would.
+- **Not yet:** Phase 1's video containers, Scan's plain-word rows for DNG tags (Scan shows the generic rows), Convert from TIFF, `image/tiff` in Sentry's known MIME types (it is sent as `image/other`), and the large-file warning for DNGs.
 
 ## Open decisions
 

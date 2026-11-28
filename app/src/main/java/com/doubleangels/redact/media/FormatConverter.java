@@ -392,6 +392,14 @@ public final class FormatConverter {
             // Bitmap has no AVIF encoder, so only the rebuild keeps it AVIF.
             return new ImageFormatSpec(".avif", "image/avif", Bitmap.CompressFormat.JPEG, false);
         }
+        if (".dng".equalsIgnoreCase(extensionWithDot) || "image/x-adobe-dng".equalsIgnoreCase(mimeType)) {
+            // Rebuilt IFD by IFD, raw data and all (TiffContainerMetadata); a JPEG if that fails.
+            return new ImageFormatSpec(".dng", "image/x-adobe-dng", Bitmap.CompressFormat.JPEG, false);
+        }
+        if (".tif".equalsIgnoreCase(extensionWithDot) || ".tiff".equalsIgnoreCase(extensionWithDot)
+                || "image/tiff".equalsIgnoreCase(mimeType)) {
+            return new ImageFormatSpec(".tif", "image/tiff", Bitmap.CompressFormat.JPEG, false);
+        }
         if (".gif".equalsIgnoreCase(extensionWithDot) || "image/gif".equalsIgnoreCase(mimeType)) {
             // Rebuilt block by block, which keeps every frame (GifContainerMetadata).
             return new ImageFormatSpec(".gif", "image/gif", Bitmap.CompressFormat.PNG, false);

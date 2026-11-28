@@ -352,6 +352,23 @@ final class CleanVerifier {
      * strict-clean mode (the app's default) it's intentionally excluded from that allowlist too,
      * so it hits the same can't-actually-clear-it behavior as the others.
      */
+    /**
+     * The picture-structure tags a rebuilt TIFF or DNG must keep, as ExifInterface names them.
+     * Allowed in a TIFF only, where {@link TiffContainerMetadata#scan} then checks every tag of
+     * every IFD by number against its own allowlist, which is the stricter check.
+     */
+    static final Set<String> TIFF_STRUCTURE_TAGS = Set.of(
+            ExifInterface.TAG_NEW_SUBFILE_TYPE, ExifInterface.TAG_SUBFILE_TYPE,
+            ExifInterface.TAG_BITS_PER_SAMPLE, ExifInterface.TAG_COMPRESSION,
+            ExifInterface.TAG_PHOTOMETRIC_INTERPRETATION, ExifInterface.TAG_SAMPLES_PER_PIXEL,
+            ExifInterface.TAG_ROWS_PER_STRIP, ExifInterface.TAG_STRIP_OFFSETS,
+            ExifInterface.TAG_STRIP_BYTE_COUNTS, ExifInterface.TAG_X_RESOLUTION,
+            ExifInterface.TAG_Y_RESOLUTION, ExifInterface.TAG_PLANAR_CONFIGURATION,
+            ExifInterface.TAG_RESOLUTION_UNIT, ExifInterface.TAG_Y_CB_CR_COEFFICIENTS,
+            ExifInterface.TAG_Y_CB_CR_SUB_SAMPLING, ExifInterface.TAG_Y_CB_CR_POSITIONING,
+            ExifInterface.TAG_REFERENCE_BLACK_WHITE, ExifInterface.TAG_DNG_VERSION,
+            ExifInterface.TAG_DEFAULT_CROP_SIZE);
+
     static final Set<String> NON_IDENTIFYING_UNCLEARABLE_TAGS = Set.of(
             ExifInterface.TAG_IMAGE_WIDTH,
             ExifInterface.TAG_IMAGE_LENGTH,
@@ -408,6 +425,10 @@ final class CleanVerifier {
     private boolean verifyMetadataRemovalUntraced(@NonNull File imageFile, boolean forSharing) {
         try {
             Set<String> allowedTags = new HashSet<>(host.getTagsToPreserve(forSharing));
+            boolean tiff = TiffContainerMetadata.isTiff(imageFile);
+            if (tiff) {
+                allowedTags.addAll(TIFF_STRUCTURE_TAGS);
+            }
             ExifInterface exif = new ExifInterface(imageFile.getAbsolutePath());
 
             // Sweep every TAG_* constant, mirroring the reflection-based removal in
@@ -436,7 +457,9 @@ final class CleanVerifier {
             // already-clean check does. A clean writes only named tags, so any other one means the
             // source's EXIF came through, and so does data in the block no entry points to (the
             // unreferenced copy of IFD0 ExifInterface leaves when it writes kept tags is allowed).
-            if (!exifBlockIsAccountedFor(imageFile)) {
+            // A TIFF is its EXIF block, picture and all: its tags are checked by number below, IFD
+            // by IFD, instead.
+            if (!tiff && !exifBlockIsAccountedFor(imageFile)) {
                 SentryManager.logEvent("verify", "The app found EXIF data the walk cannot account for.");
                 countVerificationFailure("image", "exif_tag");
                 return false;
@@ -466,9 +489,17 @@ final class CleanVerifier {
                 // when the walk found that directory and nothing else; one it could not account
                 // for, or any packet in a file it could not follow, fails the check.
                 ImageContainerMetadata.Report container = ImageContainerMetadata.scan(imageFile);
+                if (tiff && !container.isClean()) {
+                    // Every IFD walked to the end, and no tag outside the TIFF and DNG allowlist.
+                    SentryManager.logEvent("verify", "The app found remaining metadata in a TIFF: "
+                            + (container.findings.isEmpty() ? "UNREADABLE" : ImageContainerMetadata.logKey(container.findings.get(0).key)) + ".");
+                    countVerificationFailure("image", "container");
+                    return false;
+                }
                 boolean structured = container.recognized
                         && (container.format == ImageContainerMetadata.Format.HEIF
-                        || container.format == ImageContainerMetadata.Format.GIF);
+                        || container.format == ImageContainerMetadata.Format.GIF
+                        || container.format == ImageContainerMetadata.Format.TIFF);
                 if (structured && !container.isClean()) {
                     SentryManager.logEvent("verify", "The app found remaining metadata outside EXIF: "
                             + ImageContainerMetadata.logKey(container.findings.get(0).key) + ".");
