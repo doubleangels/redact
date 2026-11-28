@@ -4,7 +4,7 @@ Lets Scan show the small preview pictures hidden inside a photo, not just their 
 
 | | |
 |---|---|
-| **Status** | Planned |
+| **Status** | Built. Emulator check of the sheet and warning left |
 | **Branch** | `dev` |
 | **Size** | Small to medium. 4 phases |
 | **Depends on** | Nothing |
@@ -129,6 +129,15 @@ Scan already lists these items, for example "EXIF thumbnail, 12 KB" (`MetadataDi
 | False warnings on untouched photos | Tune on real camera photos, and require both a clear shape or picture difference |
 | A huge or malicious preview uses too much memory | Declared size checked before decoding, and a hard pixel cap |
 | Showing a preview surprises someone with what it shows | The sheet opens only on a tap, and the row says what it is first |
+
+## As built
+
+- `HiddenPreviews` (metadata) takes what `ImageContainerMetadata`'s walker already finds through a `Collector` hook, so there is no second JPEG parser. The EXIF thumbnail comes from `ExifInterface.getThumbnailBytes()`, which covers JPEG, HEIC, PNG and WebP.
+- Extra pictures after a JPEG whose first 64 KB name a gain, depth or matte map (`hdrgm:`, `GDepth:`, Apple's `aux:depth` and similar) are kind `HDR_LAYER`, shown as "HDR or depth layer" and never compared.
+- `PreviewMismatch` has a third check beside shape and picture: **detail**. A blur is nearly invisible at 16 by 16, since shrinking blurs too, so blocks of an 8 by 8 grid at the preview's own size are compared for edge strength. A preview block with 2.5 times the photo's detail flags it. A preview with less detail than the photo (heavy compression) never does.
+- Thresholds are first values, set on generated fixtures in `PreviewMismatchTest` and `HiddenPreviewsTest`, not yet on real camera photos. The 1-in-50 false-warning target is still to be checked on the `/test` emulator with real photos.
+- Not done: HEIF `thmb` thumbnail items. An HEVC item can't be decoded on its own without wrapping it in a new HEIF file, which is more than this roadmap's size. The EXIF thumbnail inside a HEIC is shown.
+- Metrics: `scan.preview_check.preview_count` (distribution) and `scan.preview_mismatch` (counter), and the `scan.hidden_previews` span.
 
 ## Open decisions
 

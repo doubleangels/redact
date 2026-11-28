@@ -91,6 +91,17 @@ public class NewCleanAndScanFeaturesTest {
     }
 
     @Test
+    public void tally_countsPhotosWithHiddenPreviews() {
+        BatchScanSummary.Tally tally = new BatchScanSummary.Tally();
+        tally.add("edited.jpg", new CleanStats(2, false), true);
+        tally.add("plain.jpg", new CleanStats(2, false), false);
+        tally.add("other.jpg", new CleanStats(2, false), true);
+
+        assertEquals(2, tally.withPreview);
+        assertTrue(tally.describe(app.getResources()).contains("2 have a hidden preview"));
+    }
+
+    @Test
     public void tally_namesTenFilesAtMost() {
         BatchScanSummary.Tally tally = new BatchScanSummary.Tally();
         for (int i = 0; i < 13; i++) {

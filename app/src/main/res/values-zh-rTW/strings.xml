@@ -319,6 +319,25 @@
     <string name="settings_delete_originals_subtitle">清理成功後，要求 Android 將原始檔案移至垃圾桶。每次都需要您確認。</string>
     <string name="scan_risk_location">位置資訊</string>
     <string name="scan_risk_serial">裝置序號</string>
+    <string name="scan_preview_warning">這張相片中有一個隱藏的預覽圖，顯示的內容比相片本身更多。清理會將其刪除。</string>
+    <string name="scan_preview_badge">顯示更多</string>
+    <string name="scan_preview_open">顯示隱藏的預覽圖</string>
+    <string name="hidden_preview_sheet_title">隱藏的預覽圖</string>
+    <string name="hidden_preview_sheet_intro">儲存在檔案內的這張相片的較小副本。即使相片已被裁切或遮蔽，應用程式和網站仍可能顯示它們。清理會將其刪除。</string>
+    <string name="hidden_preview_unavailable">無法顯示</string>
+    <string name="hidden_preview_mismatch">顯示的內容比相片多</string>
+    <string name="hidden_preview_kind_thumbnail">縮圖</string>
+    <string name="hidden_preview_kind_extra">額外圖片</string>
+    <string name="hidden_preview_kind_original">編輯前的原始圖片</string>
+    <string name="hidden_preview_kind_hdr">HDR 或深度圖層</string>
+    <string name="hidden_preview_size">%1$d × %2$d 像素</string>
+    <string name="hidden_preview_size_unknown">未註明尺寸</string>
+    <string name="hidden_preview_where_exif">儲存在 EXIF 資料中</string>
+    <string name="hidden_preview_where_jfif">儲存在 JFIF 標頭中</string>
+    <string name="hidden_preview_where_photoshop">儲存在 Photoshop 資料中</string>
+    <string name="hidden_preview_where_extra">儲存在相片結尾之後</string>
+    <string name="hidden_preview_where_xmp">儲存在 XMP 資料中</string>
+    <string name="hidden_preview_description">%1$s，%2$s</string>
 
     <string name="clean_clear_selection">清除</string>
     <string name="clean_empty_state_title">清理並移除中繼資料</string>
@@ -641,6 +660,9 @@
     </plurals>
     <plurals name="scan_batch_location">
         <item quantity="other">%1$d 個含有位置</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="other">%1$d 個有隱藏的預覽圖</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="other">%1$d 個含有日期</item>

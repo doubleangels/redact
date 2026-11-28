@@ -11,6 +11,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.doubleangels.redact.media.MediaItem;
+import com.doubleangels.redact.metadata.HiddenPreviews;
 
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,8 @@ public class ScanViewModel extends AndroidViewModel {
     @Nullable
     private String statusMessage;
     private final MutableLiveData<Uri> pendingUri = new MutableLiveData<>();
+    @Nullable
+    private HiddenPreviews.Analysis hiddenPreviews;
 
     public ScanViewModel(@NonNull Application application) {
         super(application);
@@ -102,6 +105,16 @@ public class ScanViewModel extends AndroidViewModel {
 
     public void setStatusMessage(@Nullable String message) {
         statusMessage = message;
+    }
+
+    /** The scanned photo's hidden previews, kept in memory only, so a rotation doesn't redo them. */
+    @Nullable
+    public HiddenPreviews.Analysis getHiddenPreviews() {
+        return hiddenPreviews;
+    }
+
+    public void setHiddenPreviews(@Nullable HiddenPreviews.Analysis analysis) {
+        hiddenPreviews = analysis;
     }
 
     /** A file opened from outside the app (ACTION_VIEW) that Scan should show next. */

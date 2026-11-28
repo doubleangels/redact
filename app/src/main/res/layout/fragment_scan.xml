@@ -168,6 +168,23 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Shown when a hidden preview shows more than the photo itself -->
+            <TextView
+                android:id="@+id/scanPreviewWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_rounded_surface"
+                android:backgroundTint="?attr/colorTertiaryContainer"
+                android:drawablePadding="@dimen/spacing_small"
+                android:padding="12dp"
+                android:text="@string/scan_preview_warning"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnTertiaryContainer"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
             <!-- Action Cards Horizontal Row -->
             <HorizontalScrollView
                 android:id="@+id/scanActionCardsScroll"

@@ -325,6 +325,25 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="settings_delete_originals_subtitle">Nach erfolgreicher Bereinigung bittet Android darum, die Originaldateien in den Papierkorb zu verschieben. Du bestätigst jedes Mal.</string>
     <string name="scan_risk_location">Standort</string>
     <string name="scan_risk_serial">Geräteseriennummer</string>
+    <string name="scan_preview_warning">Dieses Foto enthält eine versteckte Vorschau, die mehr zeigt als das Foto selbst. Bereinigen entfernt sie.</string>
+    <string name="scan_preview_badge">Zeigt mehr</string>
+    <string name="scan_preview_open">Versteckte Vorschau anzeigen</string>
+    <string name="hidden_preview_sheet_title">Versteckte Vorschaubilder</string>
+    <string name="hidden_preview_sheet_intro">Kleinere Kopien dieses Fotos, die in der Datei gespeichert sind. Apps und Websites können sie anzeigen, auch wenn das Foto zugeschnitten oder zensiert wurde. Bereinigen entfernt sie.</string>
+    <string name="hidden_preview_unavailable">Kann nicht angezeigt werden</string>
+    <string name="hidden_preview_mismatch">Zeigt mehr als das Foto</string>
+    <string name="hidden_preview_kind_thumbnail">Miniaturbild</string>
+    <string name="hidden_preview_kind_extra">Zusätzliches Bild</string>
+    <string name="hidden_preview_kind_original">Originalbild vor der Bearbeitung</string>
+    <string name="hidden_preview_kind_hdr">HDR- oder Tiefenebene</string>
+    <string name="hidden_preview_size">%1$d × %2$d Pixel</string>
+    <string name="hidden_preview_size_unknown">Größe nicht angegeben</string>
+    <string name="hidden_preview_where_exif">In den EXIF-Daten gespeichert</string>
+    <string name="hidden_preview_where_jfif">Im JFIF-Header gespeichert</string>
+    <string name="hidden_preview_where_photoshop">In Photoshop-Daten gespeichert</string>
+    <string name="hidden_preview_where_extra">Nach dem Ende des Fotos gespeichert</string>
+    <string name="hidden_preview_where_xmp">In den XMP-Daten gespeichert</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
 
     <string name="clean_clear_selection">Leeren</string>
     <string name="clean_empty_state_title">Metadaten Bereinigen und Entfernen</string>
@@ -658,6 +677,10 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <plurals name="scan_batch_location">
         <item quantity="one">%1$d hat einen Standort</item>
         <item quantity="other">%1$d haben einen Standort</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="one">%1$d hat eine versteckte Vorschau</item>
+        <item quantity="other">%1$d haben eine versteckte Vorschau</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d hat ein Datum</item>

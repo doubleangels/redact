@@ -164,6 +164,18 @@ public final class AppMetrics {
         SentryManager.distribution("censor.copy_save.region_count", regions);
     }
 
+    /**
+     * The hidden previews Scan found in one photo, as the {@code scan.preview_check.preview_count}
+     * distribution, and how many showed more than the photo, as {@code scan.preview_mismatch}.
+     * Counts only: never a picture, a size or which file.
+     */
+    public static void hiddenPreviews(int previews, int mismatches) {
+        SentryManager.distribution("scan.preview_check.preview_count", previews);
+        if (mismatches > 0) {
+            SentryManager.count("scan.preview_mismatch", mismatches);
+        }
+    }
+
     /** A clean that passed every check in {@code CleanVerifier}, as {@code verify.clean_check_outcome{passed}}. */
     public static void verificationPassed(boolean video) {
         SentryManager.count("verify.clean_check_outcome", 1, "file.media_type", mediaType(video), "outcome", "passed");

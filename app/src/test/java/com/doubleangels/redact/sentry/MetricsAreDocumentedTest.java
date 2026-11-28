@@ -41,6 +41,7 @@ public class MetricsAreDocumentedTest {
             "onboarding.intro_exit",
             "output.custom_folder_fallback", "output.folder_grant_failure", "output.unfinished_file_removal",
             "permission.request_answer",
+            "scan.preview_check.preview_count", "scan.preview_mismatch",
             "secure_delete.failure", "secure_delete.overwrite.duration",
             "service.foreground_start_failure",
             "share.inbound_copy_failure",

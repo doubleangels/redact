@@ -320,6 +320,25 @@
     <string name="settings_delete_originals_subtitle">クリーン成功後、元のファイルをゴミ箱に移動するようAndroidに依頼します。毎回確認が表示されます。</string>
     <string name="scan_risk_location">位置情報</string>
     <string name="scan_risk_serial">デバイスのシリアル番号</string>
+    <string name="scan_preview_warning">この写真には、写真そのものより多くを写した隠れたプレビューがあります。クリーンで削除されます。</string>
+    <string name="scan_preview_badge">より多く表示</string>
+    <string name="scan_preview_open">隠れたプレビューを表示</string>
+    <string name="hidden_preview_sheet_title">隠れたプレビュー</string>
+    <string name="hidden_preview_sheet_intro">ファイル内に保存されているこの写真の縮小コピーです。写真を切り抜いたり隠したりした後でも、アプリやウェブサイトがこれを表示することがあります。クリーンで削除されます。</string>
+    <string name="hidden_preview_unavailable">表示できません</string>
+    <string name="hidden_preview_mismatch">写真より多くを表示</string>
+    <string name="hidden_preview_kind_thumbnail">サムネイル</string>
+    <string name="hidden_preview_kind_extra">追加の画像</string>
+    <string name="hidden_preview_kind_original">編集前の元の画像</string>
+    <string name="hidden_preview_kind_hdr">HDR または深度レイヤー</string>
+    <string name="hidden_preview_size">%1$d × %2$d ピクセル</string>
+    <string name="hidden_preview_size_unknown">サイズの記載なし</string>
+    <string name="hidden_preview_where_exif">EXIF データに保存</string>
+    <string name="hidden_preview_where_jfif">JFIF ヘッダーに保存</string>
+    <string name="hidden_preview_where_photoshop">Photoshop データに保存</string>
+    <string name="hidden_preview_where_extra">写真の末尾の後に保存</string>
+    <string name="hidden_preview_where_xmp">XMP データに保存</string>
+    <string name="hidden_preview_description">%1$s、%2$s</string>
 
     <string name="clean_clear_selection">クリア</string>
     <string name="clean_empty_state_title">メタデータのクリーンと削除</string>
@@ -642,6 +661,9 @@
     </plurals>
     <plurals name="scan_batch_location">
         <item quantity="other">%1$d 件に位置情報があります</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="other">%1$d 件に隠れたプレビューがあります</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="other">%1$d 件に日付があります</item>

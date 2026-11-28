@@ -1,6 +1,9 @@
 package com.doubleangels.redact.ui;
 
+import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,16 +13,19 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.DiffUtil;
+
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.doubleangels.redact.R;
+import com.doubleangels.redact.metadata.HiddenPreviews;
 import com.doubleangels.redact.metadata.MetadataDisplayer;
 import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import java.util.Locale;
+
 import java.util.Objects;
 import java.util.regex.Pattern;
 
@@ -122,6 +128,17 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
             return MetadataDisplayer.isLocationMetadataKey(key);
         }
     }
+
+    /** Opens the hidden previews listed under one Scan row. */
+    public interface PreviewOpener {
+        void open(@NonNull String source);
+    }
+
+    /** The file's hidden previews once Scan has worked them out; null before then. */
+    @Nullable
+    private HiddenPreviews.Analysis previews;
+    @Nullable
+    private PreviewOpener previewOpener;
 
     private final List<Entry> allEntries = new ArrayList<>();
     private final List<Entry> displayedEntries = new ArrayList<>();
@@ -267,6 +284,14 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         notifyItemRangeRemoved(0, removed);
     }
 
+    /** Shows a small picture on each row that has hidden previews, opening them on a tap. */
+    @SuppressLint("NotifyDataSetChanged")
+    public void setPreviews(@Nullable HiddenPreviews.Analysis analysis, @Nullable PreviewOpener opener) {
+        previews = analysis;
+        previewOpener = opener;
+        notifyDataSetChanged();
+    }
+
     @Override
     public int getItemViewType(int position) {
         return displayedEntries.get(position).viewType;
@@ -335,9 +360,12 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
             if (rowHolder.tintOverlay != null) {
                 rowHolder.tintOverlay.setVisibility(entry.isLocation ? View.VISIBLE : View.GONE);
             }
+            int previewIndex = previews != null && entry.key != null ? previews.firstFor(entry.key) : -1;
+            boolean previewShowsMore = previewIndex >= 0 && previews.mismatchedFor(entry.key);
             if (rowHolder.riskIndicator != null) {
-                rowHolder.riskIndicator.setVisibility(entry.isLocation ? View.VISIBLE : View.GONE);
+                bindRiskIndicator(rowHolder.riskIndicator, entry.isLocation, previewShowsMore);
             }
+            bindPreviewThumb(rowHolder, entry, previewIndex);
 
             if (entry.key == null || entry.key.isEmpty()) {
                 rowHolder.keyView.setVisibility(View.GONE);
@@ -372,6 +400,56 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         }
     }
 
+    private static void bindRiskIndicator(@NonNull TextView badge, boolean location, boolean previewShowsMore) {
+        Context context = badge.getContext();
+        if (location) {
+            badge.setText(R.string.scan_risk_location);
+            badge.setBackgroundTintList(ColorStateList.valueOf(MaterialColors.getColor(badge,
+                    com.google.android.material.R.attr.colorErrorContainer,
+                    ContextCompat.getColor(context, R.color.md_theme_error))));
+            badge.setTextColor(MaterialColors.getColor(badge,
+                    com.google.android.material.R.attr.colorOnErrorContainer,
+                    ContextCompat.getColor(context, R.color.black)));
+            badge.setVisibility(View.VISIBLE);
+        } else if (previewShowsMore) {
+            badge.setText(R.string.scan_preview_badge);
+            badge.setBackgroundTintList(ColorStateList.valueOf(MaterialColors.getColor(badge,
+                    com.google.android.material.R.attr.colorTertiaryContainer,
+                    ContextCompat.getColor(context, R.color.md_theme_primary))));
+            badge.setTextColor(MaterialColors.getColor(badge,
+                    com.google.android.material.R.attr.colorOnTertiaryContainer,
+                    ContextCompat.getColor(context, R.color.black)));
+            badge.setVisibility(View.VISIBLE);
+        } else {
+            badge.setVisibility(View.GONE);
+        }
+    }
+
+    private void bindPreviewThumb(@NonNull RowHolder holder, @NonNull Entry entry, int previewIndex) {
+        ImageView thumb = holder.previewThumb;
+        if (thumb == null) {
+            return;
+        }
+        if (previewIndex < 0 || previews == null || entry.key == null) {
+            thumb.setImageDrawable(null);
+            thumb.setOnClickListener(null);
+            thumb.setVisibility(View.GONE);
+            return;
+        }
+        Bitmap picture = previews.thumb(previewIndex);
+        if (picture != null && !picture.isRecycled()) {
+            thumb.setImageBitmap(picture);
+        } else {
+            thumb.setImageResource(R.drawable.ic_scan);
+        }
+        thumb.setContentDescription(thumb.getContext().getString(R.string.scan_preview_open));
+        thumb.setTooltipText(thumb.getContext().getString(R.string.scan_preview_open));
+        String source = entry.key;
+        PreviewOpener opener = previewOpener;
+        thumb.setOnClickListener(opener == null ? null : v -> opener.open(source));
+        thumb.setVisibility(View.VISIBLE);
+    }
+
     @Override
     public int getItemCount() {
         return displayedEntries.size();
@@ -401,6 +479,8 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         public final View copyButton;
         @Nullable
         public final View divider;
+        @Nullable
+        public final ImageView previewThumb;
 
         RowHolder(@NonNull View itemView) {
             super(itemView);
@@ -410,6 +490,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
             riskIndicator = itemView.findViewById(R.id.metadataRiskIndicator);
             copyButton = itemView.findViewById(R.id.metadataCopyButton);
             divider = itemView.findViewById(R.id.rowDivider);
+            previewThumb = itemView.findViewById(R.id.metadataPreviewThumb);
         }
     }
 }

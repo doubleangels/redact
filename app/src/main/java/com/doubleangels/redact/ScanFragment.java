@@ -4,9 +4,12 @@ import com.doubleangels.redact.ui.BatchScanSummary;
 import android.os.SystemClock;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -33,6 +36,7 @@ import com.bumptech.glide.Glide;
 import com.doubleangels.redact.media.MediaItem;
 import com.doubleangels.redact.media.MediaPickerContracts;
 import com.doubleangels.redact.media.MediaSelector;
+import com.doubleangels.redact.metadata.HiddenPreviews;
 import com.doubleangels.redact.metadata.MetadataDisplayer;
 import com.doubleangels.redact.permission.PermissionManager;
 import com.doubleangels.redact.sentry.AppMetrics;
@@ -44,6 +48,7 @@ import com.doubleangels.redact.ui.FoldDialogs;
 import com.doubleangels.redact.ui.Haptics;
 import com.doubleangels.redact.ui.MainViewModel;
 import com.doubleangels.redact.ui.MetadataLabels;
+import com.doubleangels.redact.ui.HiddenPreviewSheet;
 import com.doubleangels.redact.ui.Notice;
 import com.doubleangels.redact.ui.ReviewPrompt;
 import com.doubleangels.redact.ui.ScanMetadataAdapter;
@@ -113,6 +118,11 @@ public class ScanFragment extends TabFragment {
     private TextView heroFieldsCountBadge;
     private TextView heroSizeBadge;
     private TextView heroRiskBadge;
+    @Nullable
+    private TextView previewWarning;
+    /** The scanned photo's hidden previews, once worked out; null for a video or before then. */
+    @Nullable
+    private HiddenPreviews.Analysis hiddenPreviews;
 
     private MaterialCardView locationPermissionBanner;
     private MaterialButton locationPermissionButton;
@@ -247,6 +257,7 @@ public class ScanFragment extends TabFragment {
         heroFieldsCountBadge = view.findViewById(R.id.heroFieldsCountBadge);
         heroSizeBadge = view.findViewById(R.id.heroSizeBadge);
         heroRiskBadge = view.findViewById(R.id.heroRiskBadge);
+        previewWarning = view.findViewById(R.id.scanPreviewWarning);
 
         locationPermissionBanner = view.findViewById(R.id.locationPermissionBanner);
         locationPermissionButton = view.findViewById(R.id.locationPermissionButton);
@@ -358,6 +369,7 @@ public class ScanFragment extends TabFragment {
         showProgress(false);
         if (lastMetadataSections != null) {
             displayCombinedMetadata(lastMetadataSections);
+            showHiddenPreviews(scanViewModel.getHiddenPreviews());
         }
     }
 
@@ -514,6 +526,10 @@ public class ScanFragment extends TabFragment {
             clearMetadataUi();
             clearMetadataSearch();
             lastMetadataSections = null;
+            hiddenPreviews = null;
+            if (scanViewModel != null) {
+                scanViewModel.setHiddenPreviews(null);
+            }
             metadataCard.setVisibility(View.GONE);
             clearCoordinateState();
 
@@ -567,6 +583,9 @@ public class ScanFragment extends TabFragment {
                         }
                         displayCombinedMetadata(metadataSections);
                         syncScanStateToViewModel();
+                        if (!isVideo) {
+                            findHiddenPreviews(mediaUri, generation);
+                        }
                         ReviewPrompt.onJobSucceeded(ScanFragment.this);
 
                         String locationSection = metadataSections.get(MetadataDisplayer.SECTION_LOCATION);
@@ -938,8 +957,55 @@ public class ScanFragment extends TabFragment {
                 activity, SecureWindow.SOURCE_SCAN, showing);
     }
 
+    /**
+     * Works out the photo's hidden previews off the main thread and shows them once ready, if the
+     * same file is still on screen.
+     */
+    private void findHiddenPreviews(@NonNull Uri mediaUri, int generation) {
+        Context app = requireContext().getApplicationContext();
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            HiddenPreviews.Analysis analysis = SentryManager.inSpan("scan.hidden_previews",
+                    () -> HiddenPreviews.analyze(app, mediaUri));
+            AppMetrics.hiddenPreviews(analysis.previews.size(), analysis.mismatchCount());
+            main.post(() -> {
+                if (!isAdded() || generation != scanGeneration.get()) {
+                    return; // another file replaced this one
+                }
+                hiddenPreviews = analysis;
+                if (scanViewModel != null) {
+                    scanViewModel.setHiddenPreviews(analysis);
+                }
+                showHiddenPreviews(analysis);
+            });
+        }, "redact-hidden-previews").start();
+    }
+
+    private void showHiddenPreviews(@Nullable HiddenPreviews.Analysis analysis) {
+        hiddenPreviews = analysis;
+        if (analysis == null || analysis.previews.isEmpty()) {
+            scanMetadataAdapter.setPreviews(null, null);
+            if (previewWarning != null) {
+                previewWarning.setVisibility(View.GONE);
+            }
+            return;
+        }
+        scanMetadataAdapter.setPreviews(analysis, source -> {
+            if (isAdded()) {
+                HiddenPreviewSheet.show(requireContext(), analysis, source);
+            }
+        });
+        if (previewWarning != null) {
+            previewWarning.setVisibility(analysis.anyMismatch() ? View.VISIBLE : View.GONE);
+        }
+    }
+
     private void clearMetadataUi() {
         scanMetadataAdapter.clear();
+        scanMetadataAdapter.setPreviews(null, null);
+        if (previewWarning != null) {
+            previewWarning.setVisibility(View.GONE);
+        }
         lastMetadataRows = List.of();
         lastMetadataPlainText = "";
         metadataFooter.setVisibility(View.GONE);

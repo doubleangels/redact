@@ -333,6 +333,25 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="settings_delete_originals_subtitle">Dopo una pulizia riuscita, chiede ad Android di spostare i file originali nel cestino. Confermi ogni volta.</string>
     <string name="scan_risk_location">Posizione</string>
     <string name="scan_risk_serial">Numero di serie del dispositivo</string>
+    <string name="scan_preview_warning">Questa foto contiene un\'anteprima nascosta che mostra più della foto stessa. Pulisci la rimuove.</string>
+    <string name="scan_preview_badge">Mostra di più</string>
+    <string name="scan_preview_open">Mostra anteprima nascosta</string>
+    <string name="hidden_preview_sheet_title">Anteprime Nascoste</string>
+    <string name="hidden_preview_sheet_intro">Copie più piccole di questa foto salvate nel file. App e siti web possono mostrarle anche dopo che la foto è stata ritagliata o censurata. Pulisci le rimuove.</string>
+    <string name="hidden_preview_unavailable">Impossibile mostrarla</string>
+    <string name="hidden_preview_mismatch">Mostra più della foto</string>
+    <string name="hidden_preview_kind_thumbnail">Miniatura</string>
+    <string name="hidden_preview_kind_extra">Immagine aggiuntiva</string>
+    <string name="hidden_preview_kind_original">Immagine originale prima della modifica</string>
+    <string name="hidden_preview_kind_hdr">Livello HDR o di profondità</string>
+    <string name="hidden_preview_size">%1$d × %2$d pixel</string>
+    <string name="hidden_preview_size_unknown">Dimensioni non indicate</string>
+    <string name="hidden_preview_where_exif">Salvata nei dati EXIF</string>
+    <string name="hidden_preview_where_jfif">Salvata nell\'intestazione JFIF</string>
+    <string name="hidden_preview_where_photoshop">Salvata nei dati di Photoshop</string>
+    <string name="hidden_preview_where_extra">Salvata dopo la fine della foto</string>
+    <string name="hidden_preview_where_xmp">Salvata nei dati XMP</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
 
     <string name="clean_clear_selection">Cancella</string>
     <string name="clean_empty_state_title">Pulisci e Rimuovi i Metadati</string>
@@ -677,6 +696,11 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
         <item quantity="one">%1$d ha una posizione</item>
         <item quantity="many">%1$d hanno una posizione</item>
         <item quantity="other">%1$d hanno una posizione</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="one">%1$d ha un\'anteprima nascosta</item>
+        <item quantity="many">%1$d hanno un\'anteprima nascosta</item>
+        <item quantity="other">%1$d hanno un\'anteprima nascosta</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d ha una data</item>

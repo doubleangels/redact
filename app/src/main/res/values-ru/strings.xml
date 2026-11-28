@@ -340,6 +340,25 @@
     <string name="settings_delete_originals_subtitle">После успешной очистки Android предложит переместить исходные файлы в корзину. Каждый раз нужно подтверждение.</string>
     <string name="scan_risk_location">Геолокация</string>
     <string name="scan_risk_serial">Серийный номер устройства</string>
+    <string name="scan_preview_warning">В этом фото есть скрытое превью, на котором видно больше, чем на самом фото. Очистка удаляет его.</string>
+    <string name="scan_preview_badge">Видно больше</string>
+    <string name="scan_preview_open">Показать скрытое превью</string>
+    <string name="hidden_preview_sheet_title">Скрытые Превью</string>
+    <string name="hidden_preview_sheet_intro">Уменьшенные копии этого фото, сохранённые внутри файла. Приложения и сайты могут показывать их, даже если фото обрезали или закрыли цензурой. Очистка удаляет их.</string>
+    <string name="hidden_preview_unavailable">Не удаётся показать</string>
+    <string name="hidden_preview_mismatch">Видно больше, чем на фото</string>
+    <string name="hidden_preview_kind_thumbnail">Миниатюра</string>
+    <string name="hidden_preview_kind_extra">Дополнительное изображение</string>
+    <string name="hidden_preview_kind_original">Исходное изображение до редактирования</string>
+    <string name="hidden_preview_kind_hdr">Слой HDR или глубины</string>
+    <string name="hidden_preview_size">%1$d × %2$d пикс.</string>
+    <string name="hidden_preview_size_unknown">Размер не указан</string>
+    <string name="hidden_preview_where_exif">Хранится в данных EXIF</string>
+    <string name="hidden_preview_where_jfif">Хранится в заголовке JFIF</string>
+    <string name="hidden_preview_where_photoshop">Хранится в данных Photoshop</string>
+    <string name="hidden_preview_where_extra">Хранится после конца фото</string>
+    <string name="hidden_preview_where_xmp">Хранится в данных XMP</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
 
     <string name="clean_clear_selection">Сбросить</string>
     <string name="clean_empty_state_title">Очистка и Удаление Метаданных</string>
@@ -695,6 +714,12 @@
         <item quantity="few">%1$d с местоположением</item>
         <item quantity="many">%1$d с местоположением</item>
         <item quantity="other">%1$d с местоположением</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="one">%1$d со скрытым превью</item>
+        <item quantity="few">%1$d со скрытым превью</item>
+        <item quantity="many">%1$d со скрытым превью</item>
+        <item quantity="other">%1$d со скрытым превью</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d с датой</item>

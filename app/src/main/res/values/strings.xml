@@ -270,6 +270,25 @@
     <string name="scan_maps_not_available">No maps app is available to open this location.</string>
     <string name="scan_risk_location">Location</string>
     <string name="scan_risk_serial">Device serial</string>
+    <string name="scan_preview_warning">This photo has a hidden preview that shows more than the photo itself. Clean removes it.</string>
+    <string name="scan_preview_badge">Shows more</string>
+    <string name="scan_preview_open">Show hidden preview</string>
+    <string name="hidden_preview_sheet_title">Hidden Previews</string>
+    <string name="hidden_preview_sheet_intro">Smaller copies of this photo stored inside the file. Apps and websites can show them even after the photo was cropped or censored. Clean removes them.</string>
+    <string name="hidden_preview_unavailable">Can\'t be shown</string>
+    <string name="hidden_preview_mismatch">Shows more than the photo</string>
+    <string name="hidden_preview_kind_thumbnail">Thumbnail</string>
+    <string name="hidden_preview_kind_extra">Extra picture</string>
+    <string name="hidden_preview_kind_original">Original picture before editing</string>
+    <string name="hidden_preview_kind_hdr">HDR or depth layer</string>
+    <string name="hidden_preview_size">%1$d × %2$d pixels</string>
+    <string name="hidden_preview_size_unknown">Size not stated</string>
+    <string name="hidden_preview_where_exif">Stored in the EXIF data</string>
+    <string name="hidden_preview_where_jfif">Stored in the JFIF header</string>
+    <string name="hidden_preview_where_photoshop">Stored in Photoshop data</string>
+    <string name="hidden_preview_where_extra">Stored after the end of the photo</string>
+    <string name="hidden_preview_where_xmp">Stored in the XMP data</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
     <string name="scan_empty_state_title">Inspect Photo &amp; Video Metadata</string>
     <string name="scan_empty_state_description">Select a photo or video to view EXIF details, camera specs, GPS coordinates, and technical properties.</string>
     <string name="scan_grant_location_button">Grant Permission</string>
@@ -676,6 +695,10 @@
     <plurals name="scan_batch_location">
         <item quantity="one">%1$d has a location</item>
         <item quantity="other">%1$d have a location</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="one">%1$d has a hidden preview</item>
+        <item quantity="other">%1$d have a hidden preview</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d has a date</item>

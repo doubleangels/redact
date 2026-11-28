@@ -333,6 +333,25 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="settings_delete_originals_subtitle">Tras una limpieza correcta, pide a Android que envíe los archivos originales a la papelera. Confirmas cada vez.</string>
     <string name="scan_risk_location">Ubicación</string>
     <string name="scan_risk_serial">Número de serie del dispositivo</string>
+    <string name="scan_preview_warning">Esta foto tiene una vista previa oculta que muestra más que la propia foto. Limpiar la elimina.</string>
+    <string name="scan_preview_badge">Muestra más</string>
+    <string name="scan_preview_open">Mostrar vista previa oculta</string>
+    <string name="hidden_preview_sheet_title">Vistas Previas Ocultas</string>
+    <string name="hidden_preview_sheet_intro">Copias más pequeñas de esta foto guardadas dentro del archivo. Las apps y los sitios web pueden mostrarlas aunque la foto se haya recortado o censurado. Limpiar las elimina.</string>
+    <string name="hidden_preview_unavailable">No se puede mostrar</string>
+    <string name="hidden_preview_mismatch">Muestra más que la foto</string>
+    <string name="hidden_preview_kind_thumbnail">Miniatura</string>
+    <string name="hidden_preview_kind_extra">Imagen adicional</string>
+    <string name="hidden_preview_kind_original">Imagen original antes de editar</string>
+    <string name="hidden_preview_kind_hdr">Capa HDR o de profundidad</string>
+    <string name="hidden_preview_size">%1$d × %2$d píxeles</string>
+    <string name="hidden_preview_size_unknown">Tamaño no indicado</string>
+    <string name="hidden_preview_where_exif">Guardada en los datos EXIF</string>
+    <string name="hidden_preview_where_jfif">Guardada en la cabecera JFIF</string>
+    <string name="hidden_preview_where_photoshop">Guardada en datos de Photoshop</string>
+    <string name="hidden_preview_where_extra">Guardada después del final de la foto</string>
+    <string name="hidden_preview_where_xmp">Guardada en los datos XMP</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
 
     <string name="clean_clear_selection">Borrar</string>
     <string name="clean_empty_state_title">Limpiar y Eliminar Metadatos</string>
@@ -677,6 +696,11 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
         <item quantity="one">%1$d tiene ubicación</item>
         <item quantity="many">%1$d tienen ubicación</item>
         <item quantity="other">%1$d tienen ubicación</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="one">%1$d tiene una vista previa oculta</item>
+        <item quantity="many">%1$d tienen una vista previa oculta</item>
+        <item quantity="other">%1$d tienen una vista previa oculta</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d tiene fecha</item>

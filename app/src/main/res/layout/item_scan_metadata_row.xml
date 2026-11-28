@@ -94,6 +94,22 @@
             </LinearLayout>
 
             <ImageView
+                android:id="@+id/metadataPreviewThumb"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="@dimen/spacing_small"
+                android:background="@drawable/bg_rounded_surface"
+                android:backgroundTint="?attr/colorSurfaceContainerHighest"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:scaleType="centerCrop"
+                android:clipToOutline="true"
+                android:visibility="gone"
+                tools:ignore="ContentDescription"
+                tools:visibility="visible" />
+
+            <ImageView
                 android:id="@+id/metadataCopyButton"
                 android:layout_width="48dp"
                 android:layout_height="48dp"

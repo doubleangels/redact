@@ -356,6 +356,24 @@ public final class ImageContainerMetadata {
         return new Report(walker.format, true, walker.findings, walker.kept);
     }
 
+    /**
+     * Hands every hidden preview in a JPEG, PNG or WebP to {@code into} ({@link HiddenPreviews}).
+     * A file of another format, or one whose structure breaks, gives what was found before.
+     */
+    static void collectPreviews(@NonNull FileChannel channel, @NonNull HiddenPreviews.Collector into) {
+        try {
+            Walker walker = new Walker(channel, null);
+            walker.previews = into;
+            try {
+                walker.run();
+            } finally {
+                walker.finishExtendedXmp();
+            }
+        } catch (IOException | RuntimeException e) {
+            // Whatever was handed over before the break is still shown.
+        }
+    }
+
     // ---- the walk -----------------------------------------------------------------------------
 
     private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
@@ -368,6 +386,8 @@ public final class ImageContainerMetadata {
         @Nullable File workDir;
         /** Strict Clean or a share: the colour profile keeps only its colour tags ({@link IccProfiles}). */
         boolean neutralIcc;
+        /** Where Scan's hidden previews go ({@link HiddenPreviews}); null for every other walk. */
+        @Nullable HiddenPreviews.Collector previews;
         /** A JPEG profile's APP2 pieces, held until the last one so it can be rebuilt whole. */
         @Nullable private List<byte[]> pendingIcc;
         private int pendingIccTotal;
@@ -661,10 +681,16 @@ public final class ImageContainerMetadata {
                 jfif[13] = 0;
                 writeSegment(0xE0, jfif);
                 if ((data[12] & 0xFF) * (data[13] & 0xFF) > 0) {
+                    if (previews != null) {
+                        previews.add(HiddenPreviews.jfif(data));
+                    }
                     find("JFIF_THUMBNAIL", (data[12] & 0xFF) + "×" + (data[13] & 0xFF), data.length - 14L,
                             Kind.OTHER);
                 }
             } else if (startsWith(data, ascii("JFXX\0"))) {
+                if (previews != null) {
+                    previews.add(HiddenPreviews.jfxx(data));
+                }
                 find("JFIF_THUMBNAIL", null, data.length, Kind.OTHER);
             } else {
                 find("APP0_DATA", readable(data), data.length, Kind.OTHER);
@@ -723,6 +749,11 @@ public final class ImageContainerMetadata {
         void finishExtendedXmp() {
             for (Map.Entry<String, Integer> entry : extendedXmpAt.entrySet()) {
                 String whole = String.join("", extendedXmp.get(entry.getKey()).values());
+                if (previews != null) {
+                    for (HiddenPreviews.Preview preview : HiddenPreviews.fromXmp(whole)) {
+                        previews.add(preview);
+                    }
+                }
                 findings.set(entry.getValue(), new Finding("XMP_EXTENDED", cap(EmbeddedData.summarize(whole)),
                         extendedXmpBytes.get(entry.getKey()), xmpKind(whole)));
             }
@@ -818,6 +849,9 @@ public final class ImageContainerMetadata {
                 } else if (resource == 0x0409 || resource == 0x040C) {
                     String dimensions = end - start >= 12
                             ? u32(data, start + 4) + "×" + u32(data, start + 8) : null;
+                    if (previews != null) {
+                        previews.add(HiddenPreviews.photoshop(data, start, end));
+                    }
                     find("PHOTOSHOP_THUMBNAIL", dimensions, end - start, Kind.OTHER);
                 } else if (resource == 0x0424) {
                     String xmp = new String(data, start, end - start, StandardCharsets.UTF_8);
@@ -930,6 +964,10 @@ public final class ImageContainerMetadata {
             }
             int withLocation = 0;
             for (long[] image : images) {
+                long length = image[1] - image[0];
+                if (previews != null && length > 0 && length <= HiddenPreviews.MAX_BYTES) {
+                    previews.add(HiddenPreviews.extra(src.read(image[0], (int) length)));
+                }
                 EmbeddedExif exif = embeddedExif(image[0], image[1]);
                 if (exif != null && exif.latLong != null) {
                     withLocation++;

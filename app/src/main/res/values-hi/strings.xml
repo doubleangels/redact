@@ -326,6 +326,25 @@
     <string name="settings_delete_originals_subtitle">सफलतापूर्वक साफ़ करने के बाद Android से मूल फ़ाइलों को ट्रैश में भेजने के लिए कहता है। हर बार आपको पुष्टि करनी होगी।</string>
     <string name="scan_risk_location">स्थान</string>
     <string name="scan_risk_serial">डिवाइस सीरियल नंबर</string>
+    <string name="scan_preview_warning">इस फ़ोटो में एक छिपा प्रीव्यू है जो फ़ोटो से ज़्यादा दिखाता है। साफ़ करने से यह हट जाता है।</string>
+    <string name="scan_preview_badge">ज़्यादा दिखाता है</string>
+    <string name="scan_preview_open">छिपा प्रीव्यू दिखाएँ</string>
+    <string name="hidden_preview_sheet_title">छिपे प्रीव्यू</string>
+    <string name="hidden_preview_sheet_intro">फ़ाइल के अंदर रखी इस फ़ोटो की छोटी कॉपियाँ। फ़ोटो को काटने या सेंसर करने के बाद भी ऐप और वेबसाइटें इन्हें दिखा सकती हैं। साफ़ करने से ये हट जाती हैं।</string>
+    <string name="hidden_preview_unavailable">दिखाया नहीं जा सकता</string>
+    <string name="hidden_preview_mismatch">फ़ोटो से ज़्यादा दिखाता है</string>
+    <string name="hidden_preview_kind_thumbnail">थंबनेल</string>
+    <string name="hidden_preview_kind_extra">अतिरिक्त तस्वीर</string>
+    <string name="hidden_preview_kind_original">बदलाव से पहले की मूल तस्वीर</string>
+    <string name="hidden_preview_kind_hdr">HDR या डेप्थ लेयर</string>
+    <string name="hidden_preview_size">%1$d × %2$d पिक्सेल</string>
+    <string name="hidden_preview_size_unknown">आकार नहीं बताया गया</string>
+    <string name="hidden_preview_where_exif">EXIF डेटा में रखा गया</string>
+    <string name="hidden_preview_where_jfif">JFIF हेडर में रखा गया</string>
+    <string name="hidden_preview_where_photoshop">Photoshop डेटा में रखा गया</string>
+    <string name="hidden_preview_where_extra">फ़ोटो खत्म होने के बाद रखा गया</string>
+    <string name="hidden_preview_where_xmp">XMP डेटा में रखा गया</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
 
     <string name="clean_clear_selection">साफ़ करें</string>
     <string name="clean_empty_state_title">मेटाडेटा साफ़ करें और हटाएँ</string>
@@ -659,6 +678,10 @@
     <plurals name="scan_batch_location">
         <item quantity="one">%1$d में स्थान है</item>
         <item quantity="other">%1$d में स्थान है</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="one">%1$d में छिपा प्रीव्यू है</item>
+        <item quantity="other">%1$d में छिपा प्रीव्यू है</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d में तारीख है</item>

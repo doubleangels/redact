@@ -319,6 +319,25 @@
     <string name="settings_delete_originals_subtitle">정리가 성공하면 Android에 원본 파일을 휴지통으로 옮기도록 요청합니다. 매번 확인합니다.</string>
     <string name="scan_risk_location">위치</string>
     <string name="scan_risk_serial">기기 일련번호</string>
+    <string name="scan_preview_warning">이 사진에는 사진 자체보다 더 많은 것을 보여 주는 숨겨진 미리보기가 있습니다. 정리하면 삭제됩니다.</string>
+    <string name="scan_preview_badge">더 많이 표시</string>
+    <string name="scan_preview_open">숨겨진 미리보기 보기</string>
+    <string name="hidden_preview_sheet_title">숨겨진 미리보기</string>
+    <string name="hidden_preview_sheet_intro">파일 안에 저장된 이 사진의 작은 사본입니다. 사진을 자르거나 가린 후에도 앱과 웹사이트에서 표시될 수 있습니다. 정리하면 삭제됩니다.</string>
+    <string name="hidden_preview_unavailable">표시할 수 없음</string>
+    <string name="hidden_preview_mismatch">사진보다 더 많이 표시</string>
+    <string name="hidden_preview_kind_thumbnail">썸네일</string>
+    <string name="hidden_preview_kind_extra">추가 이미지</string>
+    <string name="hidden_preview_kind_original">편집 전 원본 이미지</string>
+    <string name="hidden_preview_kind_hdr">HDR 또는 깊이 레이어</string>
+    <string name="hidden_preview_size">%1$d × %2$d 픽셀</string>
+    <string name="hidden_preview_size_unknown">크기 정보 없음</string>
+    <string name="hidden_preview_where_exif">EXIF 데이터에 저장됨</string>
+    <string name="hidden_preview_where_jfif">JFIF 헤더에 저장됨</string>
+    <string name="hidden_preview_where_photoshop">Photoshop 데이터에 저장됨</string>
+    <string name="hidden_preview_where_extra">사진 끝 뒤에 저장됨</string>
+    <string name="hidden_preview_where_xmp">XMP 데이터에 저장됨</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
 
     <string name="clean_clear_selection">지우기</string>
     <string name="clean_empty_state_title">메타데이터 정리 및 제거</string>
@@ -641,6 +660,9 @@
     </plurals>
     <plurals name="scan_batch_location">
         <item quantity="other">%1$d개에 위치가 있음</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="other">%1$d개에 숨겨진 미리보기가 있음</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="other">%1$d개에 날짜가 있음</item>

@@ -12,6 +12,7 @@ import android.widget.FrameLayout;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.doubleangels.redact.R;
+import com.doubleangels.redact.metadata.HiddenPreviews;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -270,5 +271,60 @@ public class ScanMetadataAdapterTest {
         RecyclerView.ViewHolder header = adapter.onCreateViewHolder(parent, ScanMetadataAdapter.Entry.VIEW_TYPE_HEADER);
         adapter.onBindViewHolder(header, 0);
         assertEquals("3", ((ScanMetadataAdapter.HeaderHolder) header).countView.getText().toString());
+    }
+
+    // ---- hidden previews ----------------------------------------------------------------------
+
+    private static HiddenPreviews.Analysis analysis(boolean mismatched, android.graphics.Bitmap thumb) {
+        HiddenPreviews.Preview p = new HiddenPreviews.Preview(HiddenPreviews.SOURCE_EXIF,
+                HiddenPreviews.Kind.THUMBNAIL, new byte[4], false, 160, 120);
+        return new HiddenPreviews.Analysis(List.of(p), new android.graphics.Bitmap[] {thumb},
+                new boolean[] {mismatched});
+    }
+
+    private ScanMetadataAdapter.RowHolder bindOnly(ScanMetadataAdapter.Entry entry) {
+        adapter.setEntries(new ArrayList<>(List.of(entry)));
+        RecyclerView.ViewHolder holder = adapter.onCreateViewHolder(parent, adapter.getItemViewType(0));
+        adapter.onBindViewHolder(holder, 0);
+        return (ScanMetadataAdapter.RowHolder) holder;
+    }
+
+    @Test
+    public void aPreviewRow_showsItsPicture_andOpensThePreviewsOnATap() {
+        String[] opened = new String[1];
+        adapter.setPreviews(analysis(false, android.graphics.Bitmap.createBitmap(16, 12,
+                android.graphics.Bitmap.Config.ARGB_8888)), source -> opened[0] = source);
+
+        ScanMetadataAdapter.RowHolder holder = bindOnly(
+                ScanMetadataAdapter.Entry.row("embedded", HiddenPreviews.SOURCE_EXIF, "12 KB"));
+
+        assertEquals(android.view.View.VISIBLE, holder.previewThumb.getVisibility());
+        assertEquals("Show hidden preview", holder.previewThumb.getContentDescription().toString());
+        assertEquals(android.view.View.GONE, holder.riskIndicator.getVisibility());
+        holder.previewThumb.performClick();
+        assertEquals(HiddenPreviews.SOURCE_EXIF, opened[0]);
+    }
+
+    @Test
+    public void aPreviewThatShowsMore_getsTheBadge_evenWithoutAPicture() {
+        adapter.setPreviews(analysis(true, null), null);
+
+        ScanMetadataAdapter.RowHolder holder = bindOnly(
+                ScanMetadataAdapter.Entry.row("embedded", HiddenPreviews.SOURCE_EXIF, "12 KB"));
+
+        assertEquals(android.view.View.VISIBLE, holder.previewThumb.getVisibility());
+        assertEquals(android.view.View.VISIBLE, holder.riskIndicator.getVisibility());
+        assertEquals("Shows more", holder.riskIndicator.getText().toString());
+    }
+
+    @Test
+    public void rowsWithoutPreviews_haveNoPicture() {
+        adapter.setPreviews(analysis(true, null), source -> { });
+        ScanMetadataAdapter.RowHolder holder = bindOnly(ScanMetadataAdapter.Entry.row("camera", "MODEL", "Pixel"));
+        assertEquals(android.view.View.GONE, holder.previewThumb.getVisibility());
+
+        adapter.setPreviews(null, null);
+        holder = bindOnly(ScanMetadataAdapter.Entry.row("embedded", HiddenPreviews.SOURCE_EXIF, "12 KB"));
+        assertEquals(android.view.View.GONE, holder.previewThumb.getVisibility());
     }
 }

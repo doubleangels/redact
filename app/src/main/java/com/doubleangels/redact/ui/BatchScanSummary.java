@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment;
 import com.doubleangels.redact.R;
 import com.doubleangels.redact.media.MediaItem;
 import com.doubleangels.redact.metadata.CleanStats;
+import com.doubleangels.redact.metadata.HiddenPreviews;
 import com.doubleangels.redact.metadata.MetadataSurvey;
 import com.doubleangels.redact.sentry.SentryManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -42,10 +43,15 @@ public final class BatchScanSummary {
         int withDate;
         int withDevice;
         int withName;
+        int withPreview;
         int clean;
         final List<String> locationNames = new ArrayList<>();
 
         void add(@NonNull String name, @Nullable CleanStats stats) {
+            add(name, stats, false);
+        }
+
+        void add(@NonNull String name, @Nullable CleanStats stats, boolean hasPreview) {
             files++;
             if (stats == null) {
                 unreadable++;
@@ -58,6 +64,7 @@ public final class BatchScanSummary {
             withDate += stats.hadDate ? 1 : 0;
             withDevice += stats.hadDevice ? 1 : 0;
             withName += stats.hadName ? 1 : 0;
+            withPreview += hasPreview ? 1 : 0;
             clean += stats.removedFields == 0 ? 1 : 0;
         }
 
@@ -69,6 +76,7 @@ public final class BatchScanSummary {
             line(text, res, R.plurals.scan_batch_date, withDate);
             line(text, res, R.plurals.scan_batch_device, withDevice);
             line(text, res, R.plurals.scan_batch_name, withName);
+            line(text, res, R.plurals.scan_batch_preview, withPreview);
             line(text, res, R.plurals.scan_batch_nothing, clean);
             line(text, res, R.plurals.scan_batch_unreadable, unreadable);
             if (!locationNames.isEmpty()) {
@@ -123,8 +131,11 @@ public final class BatchScanSummary {
                         SentryManager.setCurrentSpanStatus(SpanStatus.CANCELLED);
                         return; // closed while reading: no need to finish
                     }
-                    tally.add(item.displayName(app), SentryManager.inSpan("scan.file_survey",
-                            () -> MetadataSurvey.survey(app, item)));
+                    CleanStats stats = SentryManager.inSpan("scan.file_survey",
+                            () -> MetadataSurvey.survey(app, item));
+                    boolean hasPreview = stats != null && !item.isVideo()
+                            && !HiddenPreviews.find(app, item.uri()).isEmpty();
+                    tally.add(item.displayName(app), stats, hasPreview);
                 }
             } catch (Exception | OutOfMemoryError e) {
                 // Recorded, and the dialog closed, rather than a crash or a summary left reading.

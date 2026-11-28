@@ -333,6 +333,25 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="settings_delete_originals_subtitle">Après un nettoyage réussi, demande à Android de placer les fichiers originaux dans la corbeille. Vous confirmez à chaque fois.</string>
     <string name="scan_risk_location">Position</string>
     <string name="scan_risk_serial">Numéro de série de l’appareil</string>
+    <string name="scan_preview_warning">Cette photo contient un aperçu caché qui montre plus que la photo elle-même. Nettoyer le supprime.</string>
+    <string name="scan_preview_badge">Montre plus</string>
+    <string name="scan_preview_open">Afficher l\'aperçu caché</string>
+    <string name="hidden_preview_sheet_title">Aperçus Cachés</string>
+    <string name="hidden_preview_sheet_intro">Des copies plus petites de cette photo enregistrées dans le fichier. Les applis et les sites web peuvent les afficher même après que la photo a été recadrée ou censurée. Nettoyer les supprime.</string>
+    <string name="hidden_preview_unavailable">Impossible à afficher</string>
+    <string name="hidden_preview_mismatch">Montre plus que la photo</string>
+    <string name="hidden_preview_kind_thumbnail">Miniature</string>
+    <string name="hidden_preview_kind_extra">Image supplémentaire</string>
+    <string name="hidden_preview_kind_original">Image d\'origine avant modification</string>
+    <string name="hidden_preview_kind_hdr">Calque HDR ou de profondeur</string>
+    <string name="hidden_preview_size">%1$d × %2$d pixels</string>
+    <string name="hidden_preview_size_unknown">Taille non indiquée</string>
+    <string name="hidden_preview_where_exif">Enregistré dans les données EXIF</string>
+    <string name="hidden_preview_where_jfif">Enregistré dans l\'en-tête JFIF</string>
+    <string name="hidden_preview_where_photoshop">Enregistré dans les données Photoshop</string>
+    <string name="hidden_preview_where_extra">Enregistré après la fin de la photo</string>
+    <string name="hidden_preview_where_xmp">Enregistré dans les données XMP</string>
+    <string name="hidden_preview_description">%1$s, %2$s</string>
 
     <string name="clean_clear_selection">Effacer</string>
     <string name="clean_empty_state_title">Nettoyer et Supprimer les Métadonnées</string>
@@ -677,6 +696,11 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
         <item quantity="one">%1$d contient une position</item>
         <item quantity="many">%1$d contiennent une position</item>
         <item quantity="other">%1$d contiennent une position</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="one">%1$d a un aperçu caché</item>
+        <item quantity="many">%1$d ont un aperçu caché</item>
+        <item quantity="other">%1$d ont un aperçu caché</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d contient une date</item>

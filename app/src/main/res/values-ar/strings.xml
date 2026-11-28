@@ -354,6 +354,25 @@
     <string name="settings_delete_originals_subtitle">بعد نجاح التنظيف، يطلب من Android نقل الملفات الأصلية إلى سلة المحذوفات. ستؤكد ذلك في كل مرة.</string>
     <string name="scan_risk_location">الموقع</string>
     <string name="scan_risk_serial">الرقم التسلسلي للجهاز</string>
+    <string name="scan_preview_warning">تحتوي هذه الصورة على معاينة مخفية تُظهر أكثر مما تُظهره الصورة نفسها. التنظيف يزيلها.</string>
+    <string name="scan_preview_badge">تُظهر أكثر</string>
+    <string name="scan_preview_open">عرض المعاينة المخفية</string>
+    <string name="hidden_preview_sheet_title">المعاينات المخفية</string>
+    <string name="hidden_preview_sheet_intro">نسخ أصغر من هذه الصورة محفوظة داخل الملف. يمكن للتطبيقات والمواقع عرضها حتى بعد قص الصورة أو إخفاء أجزاء منها. التنظيف يزيلها.</string>
+    <string name="hidden_preview_unavailable">لا يمكن عرضها</string>
+    <string name="hidden_preview_mismatch">تُظهر أكثر من الصورة</string>
+    <string name="hidden_preview_kind_thumbnail">صورة مصغّرة</string>
+    <string name="hidden_preview_kind_extra">صورة إضافية</string>
+    <string name="hidden_preview_kind_original">الصورة الأصلية قبل التعديل</string>
+    <string name="hidden_preview_kind_hdr">طبقة HDR أو عمق</string>
+    <string name="hidden_preview_size">%1$d × %2$d بكسل</string>
+    <string name="hidden_preview_size_unknown">الحجم غير مذكور</string>
+    <string name="hidden_preview_where_exif">محفوظة في بيانات EXIF</string>
+    <string name="hidden_preview_where_jfif">محفوظة في ترويسة JFIF</string>
+    <string name="hidden_preview_where_photoshop">محفوظة في بيانات Photoshop</string>
+    <string name="hidden_preview_where_extra">محفوظة بعد نهاية الصورة</string>
+    <string name="hidden_preview_where_xmp">محفوظة في بيانات XMP</string>
+    <string name="hidden_preview_description">%1$s، %2$s</string>
 
     <string name="clean_clear_selection">مسح</string>
     <string name="clean_empty_state_title">تنظيف البيانات الوصفية وإزالتها</string>
@@ -731,6 +750,14 @@
         <item quantity="few">%1$d يحتوي على موقع</item>
         <item quantity="many">%1$d يحتوي على موقع</item>
         <item quantity="other">%1$d يحتوي على موقع</item>
+    </plurals>
+    <plurals name="scan_batch_preview">
+        <item quantity="zero">%1$d يحتوي على معاينة مخفية</item>
+        <item quantity="one">%1$d يحتوي على معاينة مخفية</item>
+        <item quantity="two">%1$d يحتوي على معاينة مخفية</item>
+        <item quantity="few">%1$d يحتوي على معاينة مخفية</item>
+        <item quantity="many">%1$d يحتوي على معاينة مخفية</item>
+        <item quantity="other">%1$d يحتوي على معاينة مخفية</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="zero">%1$d يحتوي على تاريخ</item>
