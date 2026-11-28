@@ -8,6 +8,8 @@ import static org.junit.Assert.fail;
 import android.content.Context;
 import android.net.Uri;
 
+import com.doubleangels.redact.FakeMediaStoreProvider;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -155,6 +157,22 @@ public class AnimatedGifCensorTest {
             fail("junk passed the check");
         } catch (IOException expected) {
             // as it should
+        }
+    }
+
+    @Test
+    public void censorExporter_savesAnAnimatedGifAsAnAnimatedGif() throws IOException {
+        FakeMediaStoreProvider.install(context);
+        try {
+            CensorExporter.Result result = CensorExporter.export(context, Uri.fromFile(source()), "moving.gif",
+                    List.of(CensorRegion.rect(0.2f, 0.2f, 0.7f, 0.8f)), CensorEffects.Effect.PIXELATE);
+
+            FakeMediaStoreProvider.Entry saved = FakeMediaStoreProvider.only();
+            assertEquals("image/gif", saved.mimeType());
+            assertEquals(FRAMES, read(saved.file).size());
+            assertFalse(result.downscaled);
+        } finally {
+            FakeMediaStoreProvider.reset();
         }
     }
 

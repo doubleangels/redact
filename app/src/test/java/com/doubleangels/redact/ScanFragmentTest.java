@@ -424,6 +424,36 @@ public class ScanFragmentTest {
     }
 
     @Test
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void aCroppedPhotoWithItsOldThumbnail_warnsAboutTheHiddenPreview() throws Exception {
+        Bitmap original = com.doubleangels.redact.metadata.PreviewFixtures.pattern(512, 384);
+        byte[] oldThumb = com.doubleangels.redact.metadata.PreviewFixtures.jpeg(
+                Bitmap.createScaledBitmap(original, 160, 120, true));
+        byte[] cropped = com.doubleangels.redact.metadata.PreviewFixtures.withSegments(
+                com.doubleangels.redact.metadata.PreviewFixtures.jpeg(Bitmap.createBitmap(original, 0, 0, 384, 384)),
+                com.doubleangels.redact.metadata.PreviewFixtures.exifWithThumbnail(oldThumb));
+        File f = File.createTempFile("scan_cropped_", ".jpg");
+        f.deleteOnExit();
+        java.nio.file.Files.write(f.toPath(), cropped);
+
+        View v = pick(Uri.fromFile(f));
+        awaitMain(() -> contentShown(v));
+        awaitMain(() -> v.findViewById(R.id.scanPreviewWarning).getVisibility() == View.VISIBLE);
+
+        com.doubleangels.redact.ui.ScanViewModel vm =
+                new androidx.lifecycle.ViewModelProvider(activity).get(com.doubleangels.redact.ui.ScanViewModel.class);
+        assertNotNull(vm.getHiddenPreviews());
+        assertTrue(vm.getHiddenPreviews().anyMismatch());
+
+        // A rotation keeps them without working them out again.
+        controller.recreate();
+        activity = controller.get();
+        idle();
+        View again = scanFragment().getView();
+        awaitMain(() -> again.findViewById(R.id.scanPreviewWarning).getVisibility() == View.VISIBLE);
+    }
+
+    @Test
     public void grantingLocationPermission_refreshesTheLocationSection() throws Exception {
         File f = jpeg(true, true);
         View v = pick(Uri.fromFile(f));

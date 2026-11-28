@@ -14,13 +14,13 @@ import java.nio.charset.StandardCharsets;
  * binary fixture is needed: an EXIF IFD1 thumbnail, a JFIF RGB thumbnail, a Photoshop thumbnail
  * resource, a portrait-mode original in extended XMP and extra JPEGs after the end.
  */
-final class PreviewFixtures {
+public final class PreviewFixtures {
 
     private PreviewFixtures() {
     }
 
     /** A grey pattern of 8-pixel blocks, varied enough that a crop, cover or blur shows. */
-    static Bitmap pattern(int width, int height) {
+    public static Bitmap pattern(int width, int height) {
         Bitmap b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         int[] row = new int[width];
         for (int y = 0; y < height; y++) {
@@ -35,7 +35,7 @@ final class PreviewFixtures {
     }
 
     /** {@code b} with a box blur of radius {@code r} over the given area. */
-    static Bitmap blurred(Bitmap b, int left, int top, int size, int r) {
+    public static Bitmap blurred(Bitmap b, int left, int top, int size, int r) {
         int w = b.getWidth();
         int h = b.getHeight();
         int[] src = new int[w * h];
@@ -64,7 +64,7 @@ final class PreviewFixtures {
     }
 
     /** {@code b} with a black box over the given area. */
-    static Bitmap covered(Bitmap b, int left, int top, int size) {
+    public static Bitmap covered(Bitmap b, int left, int top, int size) {
         Bitmap out = b.copy(Bitmap.Config.ARGB_8888, true);
         int w = Math.min(size, b.getWidth() - left);
         int h = Math.min(size, b.getHeight() - top);
@@ -74,14 +74,14 @@ final class PreviewFixtures {
         return out;
     }
 
-    static byte[] jpeg(Bitmap b) {
+    public static byte[] jpeg(Bitmap b) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         b.compress(Bitmap.CompressFormat.JPEG, 92, out);
         return out.toByteArray();
     }
 
     /** {@code jpeg} with {@code segments} put straight after its start marker. */
-    static byte[] withSegments(byte[] jpeg, byte[]... segments) {
+    public static byte[] withSegments(byte[] jpeg, byte[]... segments) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(jpeg, 0, 2);
         for (byte[] s : segments) {
@@ -91,7 +91,7 @@ final class PreviewFixtures {
         return out.toByteArray();
     }
 
-    static byte[] then(byte[] first, byte[]... more) {
+    public static byte[] then(byte[] first, byte[]... more) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(first, 0, first.length);
         for (byte[] m : more) {
@@ -112,7 +112,7 @@ final class PreviewFixtures {
     }
 
     /** An EXIF APP1 segment whose IFD1 holds {@code thumbnail} as a JPEG. */
-    static byte[] exifWithThumbnail(byte[] thumbnail) {
+    public static byte[] exifWithThumbnail(byte[] thumbnail) {
         ByteArrayOutputStream tiff = new ByteArrayOutputStream();
         // Header, big-endian, IFD0 at 8.
         write(tiff, 'M', 'M', 0, 42, 0, 0, 0, 8);
@@ -189,7 +189,7 @@ final class PreviewFixtures {
         return withSegments(jpeg(b), segment(0xE1, xmp));
     }
 
-    static File write(File dir, String name, byte[] bytes) throws IOException {
+    public static File write(File dir, String name, byte[] bytes) throws IOException {
         File f = new File(dir, name);
         try (FileOutputStream out = new FileOutputStream(f)) {
             out.write(bytes);
