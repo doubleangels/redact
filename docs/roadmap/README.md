@@ -16,7 +16,7 @@ Plans for features that aren't built yet. Each one lists its phases, what's done
 | [Hidden Previews](hidden-previews.md) | Show the preview pictures hidden inside a photo in Scan, and warn when one shows more than the photo | Small to medium | Built (emulator check left) |
 | [Animated Censor](animated-censor.md) | Censor every frame of an animated GIF, WebP or PNG and keep it animated | Medium | GIF built; WebP, PNG and the timeline planned |
 | [Replace Originals](replace-originals.md) | Write the clean version over the original instead of saving a duplicate | Medium | Built (emulator spike left) |
-| [Test and Build Guards](test-and-build-guards.md) | Pinned dependencies, a second metadata reader, a real Sentry SDK test, ArchUnit, NullAway, mutation testing and UI journeys | Large | Items 1 to 3 built (verification metadata pending), 4 to 10 planned |
+| [Test and Build Guards](test-and-build-guards.md) | Pinned dependencies, a second metadata reader, a real Sentry SDK test, ArchUnit, NullAway, mutation testing and UI journeys | Large | Items 1 to 3, 5 and 6 built (verification metadata pending); 4, 7 to 10 planned |
 
 Privacy Additions and Video Tracking share the LiteRT runtime and YuNet face detector spike. Whichever starts first does it. Replace Originals and Privacy Additions' permanent delete share the choice of what happens to originals after a clean in the same way.
 

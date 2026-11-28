@@ -355,6 +355,12 @@ In this order, by how often each breaks.
 | Photo Picker UI changes between Android builds | Select by resource ID through one helper, so a change is fixed in one place |
 | Large effort for a solo project | Phase 2 is ordered so the first three journeys cover most past regressions. Stop there if the rest isn't worth it |
 
+## As built (items 5 and 6)
+
+- **Item 5.** `SentryInitializer.configure(Context, SentryAndroidOptions)` holds everything the init lambda set, unchanged; `runSentryInit` calls it. `SentryWireTest` starts `SentryAndroid.init` with it and an in-memory `ITransport`, plants a media URI, a DCIM path, coordinates and typed text into a breadcrumb, a tag value, a metric attribute and an exception message, serializes every envelope and fails on any of them or on `boot_time`, `timezone`, `kernel_version`, `ip_address`, `user`, `username`, `email`, a screenshot or replay. It also requires the exception's kind, the breadcrumb category and the release, so it can't pass by sending nothing. `dependencies.md` runs it first after a Sentry upgrade. Logs, metrics batches, transaction names and feedback aren't planted yet.
+- **Item 6.** `ArchitectureRulesTest` with ArchUnit 1.4.1 (test only): only `sentry` depends on `io.sentry.Sentry`, nothing outside `sentry` on `SentryPrivacyScrubber`, only `UpdateChecker` and `SentryManager` on `java.net`, `SentryManager` only on its exception types, and `metadata` on no UI package. Phase 2, the `File.delete()` audit, is not done.
+- **Not done here:** items 4 and 10 need the test emulator, which this environment doesn't have, and items 7 to 9 add build plugins whose AGP 9.5 and JDK 27 support has to be tried on a machine that can download them.
+
 ## Not included
 
 From the same review, judged not worth adding.

@@ -21,6 +21,7 @@ import io.sentry.Sentry;
 import io.sentry.SentryEvent;
 import io.sentry.SentryLogLevel;
 import io.sentry.android.core.SentryAndroid;
+import io.sentry.android.core.SentryAndroidOptions;
 import io.sentry.android.fragment.FragmentLifecycleIntegration;
 import io.sentry.hints.Backfillable;
 import io.sentry.util.HintUtils;
@@ -171,13 +172,27 @@ public final class SentryInitializer {
 
     private static boolean runSentryInit(Context context) {
         AtomicBoolean configured = new AtomicBoolean(false);
-        SentryAndroid.init(context, options -> {
+        SentryAndroid.init(context, options -> configured.set(configure(context, options)));
+        if (configured.get() && BuildConfig.DEBUG) {
+            Sentry.logger().info("Redact Sentry telemetry enabled");
+            Sentry.metrics().count("debug.init", 1.0);
+        }
+        return configured.get();
+    }
+
+    /**
+     * Everything the app sets on the SDK, with every privacy callback and event processor. The
+     * same in tests (SentryWireTest reads what it would send), so a change here is tested as it
+     * ships. False when no DSN is configured, and nothing is set then.
+     */
+    @VisibleForTesting
+    static boolean configure(@NonNull Context context, @NonNull SentryAndroidOptions options) {
+        {
             String dsn = configuredDsn();
             if (dsn == null || dsn.isEmpty()) {
                 Log.w(TAG, "Crash reporting is enabled but Sentry DSN is not configured");
-                return;
+                return false;
             }
-            configured.set(true);
             options.setDsn(dsn);
             options.setRelease(BuildConfig.SENTRY_RELEASE);
             options.setEnvironment(BuildConfig.DEBUG ? "development" : "production");
@@ -326,12 +341,8 @@ public final class SentryInitializer {
                 SentryPrivacyScrubber.scrubTransaction(transaction);
                 return transaction;
             });
-        });
-        if (configured.get() && BuildConfig.DEBUG) {
-            Sentry.logger().info("Redact Sentry telemetry enabled");
-            Sentry.metrics().count("debug.init", 1.0);
         }
-        return configured.get();
+        return true;
     }
 
     /**
