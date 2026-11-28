@@ -41,6 +41,7 @@ public final class AppPreferences {
     private static final String KEY_SECURE_WINDOW = "secure_window";
     private static final String KEY_CLIPBOARD_CLEAR_SECONDS = "clipboard_clear_seconds";
     private static final String KEY_DELETE_ORIGINALS = "delete_originals_after_clean";
+    private static final String KEY_REPLACE_ORIGINALS = "replace_originals_after_clean";
     private static final String KEY_KEEP_ORIGINAL_NAMES = "keep_original_file_names";
     private static final String KEY_VIDEO_FALLBACK_COPY = "video_fallback_copy";
     private static final String KEY_INITIAL_PERMISSIONS_PROMPTED = "initial_permissions_prompted";
@@ -403,8 +404,26 @@ public final class AppPreferences {
         return prefs(context).getBoolean(KEY_DELETE_ORIGINALS, false);
     }
 
+    /** Moving originals to the trash and replacing them are one choice: turning one on turns the other off. */
     public static void setDeleteOriginalsAfterClean(@NonNull Context context, boolean enabled) {
-        prefs(context).edit().putBoolean(KEY_DELETE_ORIGINALS, enabled).apply();
+        SharedPreferences.Editor editor = prefs(context).edit().putBoolean(KEY_DELETE_ORIGINALS, enabled);
+        if (enabled) {
+            editor.putBoolean(KEY_REPLACE_ORIGINALS, false);
+        }
+        editor.apply();
+    }
+
+    /** Off by default: after a clean, write each clean copy over its original (OriginalReplacer). */
+    public static boolean isReplaceOriginalsAfterClean(@NonNull Context context) {
+        return prefs(context).getBoolean(KEY_REPLACE_ORIGINALS, false);
+    }
+
+    public static void setReplaceOriginalsAfterClean(@NonNull Context context, boolean enabled) {
+        SharedPreferences.Editor editor = prefs(context).edit().putBoolean(KEY_REPLACE_ORIGINALS, enabled);
+        if (enabled) {
+            editor.putBoolean(KEY_DELETE_ORIGINALS, false);
+        }
+        editor.apply();
     }
 
     /** Off by default: names such as IMG_20260117_093012 reveal when a photo was taken. */

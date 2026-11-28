@@ -324,6 +324,10 @@
     <string name="scan_maps_not_available">इस स्थान को खोलने के लिए कोई मैप ऐप उपलब्ध नहीं है।</string>
     <string name="settings_delete_originals">साफ़ करने के बाद मूल फ़ाइलें हटाएँ</string>
     <string name="settings_delete_originals_subtitle">सफलतापूर्वक साफ़ करने के बाद Android से मूल फ़ाइलों को ट्रैश में भेजने के लिए कहता है। हर बार आपको पुष्टि करनी होगी।</string>
+    <string name="settings_replace_originals">मूल फ़ाइलों को साफ़ वर्शन से बदलें</string>
+    <string name="settings_replace_originals_subtitle">सफल सफ़ाई के बाद, हर मूल फ़ाइल पर साफ़ वर्शन लिखा जाता है, ताकि आपकी गैलरी में उसके एल्बम में एक ही कॉपी रहे। आप हर बार पुष्टि करते हैं।</string>
+    <string name="replace_originals_explain_title">मूल फ़ाइलें बदलना</string>
+    <string name="replace_originals_explain_message">Redact हर मूल फ़ाइल में साफ़ वर्शन लिखता है, उसे जाँचता है और पक्का होने तक एक निजी बैकअप रखता है, ताकि लिखना विफल होने पर कुछ न खोए।\n\nयह उन कॉपियों को नहीं बदल सकता जिन्हें क्लाउड बैकअप पहले ही अपलोड कर चुका है, जो आपने दूसरों को भेजी हैं, या जो फ़ाइलें दूसरे फ़ॉर्मैट में बदली गई हैं। उनकी जगह एक नई साफ़ कॉपी रहती है।</string>
     <string name="scan_risk_location">स्थान</string>
     <string name="scan_risk_serial">डिवाइस सीरियल नंबर</string>
     <string name="scan_preview_warning">इस फ़ोटो में एक छिपा प्रीव्यू है जो फ़ोटो से ज़्यादा दिखाता है। साफ़ करने से यह हट जाता है।</string>
@@ -682,6 +686,18 @@
     <plurals name="scan_batch_preview">
         <item quantity="one">%1$d में छिपा प्रीव्यू है</item>
         <item quantity="other">%1$d में छिपा प्रीव्यू है</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="one">%1$d मूल फ़ाइल को साफ़ वर्शन से बदला गया।</item>
+        <item quantity="other">%1$d मूल फ़ाइलों को साफ़ वर्शन से बदला गया।</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="one">%1$d नई कॉपी के रूप में रखी गई।</item>
+        <item quantity="other">%1$d नई कॉपियों के रूप में रखी गईं।</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="one">%1$d को बदला नहीं जा सका और पहले जैसा लौटा दिया गया।</item>
+        <item quantity="other">%1$d को बदला नहीं जा सका और पहले जैसा लौटा दिया गया।</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d में तारीख है</item>

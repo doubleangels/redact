@@ -352,6 +352,10 @@
     <string name="scan_maps_not_available">لا يتوفر تطبيق خرائط لفتح هذا الموقع.</string>
     <string name="settings_delete_originals">حذف الملفات الأصلية بعد التنظيف</string>
     <string name="settings_delete_originals_subtitle">بعد نجاح التنظيف، يطلب من Android نقل الملفات الأصلية إلى سلة المحذوفات. ستؤكد ذلك في كل مرة.</string>
+    <string name="settings_replace_originals">استبدال الأصول بالنسخة النظيفة</string>
+    <string name="settings_replace_originals_subtitle">بعد التنظيف الناجح، تُكتب النسخة النظيفة فوق كل ملف أصلي، فيحتفظ معرضك بنسخة واحدة في ألبومها. تؤكد ذلك في كل مرة.</string>
+    <string name="replace_originals_explain_title">استبدال الأصول</string>
+    <string name="replace_originals_explain_message">يكتب Redact النسخة النظيفة داخل كل ملف أصلي ويتحقق منها ويحتفظ بنسخة احتياطية خاصة حتى يتأكد، فلا يضيع شيء إذا فشلت الكتابة.\n\nلا يمكنه تغيير النسخ التي رفعها نسخ احتياطي سحابي، أو النسخ التي أرسلتها للآخرين، أو الملفات التي حُوّلت إلى صيغة أخرى. تحتفظ هذه بنسخة نظيفة جديدة بدلاً من ذلك.</string>
     <string name="scan_risk_location">الموقع</string>
     <string name="scan_risk_serial">الرقم التسلسلي للجهاز</string>
     <string name="scan_preview_warning">تحتوي هذه الصورة على معاينة مخفية تُظهر أكثر مما تُظهره الصورة نفسها. التنظيف يزيلها.</string>
@@ -758,6 +762,30 @@
         <item quantity="few">%1$d يحتوي على معاينة مخفية</item>
         <item quantity="many">%1$d يحتوي على معاينة مخفية</item>
         <item quantity="other">%1$d يحتوي على معاينة مخفية</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="zero">تم استبدال %1$d من الأصول بنسختها النظيفة.</item>
+        <item quantity="one">تم استبدال %1$d من الأصول بنسختها النظيفة.</item>
+        <item quantity="two">تم استبدال %1$d من الأصول بنسختها النظيفة.</item>
+        <item quantity="few">تم استبدال %1$d من الأصول بنسختها النظيفة.</item>
+        <item quantity="many">تم استبدال %1$d من الأصول بنسختها النظيفة.</item>
+        <item quantity="other">تم استبدال %1$d من الأصول بنسختها النظيفة.</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="zero">%1$d محفوظ كنسخة جديدة.</item>
+        <item quantity="one">%1$d محفوظ كنسخة جديدة.</item>
+        <item quantity="two">%1$d محفوظ كنسخة جديدة.</item>
+        <item quantity="few">%1$d محفوظ كنسخة جديدة.</item>
+        <item quantity="many">%1$d محفوظ كنسخة جديدة.</item>
+        <item quantity="other">%1$d محفوظ كنسخة جديدة.</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="zero">تعذّر استبدال %1$d وأُعيد كما كان.</item>
+        <item quantity="one">تعذّر استبدال %1$d وأُعيد كما كان.</item>
+        <item quantity="two">تعذّر استبدال %1$d وأُعيد كما كان.</item>
+        <item quantity="few">تعذّر استبدال %1$d وأُعيد كما كان.</item>
+        <item quantity="many">تعذّر استبدال %1$d وأُعيد كما كان.</item>
+        <item quantity="other">تعذّر استبدال %1$d وأُعيد كما كان.</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="zero">%1$d يحتوي على تاريخ</item>

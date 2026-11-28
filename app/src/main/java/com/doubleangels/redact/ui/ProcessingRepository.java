@@ -20,6 +20,7 @@ import com.doubleangels.redact.media.BatchRun;
 import com.doubleangels.redact.media.FormatConverter;
 import com.doubleangels.redact.media.MediaItem;
 import com.doubleangels.redact.media.MediaProcessor;
+import com.doubleangels.redact.media.OriginalReplacer;
 import com.doubleangels.redact.media.MediaSelector;
 import com.doubleangels.redact.media.ProgressUpdateThrottler;
 import com.doubleangels.redact.media.VideoMedia3Converter;
@@ -430,6 +431,15 @@ public final class ProcessingRepository {
 
     List<Uri> takeCleanSucceededSources() {
         return mediaProcessor.takeSucceededSources();
+    }
+
+    List<MediaProcessor.SourceAndOutput> takeCleanSucceededPairs() {
+        return mediaProcessor.takeSucceededPairs();
+    }
+
+    void replaceCleanOriginals(List<Uri> targets, List<Uri> outputs,
+                               java.util.function.Consumer<List<OriginalReplacer.Result>> done) {
+        mediaProcessor.replaceOriginals(targets, outputs, done);
     }
 
     void restoreCleanOriginalNames(List<Uri> trashed) {

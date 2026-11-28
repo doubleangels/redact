@@ -331,6 +331,10 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="scan_maps_not_available">Aucune application de cartes n\'est disponible pour ouvrir cette position.</string>
     <string name="settings_delete_originals">Supprimer les Originaux Après le Nettoyage</string>
     <string name="settings_delete_originals_subtitle">Après un nettoyage réussi, demande à Android de placer les fichiers originaux dans la corbeille. Vous confirmez à chaque fois.</string>
+    <string name="settings_replace_originals">Remplacer les Originaux par la Version Nettoyée</string>
+    <string name="settings_replace_originals_subtitle">Après un nettoyage réussi, la version nettoyée est écrite sur chaque original, pour que votre galerie garde une seule copie dans son album. Vous confirmez à chaque fois.</string>
+    <string name="replace_originals_explain_title">Remplacer les Originaux</string>
+    <string name="replace_originals_explain_message">Redact écrit la version nettoyée dans chaque original, la vérifie et garde une sauvegarde privée jusqu\'à en être sûr : rien n\'est perdu si une écriture échoue.\n\nIl ne peut pas modifier les copies déjà envoyées par une sauvegarde cloud, celles que vous avez envoyées à d\'autres ni les fichiers convertis dans un autre format. Ceux-ci gardent une nouvelle copie nettoyée.</string>
     <string name="scan_risk_location">Position</string>
     <string name="scan_risk_serial">Numéro de série de l’appareil</string>
     <string name="scan_preview_warning">Cette photo contient un aperçu caché qui montre plus que la photo elle-même. Nettoyer le supprime.</string>
@@ -701,6 +705,21 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
         <item quantity="one">%1$d a un aperçu caché</item>
         <item quantity="many">%1$d ont un aperçu caché</item>
         <item quantity="other">%1$d ont un aperçu caché</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="one">%1$d original remplacé par sa version nettoyée.</item>
+        <item quantity="many">%1$d originaux remplacés par leur version nettoyée.</item>
+        <item quantity="other">%1$d originaux remplacés par leur version nettoyée.</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="one">%1$d gardé comme nouvelle copie.</item>
+        <item quantity="many">%1$d gardés comme nouvelles copies.</item>
+        <item quantity="other">%1$d gardés comme nouvelles copies.</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="one">%1$d n\'a pas pu être remplacé et a été remis tel quel.</item>
+        <item quantity="many">%1$d n\'ont pas pu être remplacés et ont été remis tels quels.</item>
+        <item quantity="other">%1$d n\'ont pas pu être remplacés et ont été remis tels quels.</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d contient une date</item>

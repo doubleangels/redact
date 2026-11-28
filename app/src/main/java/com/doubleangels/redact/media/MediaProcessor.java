@@ -7,7 +7,8 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import androidx.annotation.Nullable;
+
 import androidx.annotation.VisibleForTesting;
 
 import com.doubleangels.redact.AppPreferences;
@@ -25,7 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.Executors;
+
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -264,6 +266,48 @@ public class MediaProcessor {
                 }
             }
         });
+    }
+
+    /** A cleaned file's source and the clean copy saved for it. */
+    public record SourceAndOutput(@NonNull Uri source, @NonNull Uri output) {
+    }
+
+    /**
+     * Like {@link #takeSucceededSources}, with each source's clean copy, for Replace Originals.
+     * Each batch's files are handed out once.
+     */
+    public synchronized List<SourceAndOutput> takeSucceededPairs() {
+        List<SourceAndOutput> taken = new ArrayList<>();
+        for (Succeeded item : succeeded.subList(sourcesTaken, succeeded.size())) {
+            taken.add(new SourceAndOutput(item.source(), item.output()));
+        }
+        sourcesTaken = succeeded.size();
+        return taken;
+    }
+
+    /**
+     * Writes each clean copy over its original ({@link OriginalReplacer}) in the background, after
+     * Android's own dialog allowed it. {@code targets} are the originals as the media store names
+     * them, in the order of {@code outputs}. A replaced original takes its clean copy's place in
+     * {@link #getSucceededOutputs()}. {@code done} gets every result on the main thread.
+     */
+    public void replaceOriginals(@NonNull List<Uri> targets, @NonNull List<Uri> outputs,
+                                 @NonNull java.util.function.Consumer<List<OriginalReplacer.Result>> done) {
+        if (processingExecutor.isShutdown()) {
+            return;
+        }
+        processingExecutor.execute(() -> SentryManager.runInTransaction("clean.replace_originals", () -> {
+            OriginalReplacer replacer = OriginalReplacer.forApp(context);
+            List<OriginalReplacer.Result> results = new ArrayList<>();
+            for (int i = 0; i < targets.size(); i++) {
+                OriginalReplacer.Result result = replacer.replace(targets.get(i), outputs.get(i));
+                if (result.outcome() == OriginalReplacer.Outcome.REPLACED) {
+                    replaceOutput(outputs.get(i), targets.get(i));
+                }
+                results.add(result);
+            }
+            mainHandler.post(() -> done.accept(results));
+        }));
     }
 
     private synchronized void replaceOutput(@NonNull Uri output, @NonNull Uri renamed) {

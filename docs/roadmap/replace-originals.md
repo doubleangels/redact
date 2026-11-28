@@ -4,7 +4,7 @@ Adds a choice to write the clean version over the original, so the gallery keeps
 
 | | |
 |---|---|
-| **Status** | Planned |
+| **Status** | Built. Phase 1 spike on the emulator left |
 | **Branch** | `dev` |
 | **Size** | Medium. 5 phases |
 | **Depends on** | Nothing. Shares the "what happens to originals" choice with item 4, permanent delete, of the [Privacy Additions roadmap](privacy-additions.md#4-permanent-delete-option). Whichever ships first adds the choice |
@@ -158,6 +158,15 @@ Depends on the Phase 1 answers.
 | Photos jump to today in the timeline | Phase 4 restores the date column where Android allows, and says so where it doesn't |
 | Backups of originals stay in private storage | `SecureDelete` on success, and `CacheCleanup` on start |
 | A future Android changes what `createWriteRequest` allows | Declined or failed requests fall back to new copies, and nothing is lost |
+
+## As built
+
+- **Setting.** Two switches that are one choice: **Delete Originals After Cleaning** (unchanged) and **Replace Originals With Clean Version**. Turning one on turns the other off. This keeps the existing key and its saved value as they are, with no migration, and reads the same as a three-way choice. Turning Replace on shows the can and can't explanation.
+- **`OriginalReplacer`** (media) does Phase 2 as planned, over a small `Store` interface so `OriginalReplacerTest` can fail every step. The clean bytes it writes are read from the saved clean copy, which Clean has already confirmed byte for byte. A note beside each backup holds the original's URI and both hashes, so `recover()` at the next start can tell a finished write, an untouched original and a cut-off one apart. Backups live in `files/replace-backups`, outside the cache that the cache sweeps clear.
+- **Flow.** After a clean, `CleanFragment` maps each source to its media store item, keeps files that are another format or outside the gallery as new copies, and sends one `createWriteRequest` for the rest. `MediaProcessor.replaceOriginals` runs on the clean worker, and a replaced original takes its clean copy's place in Open and Share. A notice says how many were replaced, kept as new copies or put back.
+- **Gallery order (Phase 4).** `DATE_TAKEN` is read before the write and written back after it, through the write grant. Whether Android allows it is the open spike question. When it doesn't, the update fails quietly and is logged.
+- **Not yet:** the Phase 1 spike answers, and Scan Result pointing at the replaced file (it still uses the outputs list, which now holds the original's URI after a replace).
+- Metrics: `clean.replace_original` with `outcome` and `reason`, the `clean.replace_originals` transaction, `clean.original_backup_recovery` housekeeping, and the `setting.replace_originals` tag.
 
 ## Open decisions
 

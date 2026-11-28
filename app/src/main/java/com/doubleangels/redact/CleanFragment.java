@@ -29,6 +29,10 @@ import com.doubleangels.redact.media.MediaItem;
 import com.doubleangels.redact.media.MediaPickerContracts;
 import com.doubleangels.redact.media.ProcessingResourceWarnings;
 import com.doubleangels.redact.media.MediaSelector;
+import com.doubleangels.redact.media.MediaProcessor;
+import com.doubleangels.redact.media.OriginalReplacer;
+import com.doubleangels.redact.sentry.AppMetrics;
+import com.doubleangels.redact.ui.ReplaceSummary;
 import com.doubleangels.redact.permission.PermissionManager;
 import com.doubleangels.redact.ui.CleanQuickToggles;
 import com.doubleangels.redact.ui.FabScroll;
@@ -87,6 +91,9 @@ public class CleanFragment extends TabFragment {
     /** Originals in the trash request on screen, whose clean copies get their names back if it is accepted. */
     @Nullable
     private List<Uri> pendingTrashSources;
+    /** Originals Android is being asked to let Redact change, and their clean copies, in order. */
+    @Nullable
+    private PendingReplace pendingReplace;
     private LinearLayout progressContainer;
     private TextView progressText;
     private LinearProgressIndicator progressBar;
@@ -103,6 +110,7 @@ public class CleanFragment extends TabFragment {
 
     private ActivityResultLauncher<String[]> mediaPickerLauncher;
     private ActivityResultLauncher<IntentSenderRequest> trashRequestLauncher;
+    private ActivityResultLauncher<IntentSenderRequest> writeRequestLauncher;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -119,6 +127,23 @@ public class CleanFragment extends TabFragment {
                             && viewModel != null) {
                         viewModel.restoreCleanOriginalNames(trashed);
                     }
+                });
+        writeRequestLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartIntentSenderForResult(), result -> {
+                    PendingReplace pending = pendingReplace;
+                    pendingReplace = null;
+                    if (pending == null || viewModel == null) {
+                        return;
+                    }
+                    if (result.getResultCode() != Activity.RESULT_OK) {
+                        for (int i = 0; i < pending.targets.size(); i++) {
+                            AppMetrics.replaceOriginal("kept_new_copy", OriginalReplacer.REASON_DECLINED);
+                        }
+                        showReplaceSummary(0, pending.targets.size() + pending.notReplaced, 0);
+                        return;
+                    }
+                    viewModel.replaceCleanOriginals(pending.targets, pending.outputs,
+                            results -> onOriginalsReplaced(results, pending.notReplaced));
                 });
         mediaPickerLauncher = registerForActivityResult(
                 new ActivityResultContracts.OpenMultipleDocuments(),
@@ -389,6 +414,85 @@ public class CleanFragment extends TabFragment {
         }
     }
 
+    /** The originals one write request covers, their clean copies, and how many were left out first. */
+    private record PendingReplace(@NonNull List<Uri> targets, @NonNull List<Uri> outputs, int notReplaced) {
+    }
+
+    /**
+     * Asks Android (with its own dialog, once for the batch) to let Redact write each clean copy
+     * over its original. A file outside the media store, or one whose clean copy is another
+     * format, keeps its clean copy as a new file.
+     */
+    private void requestReplaceOriginals(@NonNull List<MediaProcessor.SourceAndOutput> cleaned) {
+        try {
+            List<Uri> targets = new ArrayList<>();
+            List<Uri> outputs = new ArrayList<>();
+            int notReplaced = 0;
+            for (MediaProcessor.SourceAndOutput pair : cleaned) {
+                Uri target = null;
+                try {
+                    Uri m = MediaStore.getMediaUri(requireContext(), pair.source());
+                    if (m != null) {
+                        target = trashableMediaUri(m, requireContext().getContentResolver().getType(m));
+                    }
+                } catch (Exception ignored) {
+                    // Not in the media store: the clean copy stays as a new file.
+                }
+                if (target == null) {
+                    AppMetrics.replaceOriginal("kept_new_copy", OriginalReplacer.REASON_NOT_MEDIA_STORE);
+                    notReplaced++;
+                    continue;
+                }
+                if (!OriginalReplacer.sameFormat(requireContext().getContentResolver().getType(target),
+                        requireContext().getContentResolver().getType(pair.output()))) {
+                    AppMetrics.replaceOriginal("kept_new_copy", OriginalReplacer.REASON_FORMAT_CHANGED);
+                    notReplaced++;
+                    continue;
+                }
+                targets.add(target);
+                outputs.add(pair.output());
+            }
+            if (targets.isEmpty()) {
+                if (notReplaced > 0) {
+                    showReplaceSummary(0, notReplaced, 0);
+                }
+                return;
+            }
+            pendingReplace = new PendingReplace(targets, outputs, notReplaced);
+            writeRequestLauncher.launch(new IntentSenderRequest.Builder(
+                    MediaStore.createWriteRequest(requireContext().getContentResolver(), targets)
+                            .getIntentSender()).build());
+        } catch (Exception e) {
+            pendingReplace = null;
+            SentryManager.recordException(e);
+        }
+    }
+
+    private void onOriginalsReplaced(@NonNull List<OriginalReplacer.Result> results, int notReplacedBefore) {
+        int replaced = 0;
+        int kept = notReplacedBefore;
+        int restored = 0;
+        for (OriginalReplacer.Result r : results) {
+            switch (r.outcome()) {
+                case REPLACED -> replaced++;
+                case KEPT_NEW_COPY -> kept++;
+                case RESTORED, BACKUP_SAVED -> restored++;
+            }
+        }
+        showReplaceSummary(replaced, kept, restored);
+        if (isAdded() && viewModel != null) {
+            OpenResult.updateButton(openResultButton, true, viewModel.getCleanOutputs());
+            ShareResults.updateButton(shareResultsButton, true, viewModel.getCleanOutputs());
+        }
+    }
+
+    private void showReplaceSummary(int replaced, int kept, int restored) {
+        if (!isAdded()) {
+            return;
+        }
+        Notice.show(requireContext(), ReplaceSummary.describe(getResources(), replaced, kept, restored), true);
+    }
+
     /**
      * The Images or Video item for {@code media}. A file picked in the Files app maps to a generic
      * {@code .../file/<id>} item, which {@link MediaStore#createTrashRequest} rejects.
@@ -639,14 +743,20 @@ public class CleanFragment extends TabFragment {
                             List<MediaItem> items = viewModel.getSelectedItems().getValue();
                             uiStateManager.enableStripButton(items != null && !items.isEmpty());
                             boolean trashing = AppPreferences.isDeleteOriginalsAfterClean(requireContext());
-                            if (trashing) {
+                            boolean replacing = AppPreferences.isReplaceOriginalsAfterClean(requireContext());
+                            if (replacing) {
+                                List<MediaProcessor.SourceAndOutput> cleaned = viewModel.takeCleanSucceededPairs();
+                                if (!cleaned.isEmpty()) {
+                                    requestReplaceOriginals(cleaned);
+                                }
+                            } else if (trashing) {
                                 requestTrashOriginals(viewModel.takeCleanSucceededSources());
                             }
                             // Android's trash confirmation takes priority over asking for a rating.
                             // Asked on every COMPLETED delivery, not just a live one, so a clean that
                             // finished while the app was away is still asked about; the prompt
                             // itself is a one-time question.
-                            if (!trashing && count != null && count > 0
+                            if (!trashing && !replacing && count != null && count > 0
                                     && count.equals(total != null ? total : count)) {
                                 ReviewPrompt.askIfDue(this);
                             }

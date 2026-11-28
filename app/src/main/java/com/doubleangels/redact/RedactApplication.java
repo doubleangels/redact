@@ -4,6 +4,7 @@ import android.app.Application;
 import android.os.StrictMode;
 
 
+import com.doubleangels.redact.media.OriginalReplacer;
 import com.doubleangels.redact.media.OutputDestination;
 import com.doubleangels.redact.notifications.LocalNotifications;
 import com.doubleangels.redact.sentry.SentryInitializer;
@@ -38,6 +39,7 @@ public class RedactApplication extends Application {
         // Working files from a previous process are orphans whatever their age (see the method).
         // Started first: the stale sweep below waits for it rather than racing it.
         CacheCleanup.scheduleOrphanedWorkFileSweep(this);
+        OriginalReplacer.scheduleRecovery(this);
 
         // Runs on every process start, including a cold start into ShareHandlerActivity via the
         // share sheet -- not just when MainActivity happens to be opened -- so stale temp copies

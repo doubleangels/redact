@@ -270,6 +270,29 @@ public class CleanConvertFragmentsTest {
     }
 
     @Test
+    public void clean_withReplaceOriginals_keepsANewCopyOfAFileOutsideTheGallery_andSaysSo() throws Exception {
+        FakeMediaStoreProvider.install(activity);
+        AppPreferences.setReplaceOriginalsAfterClean(activity, true);
+        com.doubleangels.redact.ui.Notice.resetForTests();
+        java.io.File jpeg = java.io.File.createTempFile("replace_", ".jpg", activity.getFilesDir());
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(jpeg)) {
+            android.graphics.Bitmap.createBitmap(12, 12, android.graphics.Bitmap.Config.ARGB_8888)
+                    .compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out);
+        }
+        clean();
+        vm.startCleaning(Arrays.asList(new MediaItem(Uri.fromFile(jpeg), false, "photo.jpg")));
+        awaitMain(() -> vm.getCleanProcessingState().getValue() == MainViewModel.ProcessingState.COMPLETED);
+        idle();
+
+        // A file:// pick is not in the media store, so nothing is asked and its copy stays.
+        assertEquals("1 kept as a new copy.", String.valueOf(com.doubleangels.redact.ui.Notice.lastShownForTests()));
+        assertTrue(vm.takeCleanSucceededPairs().isEmpty());
+        assertEquals(1, vm.getCleanOutputs().size());
+        jpeg.delete();
+        FakeMediaStoreProvider.reset();
+    }
+
+    @Test
     public void clean_withDeleteOriginals_countsTowardTheRatingPrompt_withoutAsking() throws Exception {
         AppPreferences.setDeleteOriginalsAfterClean(activity, true);
         cleanOneFile();

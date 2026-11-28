@@ -317,6 +317,10 @@
     <string name="scan_maps_not_available">이 위치를 열 수 있는 지도 앱이 없습니다.</string>
     <string name="settings_delete_originals">정리 후 원본 삭제</string>
     <string name="settings_delete_originals_subtitle">정리가 성공하면 Android에 원본 파일을 휴지통으로 옮기도록 요청합니다. 매번 확인합니다.</string>
+    <string name="settings_replace_originals">원본을 정리된 버전으로 바꾸기</string>
+    <string name="settings_replace_originals_subtitle">정리가 성공하면 각 원본 위에 정리된 버전을 써서 갤러리 앨범에 사본이 하나만 남게 합니다. 매번 확인합니다.</string>
+    <string name="replace_originals_explain_title">원본 바꾸기</string>
+    <string name="replace_originals_explain_message">Redact는 각 원본에 정리된 버전을 쓰고 확인하며, 확실해질 때까지 비공개 백업을 보관합니다. 쓰기에 실패해도 잃는 것은 없습니다.\n\n클라우드 백업이 이미 업로드한 사본, 다른 사람에게 보낸 사본, 다른 형식으로 변환된 파일은 바꿀 수 없습니다. 이런 파일에는 새 정리된 사본이 남습니다.</string>
     <string name="scan_risk_location">위치</string>
     <string name="scan_risk_serial">기기 일련번호</string>
     <string name="scan_preview_warning">이 사진에는 사진 자체보다 더 많은 것을 보여 주는 숨겨진 미리보기가 있습니다. 정리하면 삭제됩니다.</string>
@@ -663,6 +667,15 @@
     </plurals>
     <plurals name="scan_batch_preview">
         <item quantity="other">%1$d개에 숨겨진 미리보기가 있음</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="other">원본 %1$d개를 정리된 버전으로 바꿨습니다.</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="other">%1$d개는 새 사본으로 보관했습니다.</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="other">%1$d개는 바꾸지 못해 원래대로 되돌렸습니다.</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="other">%1$d개에 날짜가 있음</item>

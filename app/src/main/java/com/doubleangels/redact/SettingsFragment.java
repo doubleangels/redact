@@ -103,6 +103,7 @@ public class SettingsFragment extends TabFragment {
 
     private MaterialSwitch switchStrictClean;
     private MaterialSwitch switchDeleteOriginals;
+    private MaterialSwitch switchReplaceOriginals;
     private MaterialSwitch switchKeepOriginalNames;
     private MaterialSwitch switchWarnAlreadyClean;
     private MaterialSwitch switchSecureWindow;
@@ -308,6 +309,7 @@ public class SettingsFragment extends TabFragment {
         
         switchStrictClean = view.findViewById(R.id.switchStrictClean);
         switchDeleteOriginals = view.findViewById(R.id.switchDeleteOriginals);
+        switchReplaceOriginals = view.findViewById(R.id.switchReplaceOriginals);
         switchKeepOriginalNames = view.findViewById(R.id.switchKeepOriginalNames);
         switchWarnAlreadyClean = view.findViewById(R.id.switchWarnAlreadyClean);
         switchSecureWindow = view.findViewById(R.id.switchSecureWindow);
@@ -413,11 +415,32 @@ public class SettingsFragment extends TabFragment {
                 .show()));
     }
 
+    /** What replacing originals does and doesn't do, shown when it is turned on. */
+    private void explainReplaceOriginals() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.replace_originals_explain_title)
+                .setMessage(R.string.replace_originals_explain_message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
     private void bindAdvancedSettings() {
         switchStrictClean.setChecked(AppPreferences.isStrictClean(requireContext()));
         switchDeleteOriginals.setChecked(AppPreferences.isDeleteOriginalsAfterClean(requireContext()));
-        switchDeleteOriginals.setOnCheckedChangeListener((btn, isChecked) ->
-                AppPreferences.setDeleteOriginalsAfterClean(requireContext(), isChecked));
+        switchDeleteOriginals.setOnCheckedChangeListener((btn, isChecked) -> {
+            AppPreferences.setDeleteOriginalsAfterClean(requireContext(), isChecked);
+            if (isChecked) {
+                switchReplaceOriginals.setChecked(false);
+            }
+        });
+        switchReplaceOriginals.setChecked(AppPreferences.isReplaceOriginalsAfterClean(requireContext()));
+        switchReplaceOriginals.setOnCheckedChangeListener((btn, isChecked) -> {
+            AppPreferences.setReplaceOriginalsAfterClean(requireContext(), isChecked);
+            if (isChecked) {
+                switchDeleteOriginals.setChecked(false);
+                explainReplaceOriginals();
+            }
+        });
         switchKeepOriginalNames.setChecked(AppPreferences.isKeepOriginalFileNames(requireContext()));
         switchKeepOriginalNames.setOnCheckedChangeListener((btn, isChecked) ->
                 AppPreferences.setKeepOriginalFileNames(requireContext(), isChecked));

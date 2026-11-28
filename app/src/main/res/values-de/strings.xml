@@ -323,6 +323,10 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="scan_maps_not_available">Es ist keine Karten-App zum Öffnen dieses Standorts verfügbar.</string>
     <string name="settings_delete_originals">Originale nach dem Bereinigen Löschen</string>
     <string name="settings_delete_originals_subtitle">Nach erfolgreicher Bereinigung bittet Android darum, die Originaldateien in den Papierkorb zu verschieben. Du bestätigst jedes Mal.</string>
+    <string name="settings_replace_originals">Originale Durch Saubere Version Ersetzen</string>
+    <string name="settings_replace_originals_subtitle">Nach erfolgreichem Bereinigen wird die saubere Version über jedes Original geschrieben, sodass deine Galerie eine Kopie in ihrem Album behält. Du bestätigst jedes Mal.</string>
+    <string name="replace_originals_explain_title">Originale Ersetzen</string>
+    <string name="replace_originals_explain_message">Redact schreibt die saubere Version in jedes Original, prüft sie und behält eine private Sicherung, bis alles sicher ist. So geht nichts verloren, wenn ein Schreibvorgang fehlschlägt.\n\nKopien, die ein Cloud-Backup schon hochgeladen hat, Kopien, die du anderen geschickt hast, und Dateien, die in ein anderes Format umgewandelt wurden, kann es nicht ändern. Diese behalten stattdessen eine neue saubere Kopie.</string>
     <string name="scan_risk_location">Standort</string>
     <string name="scan_risk_serial">Geräteseriennummer</string>
     <string name="scan_preview_warning">Dieses Foto enthält eine versteckte Vorschau, die mehr zeigt als das Foto selbst. Bereinigen entfernt sie.</string>
@@ -681,6 +685,18 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <plurals name="scan_batch_preview">
         <item quantity="one">%1$d hat eine versteckte Vorschau</item>
         <item quantity="other">%1$d haben eine versteckte Vorschau</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="one">%1$d Original durch seine saubere Version ersetzt.</item>
+        <item quantity="other">%1$d Originale durch ihre sauberen Versionen ersetzt.</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="one">%1$d als neue Kopie behalten.</item>
+        <item quantity="other">%1$d als neue Kopien behalten.</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="one">%1$d konnte nicht ersetzt werden und wurde wiederhergestellt.</item>
+        <item quantity="other">%1$d konnten nicht ersetzt werden und wurden wiederhergestellt.</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d hat ein Datum</item>

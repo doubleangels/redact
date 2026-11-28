@@ -342,6 +342,27 @@ public class SettingsFragmentTest {
     }
 
     @Test
+    public void replaceOriginals_isOneChoiceWithDeleteOriginals_andExplainsItself() {
+        sw(R.id.switchDeleteOriginals).setChecked(true);
+        sw(R.id.switchReplaceOriginals).setChecked(true);
+        idle();
+
+        assertTrue(AppPreferences.isReplaceOriginalsAfterClean(activity));
+        assertFalse(AppPreferences.isDeleteOriginalsAfterClean(activity));
+        assertFalse(sw(R.id.switchDeleteOriginals).isChecked());
+        assertTrue(latestDialog().isShowing());
+        latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+
+        sw(R.id.switchDeleteOriginals).setChecked(true);
+        assertFalse(AppPreferences.isReplaceOriginalsAfterClean(activity));
+        assertFalse(sw(R.id.switchReplaceOriginals).isChecked());
+
+        sw(R.id.switchDeleteOriginals).setChecked(false);
+        assertFalse(AppPreferences.isDeleteOriginalsAfterClean(activity));
+        assertFalse(AppPreferences.isReplaceOriginalsAfterClean(activity));
+    }
+
+    @Test
     public void otherSwitches_persist() {
         sw(R.id.switchDeleteOriginals).setChecked(true);
         sw(R.id.switchAutoClearTemp).setChecked(true);

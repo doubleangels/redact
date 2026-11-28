@@ -176,6 +176,19 @@ public final class AppMetrics {
         }
     }
 
+    /**
+     * One original after a clean with Replace Originals on, as {@code clean.replace_original}: what
+     * happened to it ({@code replaced}, {@code kept_new_copy}, {@code restored} or
+     * {@code backup_saved}) and, when it was not replaced, why in a fixed word.
+     */
+    public static void replaceOriginal(@NonNull String outcome, @Nullable String reason) {
+        if (reason == null) {
+            SentryManager.count("clean.replace_original", 1, "outcome", outcome);
+        } else {
+            SentryManager.count("clean.replace_original", 1, "outcome", outcome, "reason", reason);
+        }
+    }
+
     /** A clean that passed every check in {@code CleanVerifier}, as {@code verify.clean_check_outcome{passed}}. */
     public static void verificationPassed(boolean video) {
         SentryManager.count("verify.clean_check_outcome", 1, "file.media_type", mediaType(video), "outcome", "passed");

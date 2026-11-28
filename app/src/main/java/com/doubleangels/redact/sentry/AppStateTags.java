@@ -55,6 +55,7 @@ public final class AppStateTags {
             tags.put("setting.remove_audio", bool(AppPreferences.isRemoveAudio(context)));
             tags.put("setting.faster_video_cleaning", bool(AppPreferences.isVideoFallbackCopy(context)));
             tags.put("setting.delete_originals", bool(AppPreferences.isDeleteOriginalsAfterClean(context)));
+            tags.put("setting.replace_originals", bool(AppPreferences.isReplaceOriginalsAfterClean(context)));
             tags.put("setting.keep_original_names", bool(AppPreferences.isKeepOriginalFileNames(context)));
             tags.put("setting.auto_clear_temp", bool(AppPreferences.isAutoClearTempFiles(context)));
             tags.put("setting.image_folder", folder(context, false));

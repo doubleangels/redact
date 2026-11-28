@@ -338,6 +338,10 @@
     <string name="scan_maps_not_available">Нет приложения карт для открытия этого местоположения.</string>
     <string name="settings_delete_originals">Удалять Оригиналы после Очистки</string>
     <string name="settings_delete_originals_subtitle">После успешной очистки Android предложит переместить исходные файлы в корзину. Каждый раз нужно подтверждение.</string>
+    <string name="settings_replace_originals">Заменять Оригиналы Очищенной Версией</string>
+    <string name="settings_replace_originals_subtitle">После успешной очистки очищенная версия записывается поверх каждого оригинала, и в галерее остаётся одна копия в своём альбоме. Вы подтверждаете каждый раз.</string>
+    <string name="replace_originals_explain_title">Замена Оригиналов</string>
+    <string name="replace_originals_explain_message">Redact записывает очищенную версию в каждый оригинал, проверяет её и хранит личную резервную копию, пока не убедится, что всё в порядке. Если запись не удастся, ничего не потеряется.\n\nОн не может изменить копии, которые уже загрузило облачное резервное копирование, копии, отправленные другим, и файлы, преобразованные в другой формат. Для них сохраняется новая очищенная копия.</string>
     <string name="scan_risk_location">Геолокация</string>
     <string name="scan_risk_serial">Серийный номер устройства</string>
     <string name="scan_preview_warning">В этом фото есть скрытое превью, на котором видно больше, чем на самом фото. Очистка удаляет его.</string>
@@ -720,6 +724,24 @@
         <item quantity="few">%1$d со скрытым превью</item>
         <item quantity="many">%1$d со скрытым превью</item>
         <item quantity="other">%1$d со скрытым превью</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="one">Заменено оригиналов: %1$d.</item>
+        <item quantity="few">Заменено оригиналов: %1$d.</item>
+        <item quantity="many">Заменено оригиналов: %1$d.</item>
+        <item quantity="other">Заменено оригиналов: %1$d.</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="one">Сохранено как новые копии: %1$d.</item>
+        <item quantity="few">Сохранено как новые копии: %1$d.</item>
+        <item quantity="many">Сохранено как новые копии: %1$d.</item>
+        <item quantity="other">Сохранено как новые копии: %1$d.</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="one">Не удалось заменить и восстановлено: %1$d.</item>
+        <item quantity="few">Не удалось заменить и восстановлено: %1$d.</item>
+        <item quantity="many">Не удалось заменить и восстановлено: %1$d.</item>
+        <item quantity="other">Не удалось заменить и восстановлено: %1$d.</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d с датой</item>

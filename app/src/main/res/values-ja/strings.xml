@@ -318,6 +318,10 @@
     <string name="scan_maps_not_available">この位置情報を開けるマップアプリがありません。</string>
     <string name="settings_delete_originals">クリーン後に元ファイルを削除</string>
     <string name="settings_delete_originals_subtitle">クリーン成功後、元のファイルをゴミ箱に移動するようAndroidに依頼します。毎回確認が表示されます。</string>
+    <string name="settings_replace_originals">元のファイルをクリーン版で置き換える</string>
+    <string name="settings_replace_originals_subtitle">クリーンが成功したら、各元ファイルにクリーン版を上書きし、ギャラリーのアルバムにコピーが 1 つだけ残るようにします。毎回確認します。</string>
+    <string name="replace_originals_explain_title">元のファイルの置き換え</string>
+    <string name="replace_originals_explain_message">Redact は各元ファイルにクリーン版を書き込んで確認し、確実になるまで非公開のバックアップを保持します。書き込みに失敗しても何も失われません。\n\nクラウド バックアップがすでにアップロードしたコピー、他の人に送ったコピー、別の形式に変換されたファイルは変更できません。それらには新しいクリーンなコピーが残ります。</string>
     <string name="scan_risk_location">位置情報</string>
     <string name="scan_risk_serial">デバイスのシリアル番号</string>
     <string name="scan_preview_warning">この写真には、写真そのものより多くを写した隠れたプレビューがあります。クリーンで削除されます。</string>
@@ -664,6 +668,15 @@
     </plurals>
     <plurals name="scan_batch_preview">
         <item quantity="other">%1$d 件に隠れたプレビューがあります</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="other">%1$d 件の元ファイルをクリーン版で置き換えました。</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="other">%1$d 件は新しいコピーとして保存しました。</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="other">%1$d 件は置き換えできず、元に戻しました。</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="other">%1$d 件に日付があります</item>

@@ -331,6 +331,10 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="scan_maps_not_available">Nenhum app de mapas disponível para abrir esta localização.</string>
     <string name="settings_delete_originals">Excluir Originais após a Limpeza</string>
     <string name="settings_delete_originals_subtitle">Após uma limpeza bem-sucedida, pede ao Android para mover os arquivos originais para a lixeira. Você confirma a cada vez.</string>
+    <string name="settings_replace_originals">Substituir Originais pela Versão Limpa</string>
+    <string name="settings_replace_originals_subtitle">Depois de uma limpeza bem-sucedida, a versão limpa é gravada sobre cada original, para que sua galeria mantenha uma só cópia no álbum. Você confirma toda vez.</string>
+    <string name="replace_originals_explain_title">Substituir Originais</string>
+    <string name="replace_originals_explain_message">O Redact grava a versão limpa em cada original, confere e mantém um backup privado até ter certeza, então nada se perde se uma gravação falhar.\n\nEle não pode alterar cópias que um backup na nuvem já enviou, cópias que você mandou para outras pessoas ou arquivos convertidos para outro formato. Esses mantêm uma nova cópia limpa.</string>
     <string name="scan_risk_location">Localização</string>
     <string name="scan_risk_serial">Número de série do dispositivo</string>
     <string name="scan_preview_warning">Esta foto tem uma pré-visualização oculta que mostra mais do que a própria foto. Limpar a remove.</string>
@@ -701,6 +705,21 @@ Ative apenas se quiser manter a localização de propósito.</string>
         <item quantity="one">%1$d tem uma pré-visualização oculta</item>
         <item quantity="many">%1$d têm uma pré-visualização oculta</item>
         <item quantity="other">%1$d têm uma pré-visualização oculta</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="one">%1$d original substituído pela versão limpa.</item>
+        <item quantity="many">%1$d originais substituídos pela versão limpa.</item>
+        <item quantity="other">%1$d originais substituídos pela versão limpa.</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="one">%1$d mantido como nova cópia.</item>
+        <item quantity="many">%1$d mantidos como novas cópias.</item>
+        <item quantity="other">%1$d mantidos como novas cópias.</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="one">%1$d não pôde ser substituído e foi restaurado.</item>
+        <item quantity="many">%1$d não puderam ser substituídos e foram restaurados.</item>
+        <item quantity="other">%1$d não puderam ser substituídos e foram restaurados.</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d tem data</item>

@@ -265,6 +265,17 @@ public class MainViewModel extends AndroidViewModel {
         repository.restoreCleanOriginalNames(trashed);
     }
 
+    /** The last clean's sources with their clean copies, handed out once; for Replace Originals. */
+    public List<com.doubleangels.redact.media.MediaProcessor.SourceAndOutput> takeCleanSucceededPairs() {
+        return repository.takeCleanSucceededPairs();
+    }
+
+    /** Writes each clean copy over its original once Android's dialog allowed it; see MediaProcessor. */
+    public void replaceCleanOriginals(List<Uri> targets, List<Uri> outputs,
+                                      java.util.function.Consumer<List<com.doubleangels.redact.media.OriginalReplacer.Result>> done) {
+        repository.replaceCleanOriginals(targets, outputs, done);
+    }
+
     // ---- jobs -------------------------------------------------------------------------------
 
     public void startCleaning(List<MediaItem> items) {

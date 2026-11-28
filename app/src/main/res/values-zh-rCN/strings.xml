@@ -317,6 +317,10 @@
     <string name="scan_maps_not_available">没有可用于打开此位置的地图应用。</string>
     <string name="settings_delete_originals">清理后删除原文件</string>
     <string name="settings_delete_originals_subtitle">清理成功后，请求 Android 将原文件移至回收站。每次都需要您确认。</string>
+    <string name="settings_replace_originals">用清理后的版本替换原件</string>
+    <string name="settings_replace_originals_subtitle">清理成功后，将清理后的版本写入每个原件，让图库在相册中只保留一份。每次都需要你确认。</string>
+    <string name="replace_originals_explain_title">替换原件</string>
+    <string name="replace_originals_explain_message">Redact 会把清理后的版本写入每个原件并进行核对，在确认无误前保留一份私密备份，因此即使写入失败也不会丢失任何内容。\n\n它无法更改云备份已上传的副本、你发给别人的副本，或已转换为其他格式的文件。这些文件会改为保留一份新的清理副本。</string>
     <string name="scan_risk_location">位置信息</string>
     <string name="scan_risk_serial">设备序列号</string>
     <string name="scan_preview_warning">这张照片中有一个隐藏的预览图，显示的内容比照片本身更多。清理会将其删除。</string>
@@ -663,6 +667,15 @@
     </plurals>
     <plurals name="scan_batch_preview">
         <item quantity="other">%1$d 个有隐藏的预览图</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="other">已用清理后的版本替换 %1$d 个原件。</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="other">%1$d 个保留为新副本。</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="other">%1$d 个无法替换，已恢复原样。</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="other">%1$d 个含有日期</item>

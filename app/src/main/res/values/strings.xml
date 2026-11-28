@@ -200,6 +200,10 @@
     <string name="button_strip_exif_data">Clean Metadata</string>
     <string name="settings_delete_originals">Delete Originals After Cleaning</string>
     <string name="settings_delete_originals_subtitle">After a successful clean, ask Android to move the original files to trash. You confirm each time.</string>
+    <string name="settings_replace_originals">Replace Originals With Clean Version</string>
+    <string name="settings_replace_originals_subtitle">After a successful clean, write the clean version over each original, so your gallery keeps one copy in its album. You confirm each time.</string>
+    <string name="replace_originals_explain_title">Replacing Originals</string>
+    <string name="replace_originals_explain_message">Redact writes the clean version into each original, checks it, and keeps a private backup until it is sure, so nothing is lost if a write fails.\n\nIt can\'t change copies that a cloud backup already uploaded, copies you sent to others, or files that were converted to another format. Those keep a new clean copy instead.</string>
     <string name="button_cancel">Cancel</string>
 
     
@@ -699,6 +703,18 @@
     <plurals name="scan_batch_preview">
         <item quantity="one">%1$d has a hidden preview</item>
         <item quantity="other">%1$d have a hidden preview</item>
+    </plurals>
+    <plurals name="replace_summary_replaced">
+        <item quantity="one">Replaced %1$d original with its clean version.</item>
+        <item quantity="other">Replaced %1$d originals with their clean versions.</item>
+    </plurals>
+    <plurals name="replace_summary_kept">
+        <item quantity="one">%1$d kept as a new copy.</item>
+        <item quantity="other">%1$d kept as new copies.</item>
+    </plurals>
+    <plurals name="replace_summary_restored">
+        <item quantity="one">%1$d couldn\'t be replaced and was put back as it was.</item>
+        <item quantity="other">%1$d couldn\'t be replaced and were put back as they were.</item>
     </plurals>
     <plurals name="scan_batch_date">
         <item quantity="one">%1$d has a date</item>

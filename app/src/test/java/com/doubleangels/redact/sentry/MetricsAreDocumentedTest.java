@@ -31,7 +31,7 @@ public class MetricsAreDocumentedTest {
             "app.process_exit", "app.process_exit.memory_used",
             "cache.leftover_file", "cache.stale_file_removal",
             "censor.copy_save.region_count", "censor.downscaled_save", "censor.photo_open",
-            "clean.discarded_part", "clean.method_used",
+            "clean.discarded_part", "clean.method_used", "clean.replace_original",
             "convert.output_format", "convert.video_codec_fallback",
             "job.batch.duration", "job.batch.file_count", "job.batch_outcome", "job.batch_start",
             "job.file.duration", "job.file_outcome", "job.resource_warning",
