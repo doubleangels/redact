@@ -4,7 +4,7 @@ Lets Censor cover areas in every frame of an animated GIF, WebP or PNG and save 
 
 | | |
 |---|---|
-| **Status** | Planned |
+| **Status** | GIF built (Phases 1 to 3 for GIF). WebP, APNG, the frame timeline and time ranges planned |
 | **Branch** | `dev` |
 | **Size** | Medium. 6 phases |
 | **Depends on** | Nothing new in the APK. Reuses `CensorEffects`, the video timeline from [Video Censor](video-censor.md), and the container walkers Clean uses |
@@ -162,6 +162,15 @@ Android can decode these animations only as a drawable it plays, not frame by fr
 | GIF frames with more than 256 colours change slightly | Only after compositing mixed palettes. Noted in the summary. No dithering inside covered blocks |
 | Large animations run out of memory | The size limit, and one or two frames in memory at a time |
 | An odd GIF or WebP crashes the decoder | Limits on every length and offset, fuzz tests, and today's first-frame fallback when decoding fails |
+
+## As built
+
+- **GIF only, as the open decision put first.** `GifCodec` reads frames (LZW, local and global tables, transparency, interlacing, disposal 1 to 3) and writes whole frames with a local table each. A frame of at most 256 colours (255 with transparency) is exact; more are reduced by median cut, without dithering. Every written frame is disposed to the background, so a see-through pixel never shows an earlier frame.
+- `AnimatedGifCensor` covers each composited frame with `CensorEffects` (fresh `SecureRandom` noise per frame), applies the crop, and writes it. `CensorExporter.export` sends any GIF with more than one frame there.
+- **The check** (`AnimatedGifCensor.requireCovered`) decodes the saved file with Glide's `StandardGifDecoder`, which shares no code with `GifCodec`. It requires the same frame count, then checks every area in every frame with `CensorVerifier.isCovered`. Areas are laid out from each shape's own bounds, as `CensorEffects` lays them out, so brush strokes are checked too, and only pixels well inside the shape count. To allow this, `isCovered` now takes an `Excluded` rule; the rectangle-list form used for video is unchanged.
+- The saved GIF goes through `MetadataStripper.saveCensored` and its metadata check like any Censor result.
+- Not yet: animated WebP and APNG (they still keep their first frame), the frame-by-frame timeline in the editor, time ranges, and the save summary's frame count.
+- Metrics: `censor.animation_save.frame_count` and the `verify.censor_animation` span.
 
 ## Open decisions
 

@@ -189,6 +189,11 @@ public final class AppMetrics {
         }
     }
 
+    /** How many frames a censored animation saved with every frame covered, as {@code censor.animation_save.frame_count}. */
+    public static void censorAnimationFrames(int frames) {
+        SentryManager.distribution("censor.animation_save.frame_count", frames);
+    }
+
     /** A clean that passed every check in {@code CleanVerifier}, as {@code verify.clean_check_outcome{passed}}. */
     public static void verificationPassed(boolean video) {
         SentryManager.count("verify.clean_check_outcome", 1, "file.media_type", mediaType(video), "outcome", "passed");

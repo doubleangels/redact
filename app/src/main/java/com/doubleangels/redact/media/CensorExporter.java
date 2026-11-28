@@ -96,8 +96,14 @@ public final class CensorExporter {
             @Nullable CensorRegion crop,
             @NonNull CensorEffects.Effect effect) throws IOException {
         ContentResolver resolver = context.getContentResolver();
+        String mimeType = resolver.getType(source);
+        if ((mimeType != null ? "image/gif".equalsIgnoreCase(mimeType) : ".gif".equalsIgnoreCase(extensionOf(fileName)))
+                && AnimatedGifCensor.isAnimatedGif(context, source, null)) {
+            // Every frame covered and kept, instead of a still of the first.
+            return AnimatedGifCensor.export(context, source, fileName, regions, crop, effect);
+        }
         FormatConverter.ImageFormatSpec spec =
-                FormatConverter.resolveImageFormat(extensionOf(fileName), resolver.getType(source));
+                FormatConverter.resolveImageFormat(extensionOf(fileName), mimeType);
         int sourceLongSide = longSideOf(resolver, source);
 
         Bitmap bitmap = editable(FormatConverter.decodeUpright(

@@ -286,6 +286,20 @@ public final class CensorVerifier {
     @VisibleForTesting
     static boolean isCovered(@NonNull int[] luma, int width, int height, @NonNull Mapping mapping,
                              @NonNull VideoCensorLayout.Area area, @NonNull List<float[]> above) {
+        return isCovered(luma, width, height, mapping, area, (x, y) -> inAny(above, x, y));
+    }
+
+    /** Frame pixels a coverage check leaves out: under a later area, or outside the area's own shape. */
+    interface Excluded {
+        boolean at(int x, int y);
+    }
+
+    /**
+     * Whether {@code area} is covered in a frame's {@code luma}, leaving out the pixels
+     * {@code excluded} names.
+     */
+    static boolean isCovered(@NonNull int[] luma, int width, int height, @NonNull Mapping mapping,
+                             @NonNull VideoCensorLayout.Area area, @NonNull Excluded excluded) {
         float[] draw = mapping.rect(area.drawLeft, area.drawTop, area.drawRight, area.drawBottom);
         int x0 = Math.max(0, (int) Math.ceil(draw[0]) + EDGE_INSET);
         int y0 = Math.max(0, (int) Math.ceil(draw[1]) + EDGE_INSET);
@@ -298,7 +312,7 @@ public final class CensorVerifier {
         if (area.effect == CensorEffects.Effect.BLACK) {
             for (int y = y0; y < y1; y++) {
                 for (int x = x0; x < x1; x++) {
-                    if (luma[y * width + x] > BLACK_LIMIT && !inAny(above, x, y)) {
+                    if (luma[y * width + x] > BLACK_LIMIT && !excluded.at(x, y)) {
                         return false;
                     }
                 }
@@ -317,8 +331,8 @@ public final class CensorVerifier {
         // Pixelate's are each block's own average, so its check is that every block is one colour;
         // a widened block's centre can lie outside the area, where the original still shows.
         double[] colours = blur
-                ? blockCentres(luma, width, bounds, gridX, gridY, blockX, blockY, cols, rows, above)
-                : blockMeans(luma, width, bounds, gridX, gridY, blockX, blockY, cols, rows, above);
+                ? blockCentres(luma, width, bounds, gridX, gridY, blockX, blockY, cols, rows, excluded)
+                : blockMeans(luma, width, bounds, gridX, gridY, blockX, blockY, cols, rows, excluded);
         double[] errorSum = new double[cols * rows];
         int[] samples = new int[cols * rows];
         for (int y = y0; y < y1; y++) {
@@ -330,7 +344,7 @@ public final class CensorVerifier {
             for (int x = x0; x < x1; x++) {
                 float fx = (x + 0.5f - gridX) / blockX;
                 int col = clamp((int) Math.floor(fx), cols - 1);
-                if (Math.min(fx - col, col + 1 - fx) * blockX < BLOCK_MARGIN || inAny(above, x, y)) {
+                if (Math.min(fx - col, col + 1 - fx) * blockX < BLOCK_MARGIN || excluded.at(x, y)) {
                     continue;
                 }
                 double expected = blur ? blend(colours, cols, rows, fx, fy) : colours[row * cols + col];
@@ -361,7 +375,7 @@ public final class CensorVerifier {
     @NonNull
     private static double[] blockMeans(@NonNull int[] luma, int width, @NonNull int[] bounds,
                                        float gridX, float gridY, float blockX, float blockY,
-                                       int cols, int rows, @NonNull List<float[]> above) {
+                                       int cols, int rows, @NonNull Excluded excluded) {
         double[] sum = new double[cols * rows];
         int[] count = new int[cols * rows];
         for (int y = bounds[1]; y < bounds[3]; y++) {
@@ -373,7 +387,7 @@ public final class CensorVerifier {
             for (int x = bounds[0]; x < bounds[2]; x++) {
                 float fx = (x + 0.5f - gridX) / blockX;
                 int col = clamp((int) Math.floor(fx), cols - 1);
-                if (Math.min(fx - col, col + 1 - fx) * blockX < BLOCK_MARGIN || inAny(above, x, y)) {
+                if (Math.min(fx - col, col + 1 - fx) * blockX < BLOCK_MARGIN || excluded.at(x, y)) {
                     continue;
                 }
                 sum[row * cols + col] += luma[y * width + x];
@@ -394,14 +408,14 @@ public final class CensorVerifier {
     @NonNull
     private static double[] blockCentres(@NonNull int[] luma, int width, @NonNull int[] bounds,
                                          float gridX, float gridY, float blockX, float blockY,
-                                         int cols, int rows, @NonNull List<float[]> above) {
+                                         int cols, int rows, @NonNull Excluded excluded) {
         double[] colours = new double[cols * rows];
         for (int row = 0; row < rows; row++) {
             int cy = (int) Math.floor(gridY + (row + 0.5f) * blockY);
             for (int col = 0; col < cols; col++) {
                 int cx = (int) Math.floor(gridX + (col + 0.5f) * blockX);
                 if (cx - 1 < bounds[0] || cy - 1 < bounds[1] || cx + 1 >= bounds[2] || cy + 1 >= bounds[3]
-                        || inAny(above, cx, cy)) {
+                        || excluded.at(cx, cy)) {
                     colours[row * cols + col] = Double.NaN;
                     continue;
                 }
