@@ -256,6 +256,8 @@ public class SentryInitializerTest {
         assertTrue(((io.sentry.android.core.SentryAndroidOptions) options).isCollectAdditionalContext());
         assertFalse(((io.sentry.android.core.SentryAndroidOptions) options)
                 .isEnableSystemEventBreadcrumbsExtras());
+        assertFalse(((io.sentry.android.core.SentryAndroidOptions) options)
+                .isEnableAnrWarningBreadcrumbs());
         assertEquals(1.0, options.getTracesSampleRate(), 0.0);
 
         // Breadcrumbs are scrubbed.

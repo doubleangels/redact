@@ -241,6 +241,10 @@ public final class SentryInitializer {
             options.setReportHistoricalMemoryLimiterExits(false);
             // Intent extras of system broadcasts stay off: they are open-ended values.
             options.setEnableSystemEventBreadcrumbsExtras(false);
+            // The app.anr breadcrumbs of Android 17's freeze warnings (SDK 8.69, on by default) stay
+            // off: they carry a description the system writes, an open-ended value too. A freeze
+            // itself is still reported. Set after enableAllAutoBreadcrumbs, which turns them on.
+            options.setEnableAnrWarningBreadcrumbs(false);
             // A transaction per tap, named by the view's resource ID.
             options.setEnableUserInteractionTracing(true);
 
