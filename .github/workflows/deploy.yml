@@ -385,7 +385,7 @@ jobs:
         if: steps.metadata_diff.outputs.changed == 'true'
         uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.0"
           bundler-cache: true
 
       - name: Push Fastlane metadata to Play Store
