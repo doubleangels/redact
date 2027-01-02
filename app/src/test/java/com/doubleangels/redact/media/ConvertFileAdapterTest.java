@@ -64,6 +64,40 @@ public class ConvertFileAdapterTest {
     }
 
     @Test
+    public void sizes_showOnceRead_andTheCopysAfterConverting() throws Exception {
+        java.io.File source = java.io.File.createTempFile("source", ".jpg", context.getCacheDir());
+        java.io.File copy = java.io.File.createTempFile("copy", ".webp", context.getCacheDir());
+        java.nio.file.Files.write(source.toPath(), new byte[4_200_000]);
+        java.nio.file.Files.write(copy.toPath(), new byte[1_100_000]);
+        MediaItem item = new MediaItem(Uri.fromFile(source), false, "photo.jpg");
+        MediaItem gone = new MediaItem(Uri.parse("content://nowhere/1"), false, "gone.jpg");
+        ConvertFileAdapter adapter = new ConvertFileAdapter(Runnable::run);
+        adapter.setItems(List.of(item, gone));
+        ConvertFileAdapter.Holder holder = adapter.onCreateViewHolder(parent, 0);
+        String type = context.getString(R.string.convert_item_type_image);
+        String before = android.text.format.Formatter.formatShortFileSize(context, 4_200_000);
+        String after = android.text.format.Formatter.formatShortFileSize(context, 1_100_000);
+        assertNotNull(holder.subtitle);
+
+        adapter.showSizes(context, java.util.Map.of());
+        adapter.onBindViewHolder(holder, 0);
+        assertEquals("not read yet", type, holder.subtitle.getText().toString());
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        adapter.onBindViewHolder(holder, 0);
+        assertEquals(type + " · " + before, holder.subtitle.getText().toString());
+        adapter.onBindViewHolder(holder, 1);
+        assertEquals("a size that can't be read is left out", type, holder.subtitle.getText().toString());
+
+        adapter.showSizes(context, java.util.Map.of(item.uri(), Uri.fromFile(copy)));
+        org.robolectric.shadows.ShadowLooper.idleMainLooper();
+        adapter.onBindViewHolder(holder, 0);
+        assertEquals(type + " · " + context.getString(R.string.convert_item_size_change, before, after),
+                holder.subtitle.getText().toString());
+        source.delete();
+        copy.delete();
+    }
+
+    @Test
     public void adapter_removeButtonInvokesListener() {
         ConvertFileAdapter adapter = new ConvertFileAdapter();
         MediaItem item = new MediaItem(Uri.parse("content://media/external/images/1"), false, "photo.jpg");

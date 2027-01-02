@@ -692,4 +692,5 @@
     <string name="settings_tile_add">「%1$s」タイルを追加</string>
     <string name="settings_tile_already_added">そのタイルはすでにクイック設定にあります。</string>
     <string name="settings_tile_failed">ここからタイルを追加できませんでした。クイック設定パネルの編集画面から追加してください。</string>
+    <string name="convert_item_size_change">%1$s → %2$s</string>
 </resources>

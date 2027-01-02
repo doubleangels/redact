@@ -53,6 +53,7 @@ import com.doubleangels.redact.ui.UIStateManager;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -443,6 +444,12 @@ public class ConvertFragment extends TabFragment {
         return Math.max(0, group.indexOfChild(group.findViewById(group.getCheckedChipId())));
     }
 
+    /** Each file's size in its row, and what it became once it was converted. */
+    private void showSizes() {
+        convertFileAdapter.showSizes(requireContext(),
+                showingResult() ? viewModel.getConvertedFiles() : Map.of());
+    }
+
     private void setupObservers() {
         viewModel.getConvertSelectedItems().observe(getViewLifecycleOwner(), items -> {
             List<MediaItem> list = items != null ? items : List.of();
@@ -471,6 +478,7 @@ public class ConvertFragment extends TabFragment {
             }
 
             convertFileAdapter.setItems(list);
+            showSizes();
             if (viewModel.getConvertProcessingState().getValue()
                     != MainViewModel.ProcessingState.PROCESSING) {
                 convertButton.setEnabled(hasItems);
@@ -552,6 +560,7 @@ public class ConvertFragment extends TabFragment {
                 FailedFiles.hide(convertFailedButton);
             }
             // A cancelled convert may have saved files before it stopped; they can be used too.
+            showSizes();
             ShareResults.updateButton(shareResultsButton, showingResult(), viewModel.getConvertOutputs());
             scanResultButton.setVisibility(showingResult()
                     && viewModel.getConvertOutputs().size() == 1 ? View.VISIBLE : View.GONE);

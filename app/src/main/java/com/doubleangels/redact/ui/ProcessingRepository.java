@@ -32,11 +32,13 @@ import com.doubleangels.redact.ui.MainViewModel.ProcessingState;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import io.sentry.protocol.SentryId;
@@ -90,6 +92,8 @@ public final class ProcessingRepository {
     private final MutableLiveData<Integer> notice = new MutableLiveData<>();
     /** The last convert's saved files. Each run fills its own list, so a cancelled one can't add to the next. */
     private volatile List<Uri> convertOutputs = new CopyOnWriteArrayList<>();
+    /** What each file of the last convert batch was saved as, by source. */
+    private final Map<Uri, Uri> convertedFiles = new ConcurrentHashMap<>();
     /** The last convert's files that were not converted; each run fills its own list, as above. */
     private volatile List<MediaProcessor.Failed> convertFailed = new CopyOnWriteArrayList<>();
     /**
@@ -613,6 +617,12 @@ public final class ProcessingRepository {
         return new ArrayList<>(convertOutputs);
     }
 
+    /** What each file of the last convert batch was saved as, by source. */
+    @NonNull
+    Map<Uri, Uri> getConvertedFiles() {
+        return new HashMap<>(convertedFiles);
+    }
+
     /** The last convert batch's files that were not converted, and why. */
     @NonNull
     List<MediaProcessor.Failed> getConvertFailed() {
@@ -795,6 +805,7 @@ public final class ProcessingRepository {
         cancelledConvertRun = NO_RUN;
         final List<Uri> outputs = new CopyOnWriteArrayList<>();
         convertOutputs = outputs;
+        convertedFiles.clear();
         final List<MediaProcessor.Failed> failed = new CopyOnWriteArrayList<>();
         convertFailed = failed;
         final int total = items.size();
@@ -934,6 +945,7 @@ public final class ProcessingRepository {
                     VideoMedia3Converter.convertOwner(runGeneration),
                     () -> convertStopped(runGeneration));
             outputs.add(converted.output());
+            convertedFiles.put(uri, converted.output());
             int used = converted.usedFormatIndex();
             if (used != videoFormatIndex) {
                 targetMimeType = AppMetrics.videoFormatMimeType(used);
@@ -956,6 +968,7 @@ public final class ProcessingRepository {
             Uri convertedImage = FormatConverter.convertImageToPictures(
                     app, uri, FormatConverter.formatAtIndex(imageFormatIndex), outputName);
             outputs.add(convertedImage);
+            convertedFiles.put(uri, convertedImage);
         }
         StatsStore.recordConverted(app);
         AppMetrics.convertFormat(targetMimeType, AppMetrics.SUCCESS);

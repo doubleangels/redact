@@ -816,4 +816,5 @@
     <string name="settings_tile_add">إضافة مربع %1$s</string>
     <string name="settings_tile_already_added">هذا المربع موجود بالفعل في الإعدادات السريعة.</string>
     <string name="settings_tile_failed">تعذّرت إضافة المربع من هنا. أضفه بتعديل لوحة الإعدادات السريعة.</string>
+    <string name="convert_item_size_change">%1$s ← %2$s</string>
 </resources>

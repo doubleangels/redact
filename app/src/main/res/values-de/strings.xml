@@ -715,4 +715,5 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="settings_tile_add">Kachel „%1$s“ Hinzufügen</string>
     <string name="settings_tile_already_added">Diese Kachel ist bereits in den Schnelleinstellungen.</string>
     <string name="settings_tile_failed">Die Kachel konnte hier nicht hinzugefügt werden. Füge sie beim Bearbeiten der Schnelleinstellungen hinzu.</string>
+    <string name="convert_item_size_change">%1$s → %2$s</string>
 </resources>

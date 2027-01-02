@@ -691,4 +691,5 @@
     <string name="settings_tile_add">%1$s 타일 추가</string>
     <string name="settings_tile_already_added">해당 타일은 이미 빠른 설정에 있습니다.</string>
     <string name="settings_tile_failed">여기에서 타일을 추가할 수 없습니다. 빠른 설정 패널을 편집하여 추가하세요.</string>
+    <string name="convert_item_size_change">%1$s → %2$s</string>
 </resources>

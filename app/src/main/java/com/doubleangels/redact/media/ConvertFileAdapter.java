@@ -1,5 +1,11 @@
 package com.doubleangels.redact.media;
 
+import android.content.ContentResolver;
+import android.content.Context;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.format.Formatter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -8,6 +14,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,7 +23,13 @@ import com.bumptech.glide.Glide;
 import com.doubleangels.redact.R;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * Displays one line per selected file name on the Convert screen.
@@ -32,7 +45,91 @@ public final class ConvertFileAdapter extends RecyclerView.Adapter<ConvertFileAd
     private OnItemRemoveListener onItemRemoveListener;
     private boolean isRemovable = true;
 
+    /** One thread for every list: a provider that never answers holds up sizes and nothing else. */
+    private static final Executor SIZE_READER = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "redact-convert-sizes");
+        thread.setDaemon(true);
+        return thread;
+    });
+    /** Tells a row that only its size changed, so its thumbnail stays as it is. */
+    private static final Object SIZE_CHANGED = new Object();
+
+    private final Executor sizeReader;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    /** Sizes read so far, by file, in bytes; -1 for one that could not be read. Main thread only. */
+    private final Map<Uri, Long> sizes = new HashMap<>();
+    /** Files whose size is being read. Main thread only. */
+    private final Set<Uri> reading = new HashSet<>();
+    /** What each converted file was saved as. */
+    private Map<Uri, Uri> outputs = Map.of();
+
     public ConvertFileAdapter() {
+        this(SIZE_READER);
+    }
+
+    @VisibleForTesting
+    ConvertFileAdapter(@NonNull Executor sizeReader) {
+        this.sizeReader = sizeReader;
+    }
+
+    /**
+     * Shows sizes, read in the background: each file's own, and for the files in {@code converted}
+     * (source to saved copy) the copy's after it. An empty map shows the files' own alone.
+     */
+    public void showSizes(@NonNull Context context, @NonNull Map<Uri, Uri> converted) {
+        boolean changed = !outputs.equals(converted);
+        outputs = Map.copyOf(converted);
+        Set<Uri> wanted = new HashSet<>();
+        for (MediaItem item : items) {
+            wanted.add(item.uri());
+            Uri output = outputs.get(item.uri());
+            if (output != null) {
+                wanted.add(output);
+            }
+        }
+        sizes.keySet().retainAll(wanted);
+        ContentResolver resolver = context.getApplicationContext().getContentResolver();
+        for (Uri uri : wanted) {
+            if (!sizes.containsKey(uri) && reading.add(uri)) {
+                sizeReader.execute(() -> {
+                    long bytes = MediaSizeLimits.declaredSizeBytes(resolver, uri);
+                    mainHandler.post(() -> onSizeRead(uri, bytes));
+                });
+            }
+        }
+        if (changed) {
+            notifyItemRangeChanged(0, items.size(), SIZE_CHANGED);
+        }
+    }
+
+    private void onSizeRead(@NonNull Uri uri, long bytes) {
+        reading.remove(uri);
+        sizes.put(uri, bytes);
+        for (int i = 0; i < items.size(); i++) {
+            Uri source = items.get(i).uri();
+            if (uri.equals(source) || uri.equals(outputs.get(source))) {
+                notifyItemChanged(i, SIZE_CHANGED);
+            }
+        }
+    }
+
+    /** "Photo · 4.2 MB", "Photo · 4.2 MB → 1.1 MB" once converted, or only the type. */
+    @NonNull
+    private String subtitle(@NonNull Context context, @NonNull MediaItem item) {
+        String type = context.getString(item.isVideo()
+                ? R.string.convert_item_type_video : R.string.convert_item_type_image);
+        long before = sizes.getOrDefault(item.uri(), -1L);
+        if (before <= 0) {
+            return type;
+        }
+        String size = Formatter.formatShortFileSize(context, before);
+        Uri output = outputs.get(item.uri());
+        long after = output != null ? sizes.getOrDefault(output, -1L) : -1L;
+        if (after > 0) {
+            size = context.getString(R.string.convert_item_size_change,
+                    size, Formatter.formatShortFileSize(context, after));
+        }
+        return type + " · " + size;
     }
 
     public void setOnItemRemoveListener(@Nullable OnItemRemoveListener listener) {
@@ -93,14 +190,22 @@ public final class ConvertFileAdapter extends RecyclerView.Adapter<ConvertFileAd
     }
 
     @Override
+    public void onBindViewHolder(@NonNull Holder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.isEmpty() || holder.subtitle == null
+                || !payloads.stream().allMatch(payload -> payload == SIZE_CHANGED)) {
+            super.onBindViewHolder(holder, position, payloads);
+            return;
+        }
+        holder.subtitle.setText(subtitle(holder.itemView.getContext(), items.get(position)));
+    }
+
+    @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         MediaItem item = items.get(position);
         holder.text.setText(item.displayName(holder.itemView.getContext()));
 
         if (holder.subtitle != null) {
-            holder.subtitle.setText(item.isVideo()
-                    ? R.string.convert_item_type_video
-                    : R.string.convert_item_type_image);
+            holder.subtitle.setText(subtitle(holder.itemView.getContext(), item));
         }
 
         if (holder.removeButton != null) {

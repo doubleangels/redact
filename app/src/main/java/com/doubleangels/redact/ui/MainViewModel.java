@@ -23,6 +23,7 @@ import com.doubleangels.redact.media.MediaProcessor;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import io.sentry.protocol.SentryId;
 
@@ -297,6 +298,12 @@ public class MainViewModel extends AndroidViewModel {
     /** Saved outputs of the last convert batch, kept until the next batch starts. */
     public List<Uri> getConvertOutputs() {
         return repository.getConvertOutputs();
+    }
+
+    /** What each file of the last convert batch was saved as, by source, for the Convert tab's sizes. */
+    @NonNull
+    public Map<Uri, Uri> getConvertedFiles() {
+        return repository.getConvertedFiles();
     }
 
     /** The last convert batch's files that were not converted, and why, for the Convert tab to list and retry. */

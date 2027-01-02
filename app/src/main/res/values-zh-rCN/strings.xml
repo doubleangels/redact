@@ -691,4 +691,5 @@
     <string name="settings_tile_add">添加“%1$s”图块</string>
     <string name="settings_tile_already_added">该图块已在快捷设置中。</string>
     <string name="settings_tile_failed">无法在此处添加图块。请通过编辑快捷设置面板来添加。</string>
+    <string name="convert_item_size_change">%1$s → %2$s</string>
 </resources>
