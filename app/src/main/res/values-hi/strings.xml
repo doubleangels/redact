@@ -704,4 +704,6 @@
     <string name="scan_file_unreadable">पढ़ा नहीं जा सका</string>
     <string name="scan_file_other">अन्य विवरण</string>
     <string name="scan_batch_files">स्कैन करने के लिए किसी फ़ाइल पर टैप करें:</string>
+    <string name="settings_search_hint">सेटिंग्स में खोजें</string>
+    <string name="settings_search_no_matches">कोई मेल खाती सेटिंग नहीं मिली।</string>
 </resources>

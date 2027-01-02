@@ -592,6 +592,77 @@ public class SettingsFragmentTest {
         assertTrue(version.getText().toString().contains(BuildConfig.VERSION_NAME));
     }
 
+    private boolean shown(View view) {
+        for (View v = view; v != settings; v = (View) v.getParent()) {
+            if (v.getVisibility() != View.VISIBLE) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void search(String text) {
+        settings.<TextView>findViewById(R.id.settingsSearchInput).setText(text);
+        idle();
+    }
+
+    @Test
+    public void search_showsOnlyTheRowsThatMatch() {
+        search("  KEEP original");
+        assertTrue(shown(settings.findViewById(R.id.switchKeepOriginalNames)));
+        assertFalse(shown(settings.findViewById(R.id.cardOutputImages)));
+        assertFalse(shown(settings.findViewById(R.id.switchStrictClean)));
+        assertFalse(shown(settings.findViewById(R.id.cardStatsSummary)));
+
+        // A card whose title matches shows all of its rows.
+        search(activity.getString(R.string.settings_output_folders));
+        assertTrue(shown(settings.findViewById(R.id.cardOutputImages)));
+        assertTrue(shown(settings.findViewById(R.id.switchKeepOriginalNames)));
+
+        search("zzz");
+        assertEquals(View.VISIBLE, settings.findViewById(R.id.settingsNoMatches).getVisibility());
+        assertFalse(shown(settings.findViewById(R.id.rowResetSettings)));
+
+        search("");
+        assertEquals(View.GONE, settings.findViewById(R.id.settingsNoMatches).getVisibility());
+        assertTrue(shown(settings.findViewById(R.id.switchStrictClean)));
+        assertTrue(shown(settings.findViewById(R.id.cardStatsSummary)));
+    }
+
+    @Test
+    public void search_findsARowThatIsHiddenForNow_andNeverBringsItBackItself() {
+        assertFalse(shown(settings.findViewById(R.id.rowApproximateLocation)));
+        search(activity.getString(R.string.settings_approximate_location));
+        // Keep Location is the switch that brings Approximate Location back.
+        assertTrue(shown(settings.findViewById(R.id.rowPreserveLocation)));
+        assertFalse(shown(settings.findViewById(R.id.rowApproximateLocation)));
+        assertFalse(shown(settings.findViewById(R.id.rowPreserveCamera)));
+
+        // A row the search hid, which a setting then takes away, stays away after the search.
+        search("");
+        AppPreferences.setStrictClean(activity, false);
+        AppPreferences.setPreserveLocation(activity, true);
+        activity.selectTab(R.id.navigation_clean);
+        idle();
+        activity.selectTab(R.id.navigation_settings);
+        idle();
+        assertTrue(shown(settings.findViewById(R.id.rowApproximateLocation)));
+        search(activity.getString(R.string.settings_video_fallback));
+        assertFalse(shown(settings.findViewById(R.id.rowApproximateLocation)));
+        AppPreferences.setPreserveLocation(activity, false);
+        search("");
+        assertFalse(shown(settings.findViewById(R.id.rowApproximateLocation)));
+    }
+
+    @Test
+    public void search_keyHidesTheKeyboard() {
+        TextView input = settings.findViewById(R.id.settingsSearchInput);
+        input.requestFocus();
+        input.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        input.onEditorAction(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        assertFalse(input.hasFocus() && input.isInTouchMode());
+    }
+
     @Test
     public void imageQuality_showsWhatConvertSetMeanwhile() {
         activity.selectTab(R.id.navigation_convert);

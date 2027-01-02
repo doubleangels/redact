@@ -51,6 +51,7 @@ import com.doubleangels.redact.whatsnew.WhatsNew;
 import com.doubleangels.redact.whatsnew.WhatsNewActivity;
 import com.doubleangels.redact.ui.ReviewPrompt;
 import com.doubleangels.redact.ui.SecureWindow;
+import com.doubleangels.redact.ui.SettingsSearch;
 import com.doubleangels.redact.ui.SwitchRows;
 import com.doubleangels.redact.ui.TellAFriend;
 import com.google.android.material.button.MaterialButton;
@@ -249,6 +250,11 @@ public class SettingsFragment extends TabFragment {
         presetButtons = buttons;
         textPresetCustom = view.findViewById(R.id.textPresetCustom);
         refreshCleanPreset();
+        new SettingsSearch(view, () -> {
+            updateKeepSubOptions();
+            refreshCleanPreset();
+            refreshPermissionStatuses();
+        });
         Context context = requireContext();
         presetListener = (prefs, key) -> refreshCleanPreset();
         context.getSharedPreferences(AppPreferences.PREFS_NAME, Context.MODE_PRIVATE)

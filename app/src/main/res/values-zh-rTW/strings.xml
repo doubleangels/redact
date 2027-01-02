@@ -679,4 +679,6 @@
     <string name="scan_file_unreadable">無法讀取</string>
     <string name="scan_file_other">其他資訊</string>
     <string name="scan_batch_files">點按檔案即可掃描：</string>
+    <string name="settings_search_hint">搜尋設定</string>
+    <string name="settings_search_no_matches">沒有符合的設定。</string>
 </resources>

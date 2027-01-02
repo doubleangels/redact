@@ -804,4 +804,6 @@
     <string name="scan_file_unreadable">تعذّرت قراءته</string>
     <string name="scan_file_other">تفاصيل أخرى</string>
     <string name="scan_batch_files">اضغط على ملف لمسحه:</string>
+    <string name="settings_search_hint">البحث في الإعدادات</string>
+    <string name="settings_search_no_matches">لا توجد إعدادات مطابقة.</string>
 </resources>

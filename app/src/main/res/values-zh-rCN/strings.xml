@@ -679,4 +679,6 @@
     <string name="scan_file_unreadable">无法读取</string>
     <string name="scan_file_other">其他信息</string>
     <string name="scan_batch_files">点按文件即可扫描：</string>
+    <string name="settings_search_hint">搜索设置</string>
+    <string name="settings_search_no_matches">没有匹配的设置。</string>
 </resources>

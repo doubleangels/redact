@@ -679,4 +679,6 @@
     <string name="scan_file_unreadable">읽을 수 없음</string>
     <string name="scan_file_other">기타 정보</string>
     <string name="scan_batch_files">파일을 탭하면 스캔합니다:</string>
+    <string name="settings_search_hint">설정 검색</string>
+    <string name="settings_search_no_matches">일치하는 설정이 없습니다.</string>
 </resources>

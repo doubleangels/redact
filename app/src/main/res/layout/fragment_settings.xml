@@ -10,6 +10,7 @@
     android:fillViewport="true">
 
     <LinearLayout
+        android:id="@+id/settingsCards"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -28,6 +29,38 @@
             android:textAppearance="?attr/textAppearanceHeadlineMedium"
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/settingsSearchLayout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_xsmall"
+            android:hint="@string/settings_search_hint"
+            app:endIconMode="clear_text"
+            app:startIconDrawable="@drawable/ic_search">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/settingsSearchInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:imeOptions="actionSearch|flagNoPersonalizedLearning"
+                android:importantForAutofill="no"
+                android:inputType="text|textNoSuggestions"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:id="@+id/settingsNoMatches"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:padding="@dimen/spacing_xlarge"
+            android:text="@string/settings_search_no_matches"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="gone" />
 
         <!-- Statistics: a summary that opens the full screen -->
         <com.google.android.material.card.MaterialCardView
@@ -241,12 +274,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/settings_clean_preset_subtitle"
+                    android:tag="searchWithPrevious"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <!-- One button per preset, all in one row; tapping one asks before it applies. -->
                 <LinearLayout
                     android:id="@+id/rowCleanPresets"
+                    android:tag="searchWithPrevious"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_small"
@@ -312,6 +347,7 @@
                 <!-- Shown only while the options match no preset. -->
                 <TextView
                     android:id="@+id/textPresetCustom"
+                    android:tag="searchWithPrevious"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_small"
@@ -959,6 +995,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_small"
                     android:text="@string/settings_quality_subtitle"
+                    android:tag="searchWithPrevious"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -1715,6 +1752,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonLocationPermission"
+                    android:tag="searchWithPrevious"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -729,4 +729,6 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="scan_file_unreadable">Não foi possível ler</string>
     <string name="scan_file_other">Outros detalhes</string>
     <string name="scan_batch_files">Toque em um arquivo para escaneá-lo:</string>
+    <string name="settings_search_hint">Pesquisar nas Configurações</string>
+    <string name="settings_search_no_matches">Nenhuma configuração correspondente.</string>
 </resources>

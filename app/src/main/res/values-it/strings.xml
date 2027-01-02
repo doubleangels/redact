@@ -729,4 +729,6 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="scan_file_unreadable">Non è stato possibile leggerlo</string>
     <string name="scan_file_other">Altri dettagli</string>
     <string name="scan_batch_files">Tocca un file per scansionarlo:</string>
+    <string name="settings_search_hint">Cerca nelle Impostazioni</string>
+    <string name="settings_search_no_matches">Nessuna impostazione corrispondente.</string>
 </resources>

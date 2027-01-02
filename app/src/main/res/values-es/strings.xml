@@ -729,4 +729,6 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="scan_file_unreadable">No se pudo leer</string>
     <string name="scan_file_other">Otros datos</string>
     <string name="scan_batch_files">Toca un archivo para escanearlo:</string>
+    <string name="settings_search_hint">Buscar en Configuración</string>
+    <string name="settings_search_no_matches">Ninguna opción coincide.</string>
 </resources>

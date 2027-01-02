@@ -721,4 +721,6 @@
     <string name="scan_file_unreadable">Couldn\'t be read</string>
     <string name="scan_file_other">Other details</string>
     <string name="scan_batch_files">Tap a file to scan it:</string>
+    <string name="settings_search_hint">Search Settings</string>
+    <string name="settings_search_no_matches">No matching settings.</string>
 </resources>

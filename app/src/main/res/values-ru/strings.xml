@@ -754,4 +754,6 @@
     <string name="scan_file_unreadable">Не удалось прочитать</string>
     <string name="scan_file_other">Другие сведения</string>
     <string name="scan_batch_files">Нажмите на файл, чтобы просканировать его:</string>
+    <string name="settings_search_hint">Поиск в Настройках</string>
+    <string name="settings_search_no_matches">Нет подходящих настроек.</string>
 </resources>
