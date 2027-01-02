@@ -731,4 +731,5 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="scan_batch_files">Toque em um arquivo para escaneá-lo:</string>
     <string name="settings_search_hint">Pesquisar nas Configurações</string>
     <string name="settings_search_no_matches">Nenhuma configuração correspondente.</string>
+    <string name="censor_duplicate_rectangle">Duplicar Retângulo</string>
 </resources>

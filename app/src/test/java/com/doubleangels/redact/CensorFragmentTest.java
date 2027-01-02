@@ -324,6 +324,21 @@ public class CensorFragmentTest {
     }
 
     @Test
+    public void duplicate_copiesTheSelectedRectangle_andSelectsTheCopy() throws Exception {
+        View root = openWithOneRegion();
+        selectArea(root, 0);
+        View duplicate = root.findViewById(R.id.censorDuplicateButton);
+        assertEquals(View.VISIBLE, duplicate.getVisibility());
+        duplicate.performClick();
+        idle();
+        assertEquals(2, vm.regions().size());
+
+        root.findViewById(R.id.censorDeleteButton).performClick();
+        idle();
+        assertEquals("the copy was selected, so Delete takes it away", 1, vm.regions().size());
+    }
+
+    @Test
     public void deletingAnAreaFromTalkBack_removesItFromThePhoto() throws Exception {
         View root = censorTab();
         vm.requestOpen(createTestJpeg("sample.jpg"));

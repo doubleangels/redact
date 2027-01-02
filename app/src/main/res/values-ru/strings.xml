@@ -756,4 +756,5 @@
     <string name="scan_batch_files">Нажмите на файл, чтобы просканировать его:</string>
     <string name="settings_search_hint">Поиск в Настройках</string>
     <string name="settings_search_no_matches">Нет подходящих настроек.</string>
+    <string name="censor_duplicate_rectangle">Дублировать Прямоугольник</string>
 </resources>

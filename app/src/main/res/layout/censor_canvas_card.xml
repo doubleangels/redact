@@ -177,6 +177,14 @@
                 app:icon="@drawable/ic_crop_reset" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/censorDuplicateButton"
+                style="@style/Widget.Redact.Censor.IconButton"
+                android:contentDescription="@string/censor_duplicate_rectangle"
+                android:tooltipText="@string/censor_duplicate_rectangle"
+                android:visibility="gone"
+                app:icon="@drawable/ic_content_copy_24" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/censorDeleteButton"
                 style="@style/Widget.Redact.Censor.IconButton"
                 android:contentDescription="@string/censor_delete_rectangle"

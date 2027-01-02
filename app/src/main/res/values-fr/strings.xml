@@ -731,4 +731,5 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="scan_batch_files">Touchez un fichier pour le scanner :</string>
     <string name="settings_search_hint">Rechercher dans les Paramètres</string>
     <string name="settings_search_no_matches">Aucun paramètre correspondant.</string>
+    <string name="censor_duplicate_rectangle">Dupliquer le Rectangle</string>
 </resources>

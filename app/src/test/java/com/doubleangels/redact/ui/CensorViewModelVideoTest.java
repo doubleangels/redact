@@ -278,6 +278,42 @@ public class CensorViewModelVideoTest {
     }
 
     @Test
+    public void duplicatingAnArea_copiesItsTimesAndKeyframes_inOneUndoStep() throws Exception {
+        openFakeVideo();
+        vm.addRegion(BOX);
+        vm.setRegionTimes(0, 1_000_000L, 2_000_000L);
+        vm.setMoving(0, true);
+
+        assertEquals(1, vm.duplicateRegion(0));
+
+        assertEquals(vm.regionTimes(0), vm.regionTimes(1));
+        assertEquals(vm.keyframeTimes(0), vm.keyframeTimes(1));
+        float[] from = vm.regions().get(0).points();
+        float[] to = vm.regions().get(1).points();
+        assertEquals(from[0] + 0.04f, to[0], 0.001f);
+        assertEquals("the same size", from[2] - from[0], to[2] - to[0], 0.001f);
+        vm.undo();
+        assertEquals(1, vm.regions().size());
+    }
+
+    @Test
+    public void duplicating_atTheEdge_goesTheOtherWay_andStaysWhole() {
+        vm.requestOpen(Uri.parse("content://media/external/images/media/7"));
+        vm.addRegion(CensorRegion.rect(0.5f, 0f, 1f, 1f));
+        vm.setRegionEffect(0, com.doubleangels.redact.media.CensorEffects.Effect.BLUR);
+        vm.duplicateRegion(0);
+        CensorRegion copy = vm.regions().get(1);
+        assertEquals(CensorRegion.rect(0.46f, 0f, 0.96f, 1f).points()[0], copy.points()[0], 0.001f);
+        assertEquals(0.96f, copy.points()[2], 0.001f);
+        assertEquals(1f, copy.points()[3], 0f);
+        assertEquals(com.doubleangels.redact.media.CensorEffects.Effect.BLUR, copy.effect());
+
+        assertEquals(-1, vm.duplicateRegion(9));
+        vm.addRegion(CensorRegion.stroke(new float[] {0.1f, 0.1f}, 0.1f));
+        assertEquals("a brush stroke is not copied", -1, vm.duplicateRegion(2));
+    }
+
+    @Test
     public void stoppingAnArea_keepsItWhereItIsAtThePlayhead() throws Exception {
         openFakeVideo();
         vm.addRegion(BOX);

@@ -731,6 +731,58 @@ public class CensorViewModel extends AndroidViewModel {
         return timed(index).areaAt(playheadUs).withEffect(region.effect());
     }
 
+    /** How far a copied rectangle sits from the one it was copied from, as a fraction of the photo. */
+    private static final float DUPLICATE_OFFSET = 0.04f;
+
+    /**
+     * Copies the rectangle at {@code index}, with its effect, times and keyframes, a little to the
+     * side of it, as one edit that can be undone. Returns the copy's index, or -1 for none.
+     */
+    public int duplicateRegion(int index) {
+        if (index < 0 || index >= regions.size() || regions.get(index).shape() != CensorRegion.Shape.RECT) {
+            return -1;
+        }
+        List<CensorRegion> everywhere = new ArrayList<>();
+        everywhere.add(regions.get(index));
+        for (VideoCensorRegion.Keyframe keyframe : motions.get(index)) {
+            everywhere.add(keyframe.area());
+        }
+        float dx = duplicateShift(everywhere, 0);
+        float dy = duplicateShift(everywhere, 1);
+        List<VideoCensorRegion.Keyframe> motion = new ArrayList<>();
+        for (VideoCensorRegion.Keyframe keyframe : motions.get(index)) {
+            motion.add(new VideoCensorRegion.Keyframe(keyframe.timeUs(), shifted(keyframe.area(), dx, dy)));
+        }
+        remember();
+        regions.add(shifted(regions.get(index), dx, dy));
+        times.add(times.get(index));
+        motions.add(List.copyOf(motion));
+        historyChanged();
+        return regions.size() - 1;
+    }
+
+    /**
+     * How far all of {@code areas} can move together along an axis (0 across, 1 down) and stay whole
+     * inside the photo: towards the end when there is room, else towards the start.
+     */
+    private static float duplicateShift(@NonNull List<CensorRegion> areas, int axis) {
+        float after = 1f;
+        float before = 1f;
+        for (CensorRegion area : areas) {
+            float[] p = area.points();
+            before = Math.min(before, p[axis]);
+            after = Math.min(after, 1f - p[axis + 2]);
+        }
+        return after >= DUPLICATE_OFFSET || after >= before
+                ? Math.min(DUPLICATE_OFFSET, after) : -Math.min(DUPLICATE_OFFSET, before);
+    }
+
+    @NonNull
+    private static CensorRegion shifted(@NonNull CensorRegion rect, float dx, float dy) {
+        float[] p = rect.points();
+        return CensorRegion.rect(p[0] + dx, p[1] + dy, p[2] + dx, p[3] + dy).withEffect(rect.effect());
+    }
+
     /** Removes the region at {@code index}, as an edit that can be undone. */
     public void removeRegion(int index) {
         if (index < 0 || index >= regions.size()) {

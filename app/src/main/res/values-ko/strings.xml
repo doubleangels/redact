@@ -681,4 +681,5 @@
     <string name="scan_batch_files">파일을 탭하면 스캔합니다:</string>
     <string name="settings_search_hint">설정 검색</string>
     <string name="settings_search_no_matches">일치하는 설정이 없습니다.</string>
+    <string name="censor_duplicate_rectangle">사각형 복제</string>
 </resources>

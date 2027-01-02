@@ -113,6 +113,7 @@ public class CensorFragment extends TabFragment {
     /** The landscape column holding the summary card; null in portrait. */
     @Nullable
     private View column;
+    private View duplicateButton;
     private View deleteButton;
     /** Shows with the crop tool while there is a crop, and puts the whole photo back. */
     private View resetCropButton;
@@ -243,6 +244,7 @@ public class CensorFragment extends TabFragment {
         addAreaDivider = view.findViewById(R.id.censorAddAreaDivider);
         contextActions = view.findViewById(R.id.censorContextActions);
         column = view.findViewById(R.id.censorColumn);
+        duplicateButton = view.findViewById(R.id.censorDuplicateButton);
         deleteButton = view.findViewById(R.id.censorDeleteButton);
         resetCropButton = view.findViewById(R.id.censorResetCropButton);
         zoomChip = view.findViewById(R.id.censorZoomChip);
@@ -281,6 +283,10 @@ public class CensorFragment extends TabFragment {
             } else {
                 viewModel.close();
             }
+        });
+        duplicateButton.setOnClickListener(v -> {
+            Haptics.tick(v);
+            canvas.selectRegion(viewModel.duplicateRegion(selectedRectangle));
         });
         deleteButton.setOnClickListener(v -> {
             int index = selectedRectangle;
@@ -764,7 +770,7 @@ public class CensorFragment extends TabFragment {
     }
 
     /**
-     * Shows Delete beside the selected rectangle, above it or, with no room there, below it, and
+     * Shows Duplicate and Delete beside the selected rectangle, above it or, with no room there, below it, and
      * Reset Crop at the bottom middle while the crop tool shows a crop.
      */
     private void updateContextActions() {
@@ -775,6 +781,8 @@ public class CensorFragment extends TabFragment {
         resetCropButton.setVisibility(cropShown ? View.VISIBLE : View.GONE);
         resetCropButton.setEnabled(ready);
         deleteButton.setVisibility(bounds != null ? View.VISIBLE : View.GONE);
+        duplicateButton.setVisibility(bounds != null ? View.VISIBLE : View.GONE);
+        duplicateButton.setEnabled(ready);
         boolean shown = isPhotoShown() && (cropShown || bounds != null);
         contextActions.setVisibility(shown ? View.VISIBLE : View.GONE);
         if (!shown) {
@@ -784,7 +792,7 @@ public class CensorFragment extends TabFragment {
         float margin = 12 * density;
         float gap = 8 * density;
         float button = 48 * density;
-        float width = button * ((cropShown ? 1 : 0) + (bounds != null ? 1 : 0));
+        float width = button * ((cropShown ? 1 : 0) + (bounds != null ? 2 : 0));
         float height = button;
         float cardWidth = canvas.getWidth();
         float cardHeight = canvas.getHeight();

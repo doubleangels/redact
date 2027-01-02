@@ -977,7 +977,7 @@ public class CensorCanvasView extends View {
     }
 
     /** Selects the rectangle at {@code index}, as a tap on it does. */
-    private boolean selectRegion(int index) {
+    public boolean selectRegion(int index) {
         if (index < 0 || index >= regions.size() || regions.get(index).shape() != CensorRegion.Shape.RECT
                 || tool != Tool.RECT) {
             return false;

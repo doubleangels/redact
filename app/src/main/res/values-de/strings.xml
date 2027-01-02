@@ -705,4 +705,5 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="scan_batch_files">Tippe auf eine Datei, um sie zu scannen:</string>
     <string name="settings_search_hint">Einstellungen Durchsuchen</string>
     <string name="settings_search_no_matches">Keine passenden Einstellungen.</string>
+    <string name="censor_duplicate_rectangle">Rechteck Duplizieren</string>
 </resources>
