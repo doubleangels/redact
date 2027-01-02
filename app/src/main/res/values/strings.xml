@@ -724,4 +724,6 @@
     <string name="settings_search_hint">Search Settings</string>
     <string name="settings_search_no_matches">No matching settings.</string>
     <string name="censor_duplicate_rectangle">Duplicate Rectangle</string>
+    <string name="censor_previous_frame">Previous Frame</string>
+    <string name="censor_next_frame">Next Frame</string>
 </resources>

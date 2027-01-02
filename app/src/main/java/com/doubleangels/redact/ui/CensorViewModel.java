@@ -497,6 +497,20 @@ public class CensorViewModel extends AndroidViewModel {
         });
     }
 
+    /** The time between frames assumed when the video does not say how many it has. */
+    private static final long DEFAULT_FRAME_INTERVAL_US = 33_333L;
+
+    /** Whether there is a frame after the one shown ({@code forward}) or before it. */
+    public boolean canStepFrame(boolean forward) {
+        return video && (forward ? playheadUs < Math.max(0L, durationUs - frameIntervalUs) : playheadUs > 0L);
+    }
+
+    /** Shows the next frame, or the previous one. */
+    public void stepFrame(boolean forward) {
+        long step = frameIntervalUs > 0L ? frameIntervalUs : DEFAULT_FRAME_INTERVAL_US;
+        setPlayhead(playheadUs + (forward ? step : -step));
+    }
+
     /**
      * Scales a decoded photo down to {@code maxDimension} exactly: decoding only halves,
      * so a photo just under twice the limit would otherwise be kept at full size.

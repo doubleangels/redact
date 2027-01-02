@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A video's timeline, beside the photo card: the scrubber that picks the frame shown (the photo
-     card edits that frame) with its time, and, while a rectangle is selected, when that area
+     card edits that frame) with its time and a step of one frame either way, and, while a rectangle is selected, when that area
      covers the video, with Whole Video to cover all of it, and whether it moves: a moving area
      is placed by keyframes, set by moving it at different times, which the arrows step between.
      Gone for a photo. -->
@@ -30,6 +30,13 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="0:04 / 0:31" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/censorPreviousFrame"
+            style="@style/Widget.Redact.Censor.IconButton"
+            android:contentDescription="@string/censor_previous_frame"
+            android:tooltipText="@string/censor_previous_frame"
+            app:icon="@drawable/ic_frame_previous" />
+
         <com.google.android.material.slider.Slider
             android:id="@+id/censorVideoPosition"
             android:layout_width="0dp"
@@ -40,6 +47,13 @@
             android:valueFrom="0"
             android:valueTo="1"
             app:labelBehavior="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/censorNextFrame"
+            style="@style/Widget.Redact.Censor.IconButton"
+            android:contentDescription="@string/censor_next_frame"
+            android:tooltipText="@string/censor_next_frame"
+            app:icon="@drawable/ic_frame_next" />
     </LinearLayout>
 
     <!-- The selected area's range: its times and Whole Video on one line, and the slider on its

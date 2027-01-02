@@ -833,6 +833,21 @@ public class CensorFragmentTest {
             idle();
             assertTrue("moved to " + vm.getPlayheadUs(), vm.getPlayheadUs() > 0L);
 
+            vm.setPlayhead(0L);
+            idle();
+            View previousFrame = root.findViewById(R.id.censorPreviousFrame);
+            View nextFrame = root.findViewById(R.id.censorNextFrame);
+            nextFrame.performClick();
+            assertEquals("a thirtieth of a second", 33_333L, vm.getPlayheadUs());
+            assertTrue(previousFrame.isEnabled());
+            previousFrame.performClick();
+            assertEquals(0L, vm.getPlayheadUs());
+            assertFalse("there is none before the first", previousFrame.isEnabled());
+            vm.setPlayhead(6_000_000L);
+            assertFalse(vm.canStepFrame(true));
+            vm.setPlayhead(200_000L);
+            idle();
+
             vm.addRegion(com.doubleangels.redact.media.CensorRegion.rect(0.1f, 0.1f, 0.5f, 0.5f));
             idle();
             selectArea(root, 0);

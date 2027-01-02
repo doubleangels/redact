@@ -757,4 +757,6 @@
     <string name="settings_search_hint">Поиск в Настройках</string>
     <string name="settings_search_no_matches">Нет подходящих настроек.</string>
     <string name="censor_duplicate_rectangle">Дублировать Прямоугольник</string>
+    <string name="censor_previous_frame">Предыдущий Кадр</string>
+    <string name="censor_next_frame">Следующий Кадр</string>
 </resources>

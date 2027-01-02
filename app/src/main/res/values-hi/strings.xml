@@ -707,4 +707,6 @@
     <string name="settings_search_hint">सेटिंग्स में खोजें</string>
     <string name="settings_search_no_matches">कोई मेल खाती सेटिंग नहीं मिली।</string>
     <string name="censor_duplicate_rectangle">आयत की प्रतिलिपि बनाएं</string>
+    <string name="censor_previous_frame">पिछला फ़्रेम</string>
+    <string name="censor_next_frame">अगला फ़्रेम</string>
 </resources>

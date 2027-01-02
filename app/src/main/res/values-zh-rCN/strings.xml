@@ -682,4 +682,6 @@
     <string name="settings_search_hint">搜索设置</string>
     <string name="settings_search_no_matches">没有匹配的设置。</string>
     <string name="censor_duplicate_rectangle">复制矩形</string>
+    <string name="censor_previous_frame">上一帧</string>
+    <string name="censor_next_frame">下一帧</string>
 </resources>

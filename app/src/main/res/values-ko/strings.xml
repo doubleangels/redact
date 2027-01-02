@@ -682,4 +682,6 @@
     <string name="settings_search_hint">설정 검색</string>
     <string name="settings_search_no_matches">일치하는 설정이 없습니다.</string>
     <string name="censor_duplicate_rectangle">사각형 복제</string>
+    <string name="censor_previous_frame">이전 프레임</string>
+    <string name="censor_next_frame">다음 프레임</string>
 </resources>

@@ -706,4 +706,6 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="settings_search_hint">Einstellungen Durchsuchen</string>
     <string name="settings_search_no_matches">Keine passenden Einstellungen.</string>
     <string name="censor_duplicate_rectangle">Rechteck Duplizieren</string>
+    <string name="censor_previous_frame">Vorheriges Bild</string>
+    <string name="censor_next_frame">Nächstes Bild</string>
 </resources>

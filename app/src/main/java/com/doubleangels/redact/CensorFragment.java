@@ -138,6 +138,8 @@ public class CensorFragment extends TabFragment {
     private View videoControls;
     private TextView videoTime;
     private Slider videoPosition;
+    private View previousFrameButton;
+    private View nextFrameButton;
     /** When the selected area covers the video, shown while a rectangle is selected. */
     private View areaTimes;
     private TextView areaTimesLabel;
@@ -263,6 +265,8 @@ public class CensorFragment extends TabFragment {
         videoControls = view.findViewById(R.id.censorVideoControls);
         videoTime = view.findViewById(R.id.censorVideoTime);
         videoPosition = view.findViewById(R.id.censorVideoPosition);
+        previousFrameButton = view.findViewById(R.id.censorPreviousFrame);
+        nextFrameButton = view.findViewById(R.id.censorNextFrame);
         areaTimes = view.findViewById(R.id.censorAreaTimes);
         areaTimesLabel = view.findViewById(R.id.censorAreaTimesLabel);
         areaTimesSlider = view.findViewById(R.id.censorAreaTimesSlider);
@@ -880,8 +884,11 @@ public class CensorFragment extends TabFragment {
             if (fromUser) {
                 viewModel.setPlayhead(Math.round(value) * 1000L);
                 showVideoTime();
+                updateFrameButtons(true);
             }
         });
+        previousFrameButton.setOnClickListener(v -> stepFrame(v, false));
+        nextFrameButton.setOnClickListener(v -> stepFrame(v, true));
         areaTimesSlider.addOnSliderTouchListener(new RangeSlider.OnSliderTouchListener() {
             @Override
             public void onStartTrackingTouch(@NonNull RangeSlider slider) {
@@ -933,6 +940,17 @@ public class CensorFragment extends TabFragment {
         });
     }
 
+    private void stepFrame(@NonNull View button, boolean forward) {
+        Haptics.tick(button);
+        viewModel.stepFrame(forward);
+        updateVideoControls();
+    }
+
+    private void updateFrameButtons(boolean ready) {
+        previousFrameButton.setEnabled(ready && viewModel.canStepFrame(false));
+        nextFrameButton.setEnabled(ready && viewModel.canStepFrame(true));
+    }
+
     /** Shows the selected area's next keyframe, or its previous one. */
     private void stepToKeyframe(boolean forward) {
         if (selectedRectangle < 0) {
@@ -979,6 +997,7 @@ public class CensorFragment extends TabFragment {
         setRange(videoPosition, durationMs);
         videoPosition.setValue(clamp(viewModel.getPlayheadUs() / 1000f, 0f, durationMs));
         videoPosition.setEnabled(ready);
+        updateFrameButtons(ready);
         showVideoTime();
         boolean selected = selectedRectangle >= 0 && selectedRectangle < viewModel.regions().size();
         areaTimes.setVisibility(selected ? View.VISIBLE : View.GONE);

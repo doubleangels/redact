@@ -732,4 +732,6 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="settings_search_hint">Rechercher dans les Paramètres</string>
     <string name="settings_search_no_matches">Aucun paramètre correspondant.</string>
     <string name="censor_duplicate_rectangle">Dupliquer le Rectangle</string>
+    <string name="censor_previous_frame">Image Précédente</string>
+    <string name="censor_next_frame">Image Suivante</string>
 </resources>

@@ -807,4 +807,6 @@
     <string name="settings_search_hint">البحث في الإعدادات</string>
     <string name="settings_search_no_matches">لا توجد إعدادات مطابقة.</string>
     <string name="censor_duplicate_rectangle">تكرار المستطيل</string>
+    <string name="censor_previous_frame">الإطار السابق</string>
+    <string name="censor_next_frame">الإطار التالي</string>
 </resources>
