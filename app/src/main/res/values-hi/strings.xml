@@ -461,7 +461,7 @@
     <string name="censor_zoom_reset">%1$s गुना ज़ूम किया गया। पूरी फ़ोटो देखने के लिए टैप करें।</string>
     <string name="censor_save">कॉपी सहेजें</string>
     <string name="censor_saved">छिपाई गई कॉपी सहेजी गई।</string>
-    <string name="censor_saved_downscaled">कॉपी सहेजी गई, लेकिन मूल से छोटी। पूरा आकार रखने के लिए सेटिंग में अधिकतम प्रसंस्करण रिज़ॉल्यूशन बढ़ाएँ।</string>
+    <string name="censor_saved_downscaled">कॉपी सहेजी गई, लेकिन मूल से छोटी। यह फ़ोटो इतनी बड़ी है कि आपका फ़ोन इसे पूरे आकार में सेंसर नहीं कर सकता।</string>
     <string name="censor_file_name">%1$s (छिपाया गया)</string>
     <string name="censor_error_open">यह फ़ोटो खोली नहीं जा सकी।</string>
     <string name="censor_error_unsupported">इस प्रकार की इमेज के हिस्से इस डिवाइस पर नहीं छिपाए जा सकते।</string>

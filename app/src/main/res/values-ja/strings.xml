@@ -448,7 +448,7 @@
     <string name="censor_zoom_reset">%1$s 倍に拡大中。タップすると写真全体を表示します。</string>
     <string name="censor_save">コピーを保存</string>
     <string name="censor_saved">一部を隠したコピーを保存しました。</string>
-    <string name="censor_saved_downscaled">コピーを元の写真より小さいサイズで保存しました。元のサイズを保つには、設定の最大処理解像度を上げてください。</string>
+    <string name="censor_saved_downscaled">コピーを元の写真より小さいサイズで保存しました。この写真は大きすぎるため、お使いのスマートフォンでは元のサイズのまま一部を隠すことができません。</string>
     <string name="censor_file_name">%1$s（加工済み）</string>
     <string name="censor_error_open">この写真を開けませんでした。</string>
     <string name="censor_error_unsupported">この種類の画像は、このデバイスでは編集できません。</string>

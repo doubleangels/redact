@@ -475,7 +475,7 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="censor_zoom_reset">Zoom ×%1$s. Appuyez pour afficher la photo entière.</string>
     <string name="censor_save">Enregistrer une Copie</string>
     <string name="censor_saved">Copie censurée enregistrée.</string>
-    <string name="censor_saved_downscaled">Copie censurée enregistrée, plus petite que l’original. Pour garder la taille d’origine, augmentez la Résolution Max. de Traitement dans les paramètres.</string>
+    <string name="censor_saved_downscaled">Copie censurée enregistrée, plus petite que l’original. Cette photo est trop grande pour être censurée en taille réelle sur votre téléphone.</string>
     <string name="censor_file_name">%1$s (censurée)</string>
     <string name="censor_error_open">Impossible d’ouvrir cette photo.</string>
     <string name="censor_error_unsupported">Ce type d’image ne peut pas être censuré sur cet appareil.</string>

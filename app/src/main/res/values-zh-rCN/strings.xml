@@ -447,7 +447,7 @@
     <string name="censor_zoom_reset">已放大 %1$s 倍。点按可显示整张照片。</string>
     <string name="censor_save">保存副本</string>
     <string name="censor_saved">已保存遮挡副本。</string>
-    <string name="censor_saved_downscaled">已保存副本，但尺寸小于原图。若要保留完整尺寸，请在设置中提高最大处理分辨率。</string>
+    <string name="censor_saved_downscaled">已保存副本，但尺寸小于原图。这张照片过大，您的手机无法以完整尺寸进行遮挡。</string>
     <string name="censor_file_name">%1$s（已遮盖）</string>
     <string name="censor_error_open">无法打开此照片。</string>
     <string name="censor_error_unsupported">此设备无法处理这种类型的图片。</string>

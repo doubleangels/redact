@@ -460,7 +460,7 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="censor_zoom_reset">%1$s-fach vergrößert. Tippe, um das ganze Foto zu zeigen.</string>
     <string name="censor_save">Kopie Speichern</string>
     <string name="censor_saved">Zensierte Kopie gespeichert.</string>
-    <string name="censor_saved_downscaled">Zensierte Kopie gespeichert, kleiner als das Original. Um die volle Größe zu behalten, erhöhe in den Einstellungen die Max. Verarbeitungsauflösung.</string>
+    <string name="censor_saved_downscaled">Zensierte Kopie gespeichert, kleiner als das Original. Dieses Foto ist zu groß, um es auf deinem Smartphone in voller Größe zu zensieren.</string>
     <string name="censor_file_name">%1$s (zensiert)</string>
     <string name="censor_error_open">Dieses Foto konnte nicht geöffnet werden.</string>
     <string name="censor_error_unsupported">Dieser Bildtyp kann auf diesem Gerät nicht zensiert werden.</string>

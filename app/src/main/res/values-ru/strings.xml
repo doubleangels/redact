@@ -489,7 +489,7 @@
     <string name="censor_zoom_reset">Увеличено в %1$s раза. Нажмите, чтобы показать всё фото.</string>
     <string name="censor_save">Сохранить Копию</string>
     <string name="censor_saved">Копия со скрытыми областями сохранена.</string>
-    <string name="censor_saved_downscaled">Копия сохранена, но меньше оригинала. Чтобы сохранить полный размер, увеличьте Макс. Разрешение Обработки в настройках.</string>
+    <string name="censor_saved_downscaled">Копия сохранена, но меньше оригинала. Это фото слишком большое, чтобы скрыть его части в полном размере на вашем телефоне.</string>
     <string name="censor_file_name">%1$s (с цензурой)</string>
     <string name="censor_error_open">Не удалось открыть это фото.</string>
     <string name="censor_error_unsupported">Этот тип изображения нельзя редактировать на этом устройстве.</string>

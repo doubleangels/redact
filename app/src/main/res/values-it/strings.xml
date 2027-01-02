@@ -475,7 +475,7 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="censor_zoom_reset">Ingrandito %1$s volte. Tocca per vedere la foto intera.</string>
     <string name="censor_save">Salva Copia</string>
     <string name="censor_saved">Copia censurata salvata.</string>
-    <string name="censor_saved_downscaled">Copia censurata salvata, più piccola dell’originale. Per mantenere le dimensioni originali, aumenta la Risoluzione Max di Elaborazione nelle impostazioni.</string>
+    <string name="censor_saved_downscaled">Copia censurata salvata, più piccola dell’originale. Questa foto è troppo grande per essere censurata a dimensione intera sul tuo telefono.</string>
     <string name="censor_file_name">%1$s (censurata)</string>
     <string name="censor_error_open">Impossibile aprire questa foto.</string>
     <string name="censor_error_unsupported">Questo tipo di immagine non può essere censurato su questo dispositivo.</string>

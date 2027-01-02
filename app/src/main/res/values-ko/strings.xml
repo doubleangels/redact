@@ -447,7 +447,7 @@
     <string name="censor_zoom_reset">%1$s배 확대됨. 탭하면 사진 전체를 표시합니다.</string>
     <string name="censor_save">사본 저장</string>
     <string name="censor_saved">일부를 가린 사본을 저장했습니다.</string>
-    <string name="censor_saved_downscaled">사본이 원본보다 작은 크기로 저장되었습니다. 원래 크기를 유지하려면 설정에서 최대 처리 해상도를 높이세요.</string>
+    <string name="censor_saved_downscaled">사본이 원본보다 작은 크기로 저장되었습니다. 이 사진은 너무 커서 휴대전화에서 원래 크기로 가릴 수 없습니다.</string>
     <string name="censor_file_name">%1$s (가림)</string>
     <string name="censor_error_open">이 사진을 열 수 없습니다.</string>
     <string name="censor_error_unsupported">이 기기에서는 이 유형의 이미지를 편집할 수 없습니다.</string>

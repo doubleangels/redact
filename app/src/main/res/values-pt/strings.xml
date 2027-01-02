@@ -475,7 +475,7 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="censor_zoom_reset">Ampliado %1$s vezes. Toque para ver a foto inteira.</string>
     <string name="censor_save">Salvar Cópia</string>
     <string name="censor_saved">Cópia censurada salva.</string>
-    <string name="censor_saved_downscaled">Cópia censurada salva, menor que a original. Para manter o tamanho completo, aumente a Resolução Máxima de Processamento nas configurações.</string>
+    <string name="censor_saved_downscaled">Cópia censurada salva, menor que a original. Esta foto é grande demais para ser censurada em tamanho completo no seu celular.</string>
     <string name="censor_file_name">%1$s (censurada)</string>
     <string name="censor_error_open">Não foi possível abrir esta foto.</string>
     <string name="censor_error_unsupported">Este tipo de imagem não pode ser censurado neste dispositivo.</string>

@@ -474,7 +474,7 @@
     <string name="censor_zoom_reset">Zoomed in %1$s times. Tap to show the whole photo.</string>
     <string name="censor_save">Save Copy</string>
     <string name="censor_saved">Censored copy saved.</string>
-    <string name="censor_saved_downscaled">Censored copy saved, smaller than the original. To keep the full size, raise Max Processing Resolution in Settings.</string>
+    <string name="censor_saved_downscaled">Censored copy saved, smaller than the original. This photo is too large for your phone to censor at full size.</string>
     <string name="censor_file_name">%1$s (censored)</string>
     <string name="censor_error_open">This photo could not be opened.</string>
     <string name="censor_error_unsupported">This type of image cannot be censored on this device.</string>
