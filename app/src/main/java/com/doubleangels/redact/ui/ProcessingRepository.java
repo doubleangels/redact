@@ -96,6 +96,14 @@ public final class ProcessingRepository {
      */
     private int cancelledCleanRun = NO_RUN;
     private int cancelledConvertRun = NO_RUN;
+    /**
+     * What Clear last took out of Clean and of Convert, while Undo can still bring it back. Read
+     * access to these files is kept until then. Main thread only.
+     */
+    @NonNull
+    private List<MediaItem> clearedClean = List.of();
+    @NonNull
+    private List<MediaItem> clearedConvert = List.of();
     private final ProgressUpdateThrottler convertProgressThrottler = new ProgressUpdateThrottler();
 
     /** Error report the last failed clean sent, until its tab offers feedback on it. */
@@ -148,6 +156,9 @@ public final class ProcessingRepository {
     void detach(@NonNull SavedStateHandle handle) {
         if (savingHandle == handle) {
             savingHandle = null;
+            // No screen is left to offer Undo on.
+            forgetCleared(clearedClean);
+            forgetCleared(clearedConvert);
         }
     }
 
@@ -356,6 +367,10 @@ public final class ProcessingRepository {
             return false;
         }
         List<MediaItem> previous = selectedItems.getValue();
+        if (items != null && !items.isEmpty()) {
+            previous = merge(clearedClean, previous != null ? previous : List.of());
+            clearedClean = List.of();
+        }
         releaseStalePermissions(previous, items, convertSelectedItems.getValue());
         selectedItems.setValue(items != null ? new ArrayList<>(items) : new ArrayList<>());
         persistMediaItems(KEY_CLEAN_URIS, KEY_CLEAN_NAMES, KEY_CLEAN_VIDEOS, items);
@@ -368,10 +383,68 @@ public final class ProcessingRepository {
             return false;
         }
         List<MediaItem> previous = convertSelectedItems.getValue();
+        if (items != null && !items.isEmpty()) {
+            previous = merge(clearedConvert, previous != null ? previous : List.of());
+            clearedConvert = List.of();
+        }
         releaseStalePermissions(previous, items, selectedItems.getValue());
         convertSelectedItems.setValue(items != null ? new ArrayList<>(items) : new ArrayList<>());
         persistMediaItems(KEY_CONVERT_URIS, KEY_CONVERT_NAMES, KEY_CONVERT_VIDEOS, items);
         return true;
+    }
+
+    /**
+     * Empties Clean's selection, keeping it for {@link #undoClear}. Returns what was taken out,
+     * to hand back to that or to {@link #forgetCleared}; empty when nothing was, as during a clean.
+     */
+    @MainThread
+    @NonNull
+    List<MediaItem> clearSelectedItems() {
+        List<MediaItem> files = selectedItems.getValue();
+        if (files == null || files.isEmpty()
+                || refusedWhileRunning(cleanProcessingState.getValue())) {
+            return List.of();
+        }
+        clearedClean = files;
+        setSelectedItems(null);
+        return files;
+    }
+
+    /** Like {@link #clearSelectedItems}, for Convert. */
+    @MainThread
+    @NonNull
+    List<MediaItem> clearConvertSelectedItems() {
+        List<MediaItem> files = convertSelectedItems.getValue();
+        if (files == null || files.isEmpty()
+                || refusedWhileRunning(convertProcessingState.getValue())) {
+            return List.of();
+        }
+        clearedConvert = files;
+        setConvertSelectedItems(null);
+        return files;
+    }
+
+    /** Puts {@code cleared} back where Clear took it from, unless other files were chosen since. */
+    @MainThread
+    void undoClear(@NonNull List<MediaItem> cleared) {
+        if (cleared == clearedClean) {
+            setSelectedItems(cleared);
+        } else if (cleared == clearedConvert) {
+            setConvertSelectedItems(cleared);
+        }
+    }
+
+    /** Gives up read access to {@code cleared} once Undo is no longer offered for it. */
+    @MainThread
+    void forgetCleared(@NonNull List<MediaItem> cleared) {
+        if (cleared == clearedClean) {
+            clearedClean = List.of();
+        } else if (cleared == clearedConvert) {
+            clearedConvert = List.of();
+        } else {
+            return;
+        }
+        releaseStalePermissions(cleared, selectedItems.getValue(), convertSelectedItems.getValue());
     }
 
     /**
@@ -437,7 +510,7 @@ public final class ProcessingRepository {
             return;
         }
         Set<Uri> keepUris = new HashSet<>();
-        for (List<MediaItem> kept : Arrays.asList(next, otherTab)) {
+        for (List<MediaItem> kept : Arrays.asList(next, otherTab, clearedClean, clearedConvert)) {
             if (kept != null) {
                 for (MediaItem item : kept) {
                     keepUris.add(item.uri());

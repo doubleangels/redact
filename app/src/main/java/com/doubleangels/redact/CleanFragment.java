@@ -246,7 +246,7 @@ public class CleanFragment extends TabFragment {
             }
             if (cleanClearButton != null) {
                 cleanClearButton.setOnClickListener(v -> {
-                    viewModel.setSelectedItems(List.of());
+                    offerUndoClear(viewModel, viewModel.clearSelectedItems());
                 });
             }
 

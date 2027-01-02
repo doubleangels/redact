@@ -718,4 +718,5 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="clean_summary_kinds">Parmi eux : %1$s.</string>
     <string name="share_copying_progress">Copie du fichier %1$d sur %2$d…</string>
     <string name="button_add_files">Ajouter des Fichiers</string>
+    <string name="selection_cleared">Sélection effacée.</string>
 </resources>

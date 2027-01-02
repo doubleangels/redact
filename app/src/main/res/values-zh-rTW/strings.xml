@@ -668,4 +668,5 @@
     <string name="clean_summary_kinds">其中包括：%1$s。</string>
     <string name="share_copying_progress">正在複製第 %1$d 個檔案（共 %2$d 個）…</string>
     <string name="button_add_files">新增檔案</string>
+    <string name="selection_cleared">已清除所選內容。</string>
 </resources>

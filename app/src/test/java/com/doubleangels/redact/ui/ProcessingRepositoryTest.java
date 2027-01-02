@@ -105,6 +105,72 @@ public class ProcessingRepositoryTest {
         assertEquals(items(1, 2), repository.selectedItems().getValue());
     }
 
+    /** Takes read access to {@code items} as a pick does, and returns what is still held. */
+    private java.util.Set<Uri> held() {
+        java.util.Set<Uri> held = new java.util.HashSet<>();
+        app.getContentResolver().getPersistedUriPermissions().forEach(p -> held.add(p.getUri()));
+        return held;
+    }
+
+    private void takeAccess(List<MediaItem> items) {
+        for (MediaItem item : items) {
+            app.getContentResolver().takePersistableUriPermission(
+                    item.uri(), android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        }
+    }
+
+    @Test
+    public void undoAfterClear_bringsTheFilesBack_stillReadable() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        takeAccess(items(1, 2));
+        repository.setSelectedItems(items(1, 2));
+        List<MediaItem> cleared = repository.clearSelectedItems();
+        assertEquals(0, repository.selectedItems().getValue().size());
+        assertEquals(2, held().size());
+
+        repository.undoClear(cleared);
+        assertEquals(items(1, 2), repository.selectedItems().getValue());
+        // The notice going afterwards must not take the access of files that are back.
+        repository.forgetCleared(cleared);
+        assertEquals(2, held().size());
+    }
+
+    @Test
+    public void accessIsGivenUp_onceUndoIsGone() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        takeAccess(items(1, 2));
+        repository.setConvertSelectedItems(items(1, 2));
+        repository.forgetCleared(repository.clearConvertSelectedItems());
+        assertEquals(0, held().size());
+    }
+
+    @Test
+    public void anEarlierClearsNotice_leavesALaterClearAlone() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        takeAccess(items(1, 2));
+        repository.setSelectedItems(items(1, 1));
+        List<MediaItem> first = repository.clearSelectedItems();
+        repository.setSelectedItems(items(2, 2));
+        assertEquals("choosing other files ends the first undo", java.util.Set.of(item(2).uri()), held());
+        List<MediaItem> second = repository.clearSelectedItems();
+        repository.undoClear(first);
+        repository.forgetCleared(first);
+        assertEquals(0, repository.selectedItems().getValue().size());
+        assertEquals(java.util.Set.of(item(2).uri()), held());
+        repository.undoClear(second);
+        assertEquals(items(2, 2), repository.selectedItems().getValue());
+    }
+
+    @Test
+    public void clearingDuringAJob_orWithNothingThere_offersNoUndo() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        assertEquals(0, repository.clearSelectedItems().size());
+        repository.setSelectedItems(items(1, 1));
+        repository.setCleanProcessingState(MainViewModel.ProcessingState.PROCESSING);
+        assertEquals(0, repository.clearSelectedItems().size());
+        assertEquals(1, repository.selectedItems().getValue().size());
+    }
+
     private static List<MediaItem> oneItem() {
         List<MediaItem> items = new ArrayList<>();
         items.add(new MediaItem(Uri.parse("content://com.example/1"), false, "a.jpg"));

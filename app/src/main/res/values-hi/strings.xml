@@ -693,4 +693,5 @@
     <string name="clean_summary_kinds">इनमें शामिल: %1$s।</string>
     <string name="share_copying_progress">फ़ाइल %1$d / %2$d कॉपी हो रही है…</string>
     <string name="button_add_files">फ़ाइलें जोड़ें</string>
+    <string name="selection_cleared">चयन साफ़ किया गया।</string>
 </resources>

@@ -203,6 +203,27 @@ public class MainViewModel extends AndroidViewModel {
         return repository.addConvertSelectedItems(items);
     }
 
+    /** Empties Clean's selection; returns what {@link #undoClear} can bring back. */
+    @NonNull
+    public List<MediaItem> clearSelectedItems() {
+        return repository.clearSelectedItems();
+    }
+
+    /** Empties Convert's selection; returns what {@link #undoClear} can bring back. */
+    @NonNull
+    public List<MediaItem> clearConvertSelectedItems() {
+        return repository.clearConvertSelectedItems();
+    }
+
+    public void undoClear(@NonNull List<MediaItem> cleared) {
+        repository.undoClear(cleared);
+    }
+
+    /** Ends the chance to undo; the files' read access is given up. */
+    public void forgetCleared(@NonNull List<MediaItem> cleared) {
+        repository.forgetCleared(cleared);
+    }
+
     /** A message for the screen to show once: observe this, then {@link #takeNotice}. */
     public LiveData<Integer> getNotice() {
         return repository.notice();

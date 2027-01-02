@@ -85,6 +85,36 @@ public final class Notice {
         bar.show();
     }
 
+    /**
+     * A notice with Undo that goes by itself. {@code onGone} runs when it went without Undo being
+     * tapped, whatever took it away, so what Undo needs can be let go; at once when there is no
+     * screen to show it on.
+     */
+    public static void showWithUndo(@NonNull Activity activity, @NonNull CharSequence text,
+                                    @NonNull Runnable onUndo, @NonNull Runnable onGone) {
+        View root = activity.findViewById(R.id.root_layout);
+        if (root == null || !root.isAttachedToWindow()) {
+            onGone.run();
+            return;
+        }
+        lastShown = text;
+        Snackbar bar = Snackbar.make(root, text, Snackbar.LENGTH_LONG)
+                .setAction(R.string.censor_undo, v -> onUndo.run());
+        bar.addCallback(new Snackbar.Callback() {
+            @Override
+            public void onDismissed(Snackbar snackbar, int event) {
+                if (event != DISMISS_EVENT_ACTION) {
+                    onGone.run();
+                }
+            }
+        });
+        View anchor = anchorFor(root.getRootView());
+        if (anchor != null) {
+            bar.setAnchorView(anchor);
+        }
+        bar.show();
+    }
+
     public static void show(@NonNull Context context, @StringRes int text) {
         show(context, context.getString(text), false);
     }

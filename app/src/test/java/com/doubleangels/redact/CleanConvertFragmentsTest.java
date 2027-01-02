@@ -146,6 +146,12 @@ public class CleanConvertFragmentsTest {
         idle();
         assertTrue(vm.getSelectedItems().getValue().isEmpty());
         assertEquals(View.VISIBLE, visibility(v, R.id.emptyStateContainer));
+        assertEquals(activity.getString(R.string.selection_cleared),
+                com.doubleangels.redact.ui.Notice.lastShownForTests());
+
+        activity.findViewById(com.google.android.material.R.id.snackbar_action).performClick();
+        idle();
+        assertEquals(1, vm.getSelectedItems().getValue().size());
     }
 
     @Test

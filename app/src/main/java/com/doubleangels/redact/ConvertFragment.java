@@ -214,7 +214,7 @@ public class ConvertFragment extends TabFragment {
         }
         if (convertClearButton != null) {
             convertClearButton.setOnClickListener(v -> {
-                viewModel.setConvertSelectedItems(List.of());
+                offerUndoClear(viewModel, viewModel.clearConvertSelectedItems());
             });
         }
 

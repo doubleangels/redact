@@ -14,10 +14,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.doubleangels.redact.media.MediaItem;
 import com.doubleangels.redact.sentry.SentryManager;
 import com.doubleangels.redact.ui.DroppedMedia;
 import com.doubleangels.redact.ui.FoldPosture;
 import com.doubleangels.redact.ui.MainViewModel;
+import com.doubleangels.redact.ui.Notice;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -213,6 +215,14 @@ public abstract class TabFragment extends Fragment {
         View view = getView();
         if (view != null && view.getLayerType() != type) {
             view.setLayerType(type, null);
+        }
+    }
+
+    /** Says the selection was cleared, with an Undo for as long as the notice shows. */
+    void offerUndoClear(@NonNull MainViewModel viewModel, @NonNull List<MediaItem> cleared) {
+        if (!cleared.isEmpty()) {
+            Notice.showWithUndo(requireActivity(), getString(R.string.selection_cleared),
+                    () -> viewModel.undoClear(cleared), () -> viewModel.forgetCleared(cleared));
         }
     }
 }
