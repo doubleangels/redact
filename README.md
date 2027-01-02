@@ -91,7 +91,7 @@ Most apps and websites do not show you this, but anyone who receives the origina
 | **Share into Redact** | Share a photo or video from any other app. Redact cleans it and reopens the share sheet with the clean copy, with an optional confirmation step and a progress dialog you can cancel. |
 | **Open with Redact** | Open a photo or video in Redact from your gallery or file manager, or share it to **Scan with Redact**, and it goes straight to Scan. Several files shared at once get a summary of what each carries. |
 | **Shortcuts** | Long-press the app icon to jump straight to Clean, Scan, Convert or Censor, or add the **Clean**, **Scan** or **Censor** tiles to Quick Settings. |
-| **Batches** | Clean or convert up to 100 files at once (50 when you share them in from another app). If some files fail, Redact keeps going, reports what succeeded, lists the files it couldn't clean with the reason, and can try just those again. |
+| **Batches** | Clean or convert up to 100 files at once (50 when you share them in from another app). If some files fail, Redact keeps going, reports what succeeded, lists the files it couldn't clean or convert with the reason, and can try just those again. |
 | **Drag, drop and paste** | Drag photos and videos onto Clean, Scan, Convert or Censor from another app in split screen, on a tablet or on a Chromebook, or paste them with **Paste** or Ctrl+V. |
 | **Large files** | There is no hard size cap. Redact warns you first when storage or memory looks too low for the job, and a file shared in that would leave less than 256 MB free is skipped rather than allowed to fill your storage. |
 | **Delete originals (optional)** | Turn on **Delete Originals After Cleaning** and Redact asks Android to move the originals to trash after a successful clean. Android shows its own confirmation, so nothing is removed without your say-so. |
@@ -148,10 +148,13 @@ If some files could not be cleaned, a **Failed Files** button lists each one wit
 
 ### Scan
 
-Pick **one** file to see everything embedded in it, grouped into sections such as image properties and technical details. Pick **several** and Scan reads them all and sums up how many have a location, a date, the name of a phone or camera, or a person's name, how many have nothing to remove and which ones have a location, with a button to send them all to Clean.
+Pick **one** file to see everything embedded in it, grouped into sections such as image properties and technical details. Pick **several** and Scan reads them all and sums up how many have a location, a date, the name of a phone or camera, or a person's name, how many have nothing to remove, and what each file has, with a button to send the ones that need it to Clean. Tap a file in the summary to scan it on its own.
 
 - **Location** badge: marks rows that reveal where the file was taken, such as GPS coordinates.
 - **Hidden & embedded data:** everything stored outside the usual tags, such as captions and credits, comments, extra preview images, the video inside a Motion Photo, phone makers' own records, information hidden inside a video's picture, and the extra items HEIC, AVIF and GIF files can carry (such as depth maps that record the shape of a scene). Clean removes all of it, except a Motion Photo's video when **Keep Motion Photos** is on, which it keeps with that video's own hidden information removed. Parts the picture needs, such as its color profile or the HDR layer of an Ultra HDR photo, are listed too, so you know they stay.
+- **Kept** and **Partly Kept** labels: mark what Clean would keep with your current settings. **Partly Kept** means a less exact version, such as an approximate location. A row without a label is removed, or Redact can't be sure.
+- **Sections:** tap a section's title to hide or show its rows.
+- **Close File** (the cross beside the file's name) clears the file from the screen.
 - **Search:** type in the box above the list to filter it. Matches field names and values, ignoring case, and treats spaces and underscores alike, so `gps altitude` finds `GPS_ALTITUDE`. Typing a section's name, such as `camera` or `location`, shows that whole section. The search clears when you scan another file.
 - **Copy:** copy a single value or the whole list. Copied values are flagged as sensitive on the clipboard on Android 13 and newer.
 - **Share as Text:** hands the whole list to an app you pick, for a support question or to show someone what a file gives away. The first time, Redact says that the list can include where and when the file was made and who made it.
@@ -170,21 +173,21 @@ Pick **one** file to see everything embedded in it, grouped into sections such a
 
 ### Convert
 
-Choose a format (images: JPEG, PNG, WebP, or HEIC where supported; videos: H.264, H.265, VP9 or AV1), and Redact saves a converted copy that has been checked for hidden information first. Converting to PNG keeps the full color depth of a 16-bit PNG or a 10-bit HEIC or AVIF. The format you pick stays selected when you change the files.
+Choose a format (images: JPEG, PNG, WebP, or HEIC where supported; videos: H.264, H.265, VP9 or AV1), and Redact saves a converted copy that has been checked for hidden information first. Converting to PNG keeps the full color depth of a 16-bit PNG or a 10-bit HEIC or AVIF. The format you pick stays selected when you change the files. Each row shows the file's size, and the new size once it is converted.
 
 ### Censor
 
 Pick one photo or video and cover anything that should stay private. Pick several and **Next File** opens them one after another.
 
-- **Rectangle:** drag to cover an area. Drag a rectangle to move it, or tap it to resize it from its corner and edge handles or delete it.
+- **Rectangle:** drag to cover an area. Drag a rectangle to move it, or tap it to resize it from its corner and edge handles, duplicate it or delete it.
 - **Brush:** paint over irregular shapes, with an adjustable brush size.
 - **Zoom:** pinch with two fingers to zoom and pan with any tool. **Move** also pans with one finger and zooms on a double-tap. **Full Screen** gives the photo the whole screen.
 - **Crop:** drag a corner or an edge of the frame to keep only part of the photo, drag inside it to move it, or drag outside it to draw a new one. What the crop leaves out is dimmed and is not saved, not even in an Ultra HDR photo's HDR layer. **Reset Crop** puts the whole photo back, and a crop can be undone like any other change.
 - **Effect:** Pixelate, Blur or Black, for each area: new areas get the effect selected in the toolbar, and choosing an effect with a rectangle selected changes that rectangle. Your tool, effect and brush size are remembered.
 - **Toolbar:** floats over the photo. Drag its handle to put it anywhere, and double-tap the handle to send it back to the bottom; it stays where you leave it.
-- **Video:** a timeline above the video picks the frame you see and edit. Rectangles only (no brush). A new area covers the whole video; select it to set when it starts and ends on its own slider, which shows the frame at the end you move, or tap **Whole Video**. The preview covers only the areas active at that moment.
+- **Video:** a timeline above the video picks the frame you see and edit, and the buttons beside it step one frame at a time. Rectangles only (no brush). A new area covers the whole video; select it to set when it starts and ends on its own slider, which shows the frame at the end you move, or tap **Whole Video**. The preview covers only the areas active at that moment.
 - **Moving areas:** turn on **Moves** for a selected area in a video, then move or resize it at another moment: that sets a keyframe there, and the area slides smoothly between its keyframes. The arrows step between keyframes and the bin deletes the one at the playhead. A moving area is padded by how far it travels while each frame shows, and its blocks move with it rather than staying on a fixed grid, so the frames can't be combined to sharpen what it covers.
-- **Undo / Redo**, and a prompt before discarding unsaved changes.
+- **Undo / Redo**, and a prompt before discarding unsaved changes. If Android closes Redact in the background, your areas are still there when you come back, unless a brush drawing is too large to keep.
 - **Save Copy** writes a censored copy to your output folder at full resolution and in the photo's own format, keeping only the tags your Clean settings keep (never the original's small preview image, depth map or Motion Photo clip, which could still show what you covered), and a **Share** button sends it on. With **Delete Originals After Cleaning** on, Redact also asks Android to move the original to trash. A video is always encoded again, as an MP4 (H.265 when the original is, otherwise H.264), with every frame of each area covered for its whole time range, rounded out to whole frames. Before it is saved, Redact decodes frames from each area's start, middle and end and checks the area really is covered; if it can't show that, nothing is saved. It then gets the same metadata checks as a converted video.
 
 You can also reach Censor from Scan (**Censor This Photo** or **Censor This Video**), from the icon that appears after cleaning a single photo, or by sharing a photo or video to **Censor with Redact**.

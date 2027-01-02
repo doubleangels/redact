@@ -4,7 +4,7 @@ Forty small improvements found by reading the code after 1.15.0. Each is its own
 
 | | |
 |---|---|
-| **Status** | In progress |
+| **Status** | Built, still to be tried on a device |
 | **Size** | Large in total, small each |
 | **Depends on** | Nothing |
 
@@ -110,6 +110,14 @@ Item 21 goes first because it can make files fail. Then 1 to 40 in number order,
 
 **40. Add Quick Settings tiles from Settings.** One row per tile, Android 13 and later, using Android's own request dialog.
 
+## Where the build differs from the plan
+
+- **14:** Cancel in the notification goes through the service that already runs the job, not a new receiver. Files being shared into Redact have no Cancel there, as the share screen has its own.
+- **6:** picking after a finished job starts a new selection instead of adding to the finished one.
+- **33:** there are two labels. Partly Kept marks what is rounded, such as an approximate location, since Kept alone would say too much.
+- **38:** edits too large to keep are left out whole, never in part. A photo that came back with some areas missing could be saved uncovered.
+- **Also fixed:** the question before sharing a scan report had a button that said Open Maps.
+
 ## Risks
 
 | Risk | What guards against it |
@@ -121,4 +129,4 @@ Item 21 goes first because it can make files fail. Then 1 to 40 in number order,
 
 ## Needs a device
 
-The unit tests can't show real video codecs, the share sheet or how a full screen looks. Before release, `/test` and `/verifyclean` should cover 5, 14, 16, 17 and 27 in particular.
+The unit tests can't show real video codecs, the share sheet or how a full screen looks. Before release, `/test` and `/verifyclean` should cover 5, 14, 16, 17, 27, 38 and 40 in particular.

@@ -179,8 +179,9 @@ public final class BatchScanSummary {
                 if (!dialog.isShowing() || !fragment.isAdded()) {
                     return;
                 }
-                summary.setText(tally.describe(fragment.getResources()) + "\n\n"
-                        + fragment.getString(R.string.scan_batch_files));
+                String text = tally.describe(fragment.getResources()) + "\n\n"
+                        + fragment.getString(R.string.scan_batch_files);
+                summary.setText(text);
                 addRows(content.findViewById(R.id.batchScanFiles), rows, item -> {
                     dialog.dismiss();
                     onOpen.accept(item);

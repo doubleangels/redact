@@ -1484,7 +1484,6 @@ public class MetadataDisplayer {
      * @param input The input string in camelCase or PascalCase
      * @return The string in snake_case format
      */
-    @VisibleForTesting
     static String convertToSnakeCase(String input) {
         if (input == null || input.isEmpty()) {
             return input;
