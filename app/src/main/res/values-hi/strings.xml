@@ -687,4 +687,6 @@
         <item quantity="one">रद्द किया गया। उससे पहले %1$d फ़ाइल सहेजी गई।</item>
         <item quantity="other">रद्द किया गया। उससे पहले %1$d फ़ाइलें सहेजी गईं।</item>
     </plurals>
+    <string name="notification_censor_title">छिपाना पूरा हुआ</string>
+    <string name="notification_censor_progress_title">छिपाया गया वीडियो सहेजा जा रहा है…</string>
 </resources>

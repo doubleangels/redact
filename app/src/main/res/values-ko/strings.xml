@@ -662,4 +662,6 @@
     <plurals name="status_cancelled_saved">
         <item quantity="other">취소되었습니다. 그 전에 파일 %1$d개가 저장되었습니다.</item>
     </plurals>
+    <string name="notification_censor_title">가리기 완료</string>
+    <string name="notification_censor_progress_title">일부를 가린 동영상 저장 중…</string>
 </resources>

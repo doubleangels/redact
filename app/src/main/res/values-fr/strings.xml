@@ -712,4 +712,6 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
         <item quantity="many">Annulé. %1$d fichiers ont été enregistrés avant.</item>
         <item quantity="other">Annulé. %1$d fichiers ont été enregistrés avant.</item>
     </plurals>
+    <string name="notification_censor_title">Censure Terminée</string>
+    <string name="notification_censor_progress_title">Enregistrement de la Vidéo Censurée…</string>
 </resources>

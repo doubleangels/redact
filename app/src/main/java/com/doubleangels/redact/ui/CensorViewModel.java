@@ -21,6 +21,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.doubleangels.redact.AppPreferences;
+import com.doubleangels.redact.R;
+import com.doubleangels.redact.media.AppProcessingScope;
 import com.doubleangels.redact.media.CensorEffects;
 import com.doubleangels.redact.media.CensorExporter;
 import com.doubleangels.redact.media.CensorRegion;
@@ -48,7 +50,6 @@ import io.sentry.SpanStatus;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -149,9 +150,9 @@ public class CensorViewModel extends AndroidViewModel {
     private final AtomicInteger frameGeneration = new AtomicInteger();
     /** How far a video save has got, 0 to 100. */
     private final MutableLiveData<Integer> saveProgress = new MutableLiveData<>(0);
-    /** Owns this screen's video exports, so cancelling one stops only it. */
-    private final long transcodeOwner = NEXT_TRANSCODE_OWNER.incrementAndGet();
-    private static final AtomicLong NEXT_TRANSCODE_OWNER = new AtomicLong(1L << 40);
+    /** The save of the open file, while it runs; for Cancel. Main thread only. */
+    @Nullable
+    private AppProcessingScope.CensorSave currentSave;
 
     /** Earlier and undone versions of the edits, newest first. */
     private final Deque<Edit> undoHistory = new ArrayDeque<>();
@@ -945,13 +946,28 @@ public class CensorViewModel extends AndroidViewModel {
         state.setValue(State.SAVING);
         SentryManager.logEvent("censor", "The app is saving a censored copy.");
         long saveStartMs = SystemClock.elapsedRealtime();
-        worker.execute(() -> SentryManager.runInTransaction("censor.copy_save", () -> {
+        AppProcessingScope scope = AppProcessingScope.get(getApplication());
+        AppProcessingScope.CensorSave save = scope.censorSaveStarted();
+        currentSave = save;
+        if (isVideo) {
+            LocalNotifications.startProcessingForeground(getApplication(), LocalNotifications.ForegroundJob.CENSOR,
+                    getApplication().getString(R.string.notification_censor_progress_title));
+        }
+        VideoMedia3Converter.TranscodeProgressListener progress = percent -> {
+            LocalNotifications.updateCensorProgress(getApplication(), percent);
+            if (generation == photoGeneration.get()) {
+                saveProgress.postValue(percent);
+            }
+        };
+        // A video takes minutes, so it gets its own thread, which lives with the app: this screen's
+        // opens and previews don't wait for it, and closing the screen doesn't stop it.
+        (isVideo ? scope.censorExecutor() : worker).execute(() -> SentryManager.runInTransaction("censor.copy_save", () -> {
             SentryManager.beginOperation("censor_export");
             try {
                 CensorExporter.Result result = isVideo
                         ? CensorExporter.Result.ofVideo(VideoCensorExporter.export(getApplication(), uri, name,
                                 timed(snapshot, timesSnapshot, motionsSnapshot), cropSnapshot, chosen,
-                                saveProgress::postValue, transcodeOwner, null))
+                                progress, save.transcodeOwner(), save::isStopped))
                         : CensorExporter.export(getApplication(), uri, name, snapshot, cropSnapshot, chosen);
                 AppMetrics.item(AppMetrics.CENSOR, isVideo, AppMetrics.SUCCESS,
                         SystemClock.elapsedRealtime() - saveStartMs);
@@ -961,6 +977,14 @@ public class CensorViewModel extends AndroidViewModel {
                         result.stats != null ? result.stats
                                 : new CleanStats(0, false),
                         isVideo, false);
+                // Counted here, so a save that finishes with the app in the background still counts.
+                ReviewPrompt.recordSuccessfulJob(getApplication(),
+                        result.stats != null && result.stats.hadLocation);
+                AppPreferences.setSummaryHintLearned(
+                        getApplication(), AppPreferences.HINT_CENSOR);
+                LocalNotifications.showCensorComplete(getApplication(), true);
+                SentryManager.logEvent("censor", "The censored copy was saved.");
+                countCensorSave(result.downscaled, SystemClock.elapsedRealtime() - saveStartMs);
                 if (generation != photoGeneration.get()) {
                     return;
                 }
@@ -971,27 +995,52 @@ public class CensorViewModel extends AndroidViewModel {
                 savedMotions = motionsSnapshot;
                 savedEffect = chosen;
                 savedCrop = cropSnapshot;
-                // Counted here, so a save that finishes with the app in the background still counts.
-                ReviewPrompt.recordSuccessfulJob(getApplication(),
-                        result.stats != null && result.stats.hadLocation);
-                AppPreferences.setSummaryHintLearned(
-                        getApplication(), AppPreferences.HINT_CENSOR);
-                LocalNotifications.showCleanComplete(getApplication(), 1, 0, result.stats != null && result.stats.hadLocation ? 1 : 0);
-                SentryManager.logEvent("censor", "The censored copy was saved.");
-                countCensorSave(result.downscaled, SystemClock.elapsedRealtime() - saveStartMs);
                 state.postValue(State.SAVED);
             } catch (Exception e) {
+                if (save.isStopped()) {
+                    saveStopped(save, generation);
+                    return;
+                }
                 SentryManager.setCustomKey("error_type", SentryManager.errorType(e));
                 AppMetrics.item(AppMetrics.CENSOR, isVideo,
                         AppMetrics.outcomeOf(e, UnsupportedMediaException.isCauseOf(e)), -1);
                 SentryManager.recordException(e);
                 SentryManager.failCurrentSpan(e);
+                if (isVideo) {
+                    LocalNotifications.showCensorComplete(getApplication(), false);
+                }
                 if (generation == photoGeneration.get()) {
                     lastSaveFailed = true;
                     state.postValue(State.SAVE_FAILED);
                 }
+            } finally {
+                scope.censorSaveEnded(save);
+                if (isVideo && !scope.isCensorSaving()) {
+                    LocalNotifications.stopProcessingForeground(
+                            getApplication(), LocalNotifications.ForegroundJob.CENSOR);
+                }
             }
         }));
+    }
+
+    /** A save that was told to stop has: editing goes on, and only Android's stop is a failure. */
+    private void saveStopped(@NonNull AppProcessingScope.CensorSave save, int generation) {
+        SentryManager.logEvent("censor", "The save of a censored copy was stopped.");
+        SentryManager.setCurrentSpanStatus(SpanStatus.CANCELLED);
+        if (save.isTimedOut()) {
+            LocalNotifications.showCensorComplete(getApplication(), false);
+        }
+        if (generation == photoGeneration.get()) {
+            lastSaveFailed = save.isTimedOut();
+            state.postValue(save.isTimedOut() ? State.SAVE_FAILED : State.READY);
+        }
+    }
+
+    /** Stops the save of the open video; the edits stay as they are. */
+    public void cancelSave() {
+        if (state.getValue() == State.SAVING && currentSave != null && video) {
+            currentSave.cancel();
+        }
     }
 
     /** The regions with their times, as the video exporter takes them. */
@@ -1187,9 +1236,14 @@ public class CensorViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
-        // A photo save already running finishes; nothing new is started. A video export would run
-        // for minutes with nobody to see it, so it is stopped and its working copy deleted.
-        VideoMedia3Converter.cancelActiveTranscode(transcodeOwner);
+        // Saves already running finish and say so in a notification; nothing new is started. A
+        // video's may run for minutes, so the pictures it does not need are let go.
+        photoGeneration.incrementAndGet();
+        renderGeneration.incrementAndGet();
+        basePreview = null;
+        renderedPreview = null;
+        shownPreview = null;
+        spare.set(null);
         worker.shutdown();
     }
 }

@@ -8,10 +8,13 @@ import androidx.annotation.NonNull;
 
 import com.doubleangels.redact.ui.ProcessingRepository;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Application-scoped workers for long-running clean/convert batches. Survives activity teardown
@@ -42,6 +45,46 @@ public final class AppProcessingScope {
     private final AtomicBoolean convertTimedOut = new AtomicBoolean(false);
     /** Shares being cleaned, so cache sweeps and Reset leave their working files alone. */
     private final AtomicInteger activeShares = new AtomicInteger(0);
+
+    /**
+     * A censored copy being saved. It belongs to the app and not to the Censor screen, so a video's
+     * export goes on when the screen closes or another file is opened.
+     */
+    public static final class CensorSave {
+        private static final AtomicLong NEXT_OWNER = new AtomicLong(1L << 40);
+
+        private final long transcodeOwner = NEXT_OWNER.incrementAndGet();
+        private volatile boolean cancelled;
+        private volatile boolean timedOut;
+
+        /** Owns this save's export, so cancelling it stops only it. */
+        public long transcodeOwner() {
+            return transcodeOwner;
+        }
+
+        /** Whether it must stop: cancelled by the person, or out of time. */
+        public boolean isStopped() {
+            return cancelled || timedOut;
+        }
+
+        /** Whether Android stopped it, which the person should hear about as a failure. */
+        public boolean isTimedOut() {
+            return timedOut;
+        }
+
+        /** Stops the save between its steps, or its export at once; nothing is left in the gallery. */
+        public void cancel() {
+            cancelled = true;
+            VideoMedia3Converter.cancelActiveTranscode(transcodeOwner);
+        }
+    }
+
+    private final Set<CensorSave> censorSaves = ConcurrentHashMap.newKeySet();
+    private final ExecutorService censorExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "redact-censor-save");
+        thread.setDaemon(false);
+        return thread;
+    });
 
     private AppProcessingScope(@NonNull Context context) {
         app = context.getApplicationContext();
@@ -152,9 +195,49 @@ public final class AppProcessingScope {
         return activeShares.get() > 0;
     }
 
-    /** Whether a share, clean or convert is running: the one question to ask before touching their files. */
+    /** Runs the exports of censored videos, one at a time. */
+    @NonNull
+    public ExecutorService censorExecutor() {
+        return censorExecutor;
+    }
+
+    /** Counts a censored copy being saved; {@link #censorSaveEnded} must follow it. */
+    @NonNull
+    public CensorSave censorSaveStarted() {
+        CensorSave save = new CensorSave();
+        censorSaves.add(save);
+        return save;
+    }
+
+    public void censorSaveEnded(@NonNull CensorSave save) {
+        censorSaves.remove(save);
+    }
+
+    public boolean isCensorSaving() {
+        return !censorSaves.isEmpty();
+    }
+
+    /** Stops every censored copy being saved, for the notification's Cancel. */
+    public void cancelCensorSaves() {
+        for (CensorSave save : censorSaves) {
+            save.cancel();
+        }
+    }
+
+    /** Stops them because Android ended the foreground service, which is reported as a failure. */
+    public void timeOutCensorSaves() {
+        for (CensorSave save : censorSaves) {
+            save.timedOut = true;
+        }
+        cancelCensorSaves();
+    }
+
+    /**
+     * Whether a share, clean, convert or censored copy is being worked on: the one question to ask
+     * before touching their files.
+     */
     public boolean isAnyJobRunning() {
-        return isShareRunning() || repository().isProcessingActive();
+        return isShareRunning() || isCensorSaving() || repository().isProcessingActive();
     }
 
     @VisibleForTesting

@@ -118,6 +118,24 @@ public class LocalNotificationsTest {
     }
 
     @Test
+    public void showCensorComplete_saysWhetherTheCopyWasSaved() {
+        LocalNotifications.showCensorComplete(app, true);
+        assertEquals(app.getString(R.string.censor_saved), onlyNotificationText());
+        LocalNotifications.showCensorComplete(app, false);
+        assertEquals(app.getString(R.string.censor_error_save), onlyNotificationText());
+    }
+
+    @Test
+    public void updateCensorProgress_goesThroughTheForegroundService() {
+        AppPreferences.setProgressNotificationsEnabled(app, true);
+        LocalNotifications.updateCensorProgress(app, 40);
+        android.content.Intent started = Shadows.shadowOf(app).getNextStartedService();
+        assertEquals(40, started.getIntExtra(ProcessingForegroundService.EXTRA_PERCENT, -1));
+        assertEquals(app.getString(R.string.notification_censor_progress_title),
+                started.getStringExtra(ProcessingForegroundService.EXTRA_TITLE));
+    }
+
+    @Test
     public void showConversionComplete_postsSuccessText() {
         LocalNotifications.showConversionComplete(app, 5, 0);
         assertEquals("Saved 5 files to the gallery.", onlyNotificationText());

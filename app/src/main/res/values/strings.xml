@@ -704,4 +704,6 @@
         <item quantity="one">Cancelled. %1$d file was saved first.</item>
         <item quantity="other">Cancelled. %1$d files were saved first.</item>
     </plurals>
+    <string name="notification_censor_title">Censoring Finished</string>
+    <string name="notification_censor_progress_title">Saving Censored Video…</string>
 </resources>

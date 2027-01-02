@@ -686,4 +686,6 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
         <item quantity="one">Abgebrochen. %1$d Datei wurde vorher gespeichert.</item>
         <item quantity="other">Abgebrochen. %1$d Dateien wurden vorher gespeichert.</item>
     </plurals>
+    <string name="notification_censor_title">Zensieren Abgeschlossen</string>
+    <string name="notification_censor_progress_title">Zensiertes Video Speichern…</string>
 </resources>

@@ -39,10 +39,13 @@ public final class LocalNotifications {
 
     private static final int NOTIFICATION_ID_CONVERT = 7101;
     private static final int NOTIFICATION_ID_CLEAN = 7102;
+    // 7103 is the foreground service's.
+    private static final int NOTIFICATION_ID_CENSOR = 7104;
 
     private static final long PROGRESS_THROTTLE_MS = 400L;
     private static final AtomicLong lastConvertProgressNotifyMs = new AtomicLong(0);
     private static final AtomicLong lastCleanProgressNotifyMs = new AtomicLong(0);
+    private static final AtomicLong lastCensorProgressNotifyMs = new AtomicLong(0);
 
     private static final int PENDING_INTENT_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
 
@@ -172,6 +175,44 @@ public final class LocalNotifications {
         }
     }
 
+    /** Ongoing notification while a censored video is saved. Follows the cleaning notifications' switch. */
+    public static void updateCensorProgress(@NonNull Context context, int percent) {
+        if (shouldThrottleProgress(lastCensorProgressNotifyMs)
+                || !canPostCleanNotifications(context)
+                || !AppPreferences.areProgressNotificationsEnabled(context)) {
+            return;
+        }
+        Context app = context.getApplicationContext();
+        try {
+            ProcessingForegroundService.updateProgress(app, clampPercent(percent),
+                    app.getString(R.string.notification_censor_progress_title), null, 0, 0);
+        } catch (SecurityException e) {
+            SentryManager.recordException(e);
+            AppMetrics.notificationFailure(e);
+        }
+    }
+
+    /** Shown when a censored copy was saved, or could not be. */
+    public static void showCensorComplete(@NonNull Context context, boolean saved) {
+        if (!canPostCleanNotifications(context)) {
+            return;
+        }
+        Context app = context.getApplicationContext();
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(app, CHANNEL_ID_TASKS)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(app.getString(R.string.notification_censor_title))
+                .setContentText(app.getString(saved ? R.string.censor_saved : R.string.censor_error_save))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setContentIntent(contentIntent(app, MainActivity.class));
+        try {
+            NotificationManagerCompat.from(app).notify(NOTIFICATION_ID_CENSOR, builder.build());
+        } catch (SecurityException e) {
+            SentryManager.recordException(e);
+            AppMetrics.notificationFailure(e);
+        }
+    }
+
     /**
      * Shown when a batch conversion finishes (any outcome).
      */
@@ -230,7 +271,7 @@ public final class LocalNotifications {
     }
 
     /** The jobs that keep the processing foreground service running. */
-    public enum ForegroundJob { CLEAN, CONVERT, SHARE }
+    public enum ForegroundJob { CLEAN, CONVERT, SHARE, CENSOR }
 
     /** Jobs currently using the service; it stops when the last one ends. Guarded by itself. */
     private static final Set<ForegroundJob> foregroundJobs =

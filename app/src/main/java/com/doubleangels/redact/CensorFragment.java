@@ -121,6 +121,8 @@ public class CensorFragment extends TabFragment {
     private View redoButton;
     private TextView statusText;
     private ExtendedFloatingActionButton saveButton;
+    /** Whether {@link #saveButton} now cancels the save that is running. */
+    private boolean saveButtonCancels;
     private View shareButton;
     private View scanResultButton;
     private View openResultButton;
@@ -252,6 +254,7 @@ public class CensorFragment extends TabFragment {
         redoButton = view.findViewById(R.id.censorRedoButton);
         statusText = view.findViewById(R.id.statusText);
         saveButton = view.findViewById(R.id.censorSaveButton);
+        saveButtonCancels = false;
         shareButton = view.findViewById(R.id.shareResultsButton);
         scanResultButton = view.findViewById(R.id.scanResultButton);
         openResultButton = view.findViewById(R.id.openResultButton);
@@ -300,7 +303,12 @@ public class CensorFragment extends TabFragment {
             viewModel.redo();
         });
         saveButton.setOnClickListener(v -> {
-            if (viewModel.isVideo()) {
+            if (viewModel.getState().getValue() == CensorViewModel.State.SAVING) {
+                Haptics.tick(v);
+                // It stops a moment later; until then a second tap has nothing to do.
+                v.setEnabled(false);
+                viewModel.cancelSave();
+            } else if (viewModel.isVideo()) {
                 saveVideoAfterWarnings();
             } else {
                 viewModel.save();
@@ -811,9 +819,18 @@ public class CensorFragment extends TabFragment {
         updateHistoryControls();
 
         // Save Copy shows once there is something new to save, as Convert shows its button only
-        // with files selected; it stays (disabled) while the copy is being saved.
+        // with files selected. While a copy is saved it cancels a video's, which takes a while, and
+        // stays disabled for a photo's.
         saveButton.setVisibility((ready && unsaved) || saving ? View.VISIBLE : View.GONE);
-        saveButton.setEnabled(ready);
+        boolean cancels = saving && viewModel.isVideo();
+        if (!cancels || !saveButtonCancels) {
+            saveButton.setEnabled(ready || cancels);
+        }
+        if (cancels != saveButtonCancels) {
+            saveButtonCancels = cancels;
+            saveButton.setText(cancels ? R.string.button_cancel : R.string.censor_save);
+            saveButton.setIconResource(cancels ? R.drawable.ic_close : R.drawable.ic_censor);
+        }
 
         // Share and Scan Result offer the saved copy only while it still matches the screen.
         CensorExporter.Result saved = viewModel.getLastSaved();

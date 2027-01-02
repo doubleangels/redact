@@ -24,7 +24,7 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * Keeps long-running clean/convert/share work alive when the app is backgrounded.
+ * Keeps long-running clean/convert/share/censor work alive when the app is backgrounded.
  */
 public class ProcessingForegroundService extends Service {
 
@@ -256,6 +256,7 @@ public class ProcessingForegroundService extends Service {
         // convertInProgress when it ends). Moving the generation here would make it skip that
         // final update and leave the UI stuck on "Cancel".
         scope.convertTimedOut().set(true);
+        scope.timeOutCensorSaves();
         VideoMedia3Converter.cancelActiveTranscode();
         LocalNotifications.clearForegroundJobs();
         stopForeground(STOP_FOREGROUND_REMOVE);

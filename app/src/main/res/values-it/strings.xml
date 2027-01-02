@@ -712,4 +712,6 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
         <item quantity="many">Annullato. Prima sono stati salvati %1$d file.</item>
         <item quantity="other">Annullato. Prima sono stati salvati %1$d file.</item>
     </plurals>
+    <string name="notification_censor_title">Censura Completata</string>
+    <string name="notification_censor_progress_title">Salvataggio del Video Censurato…</string>
 </resources>

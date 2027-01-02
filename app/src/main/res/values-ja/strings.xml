@@ -663,4 +663,6 @@
     <plurals name="status_cancelled_saved">
         <item quantity="other">キャンセルしました。それまでに %1$d 件のファイルを保存しました。</item>
     </plurals>
+    <string name="notification_censor_title">隠す処理が完了</string>
+    <string name="notification_censor_progress_title">一部を隠した動画を保存中…</string>
 </resources>

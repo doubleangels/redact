@@ -662,4 +662,6 @@
     <plurals name="status_cancelled_saved">
         <item quantity="other">已取消。先前已儲存 %1$d 個檔案。</item>
     </plurals>
+    <string name="notification_censor_title">遮蔽完成</string>
+    <string name="notification_censor_progress_title">正在儲存遮蔽影片…</string>
 </resources>

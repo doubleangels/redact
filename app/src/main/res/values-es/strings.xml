@@ -712,4 +712,6 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
         <item quantity="many">Cancelado. Antes se guardaron %1$d archivos.</item>
         <item quantity="other">Cancelado. Antes se guardaron %1$d archivos.</item>
     </plurals>
+    <string name="notification_censor_title">Censura Finalizada</string>
+    <string name="notification_censor_progress_title">Guardando Video Censurado…</string>
 </resources>

@@ -712,4 +712,6 @@ Ative apenas se quiser manter a localização de propósito.</string>
         <item quantity="many">Cancelado. %1$d arquivos foram salvos antes.</item>
         <item quantity="other">Cancelado. %1$d arquivos foram salvos antes.</item>
     </plurals>
+    <string name="notification_censor_title">Censura Concluída</string>
+    <string name="notification_censor_progress_title">Salvando Vídeo Censurado…</string>
 </resources>

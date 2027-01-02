@@ -13,6 +13,7 @@ import android.os.Looper;
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 
+import com.doubleangels.redact.media.AppProcessingScope;
 import com.doubleangels.redact.media.CensorEffects;
 import com.doubleangels.redact.media.CensorRegion;
 import com.doubleangels.redact.media.VideoCensorRegion;
@@ -33,6 +34,7 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.function.BooleanSupplier;
 
 /** Censoring a video: its areas' time ranges, the frame shown, and opening and saving one. */
@@ -50,6 +52,7 @@ public class CensorViewModelVideoTest {
 
     private Application app;
     private CensorViewModel vm;
+    private CountDownLatch held = new CountDownLatch(0);
 
     @Before
     public void setUp() {
@@ -59,6 +62,8 @@ public class CensorViewModelVideoTest {
 
     @After
     public void tearDown() {
+        held.countDown();
+        AppProcessingScope.resetForTests();
         VideoMedia3Converter.setAwaitTimeoutForTests(null);
         ShadowMediaMetadataRetriever.reset();
     }
@@ -375,11 +380,90 @@ public class CensorViewModelVideoTest {
         vm.requestOpen(videoFile());
         await(() -> vm.getState().getValue() == CensorViewModel.State.READY);
         vm.addRegion(BOX);
+        holdExports();
         vm.save();
         assertEquals(CensorViewModel.State.SAVING, vm.getState().getValue());
+        letExportsRun();
         await(() -> vm.getState().getValue() == CensorViewModel.State.SAVE_FAILED);
         assertTrue(vm.isLastSaveFailed());
         assertEquals(Integer.valueOf(0), vm.getSaveProgress().getValue());
+    }
+
+    /** Keeps the thread that exports videos busy until {@link #letExportsRun}, so a save stays under way. */
+    private void holdExports() {
+        CountDownLatch latch = new CountDownLatch(1);
+        held = latch;
+        AppProcessingScope.get(app).censorExecutor().execute(() -> {
+            try {
+                latch.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    private void letExportsRun() {
+        held.countDown();
+    }
+
+    /** Opens a stand-in video with one area and starts saving it, held before its export. */
+    private AppProcessingScope startSave() throws Exception {
+        holdExports();
+        vm.requestOpen(videoFile());
+        await(() -> vm.getState().getValue() == CensorViewModel.State.READY);
+        vm.addRegion(BOX);
+        vm.save();
+        AppProcessingScope scope = AppProcessingScope.get(app);
+        assertTrue(scope.isCensorSaving());
+        assertTrue("cache sweeps must leave its working file alone", scope.isAnyJobRunning());
+        return scope;
+    }
+
+    @Test
+    public void cancellingAVideoSave_goesBackToEditing_withoutAFailure() throws Exception {
+        AppProcessingScope scope = startSave();
+        vm.cancelSave();
+        letExportsRun();
+        await(() -> vm.getState().getValue() == CensorViewModel.State.READY);
+        assertFalse(vm.isLastSaveFailed());
+        assertTrue(vm.hasUnsavedEdits());
+        await(() -> !scope.isCensorSaving());
+    }
+
+    @Test
+    public void aVideoSaveOutOfForegroundTime_isReportedAsFailed() throws Exception {
+        AppProcessingScope scope = startSave();
+        scope.timeOutCensorSaves();
+        letExportsRun();
+        await(() -> vm.getState().getValue() == CensorViewModel.State.SAVE_FAILED);
+        assertTrue(vm.isLastSaveFailed());
+    }
+
+    @Test
+    public void anotherFileOpens_whileAClosedVideoIsStillSaving() throws Exception {
+        AppProcessingScope scope = startSave();
+        vm.close();
+        vm.requestOpen(videoFile());
+        await(() -> vm.getState().getValue() == CensorViewModel.State.READY);
+        assertTrue("the first save goes on", scope.isCensorSaving());
+
+        // Its end must not touch the file now open.
+        scope.cancelCensorSaves();
+        letExportsRun();
+        await(() -> !scope.isCensorSaving());
+        assertEquals(CensorViewModel.State.READY, vm.getState().getValue());
+        assertFalse(vm.hasEdits());
+    }
+
+    @Test
+    public void leavingTheScreen_doesNotStopAVideoSave() throws Exception {
+        AppProcessingScope scope = startSave();
+        vm.onCleared();
+        ShadowLooper.idleMainLooper();
+        assertTrue(scope.isCensorSaving());
+        scope.cancelCensorSaves();
+        letExportsRun();
+        await(() -> !scope.isCensorSaving());
     }
 
     @Test
@@ -390,7 +474,6 @@ public class CensorViewModelVideoTest {
         assertFalse(vm.isVideo());
         assertEquals(0L, vm.getDurationUs());
         assertTrue(vm.regions().isEmpty());
-        // Leaving the screen stops any export of this one; with none running it does nothing.
         vm.onCleared();
         assertTrue(Looper.getMainLooper().getThread().isAlive());
     }

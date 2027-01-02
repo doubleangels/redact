@@ -787,4 +787,6 @@
         <item quantity="many">تم الإلغاء. حُفظ %1$d ملفًا قبل ذلك.</item>
         <item quantity="other">تم الإلغاء. حُفظ %1$d ملف قبل ذلك.</item>
     </plurals>
+    <string name="notification_censor_title">اكتمل الإخفاء</string>
+    <string name="notification_censor_progress_title">جارٍ حفظ الفيديو المخفي الأجزاء…</string>
 </resources>
