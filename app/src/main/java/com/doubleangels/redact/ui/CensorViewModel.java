@@ -960,7 +960,7 @@ public class CensorViewModel extends AndroidViewModel {
                 StatsStore.recordClean(getApplication(),
                         result.stats != null ? result.stats
                                 : new CleanStats(0, false),
-                        false, false);
+                        isVideo, false);
                 if (generation != photoGeneration.get()) {
                     return;
                 }
