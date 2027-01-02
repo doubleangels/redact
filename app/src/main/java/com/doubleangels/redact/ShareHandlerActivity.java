@@ -432,7 +432,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
                     return;
                 }
                 ProcessingResourceWarnings.runWithWarnings(
-                        this, warnings, () -> snapshotAndProcess(accepted, session));
+                        this, warnings, () -> confirmThenSnapshot(accepted, session));
             });
         }));
     }
@@ -446,7 +446,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
                     return;
                 }
                 SentryManager.setCustomKey("share.file_count", snapshotted.size());
-                maybeConfirmAndProcess(snapshotted, session);
+                processMediaItems(snapshotted, session);
             });
         }));
     }
@@ -503,15 +503,20 @@ public class ShareHandlerActivity extends AppCompatActivity {
                 session::addSnapshot, session.snapshotFailCount);
     }
 
-    /** Starts cleaning the snapshots, after asking first when Settings says to. */
-    private void maybeConfirmAndProcess(List<Uri> uris, @NonNull ShareSession session) {
+    /**
+     * Copies the items in and cleans them, after asking first when Settings says to. It asks before
+     * the copy, so a No leaves no copy to delete and a large video isn't copied just to be asked about.
+     */
+    private void confirmThenSnapshot(@NonNull List<Uri> accepted, @NonNull ShareSession session) {
         if (AppPreferences.isShareConfirmBeforeStrip(this) && !isInternal(getIntent())) {
             if (progressDialog != null && progressDialog.isShowing()) {
                 progressDialog.dismiss();
             }
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.settings_share_confirm_dialog_title)
-                    .setMessage(R.string.settings_share_confirm_dialog_message)
+                    .setMessage(getResources().getQuantityString(
+                            R.plurals.summary_selected_files, accepted.size(), accepted.size())
+                            + "\n\n" + getString(R.string.settings_share_confirm_dialog_message))
                     .setPositiveButton(
                             R.string.settings_share_confirm_dialog_confirm,
                             (d, w) -> {
@@ -519,7 +524,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
                                 // must not start or end the newer one.
                                 if (isCurrentSession(session)) {
                                     createProgressDialog();
-                                    processMediaItems(uris, session);
+                                    snapshotAndProcess(accepted, session);
                                 }
                             })
                     .setNegativeButton(
@@ -527,7 +532,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
                     .setOnCancelListener(d -> finishIfCurrent(session))
                     .show();
         } else {
-            processMediaItems(uris, session);
+            snapshotAndProcess(accepted, session);
         }
     }
 

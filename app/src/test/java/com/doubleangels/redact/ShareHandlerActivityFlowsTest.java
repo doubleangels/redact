@@ -126,6 +126,9 @@ public class ShareHandlerActivityFlowsTest {
                 // already destroyed by the test
             }
         }
+        for (CountDownLatch held : HeldStripper.release) {
+            held.countDown();
+        }
         for (File f : files) {
             f.delete();
         }
@@ -145,6 +148,25 @@ public class ShareHandlerActivityFlowsTest {
         controller = Robolectric.buildActivity(ShareHandlerActivity.class, intent).setup();
         awaitPreparation(controller.get());
         return controller.get();
+    }
+
+    /** Launches, agrees to the question and stops as the clean begins, with the copies still there. */
+    private ShareHandlerActivity launchIntoClean(Intent intent) throws InterruptedException {
+        HeldStripper.hold(1);
+        ShareHandlerActivity activity = launch(intent);
+        assertEquals("nothing is copied before the question", 0, inboundSnapshots().length);
+        agreeAndAwaitClean(0);
+        return activity;
+    }
+
+    private static void agreeAndAwaitClean(int clean) throws InterruptedException {
+        agree();
+        awaitMain(() -> HeldStripper.entered[clean].getCount() == 0);
+    }
+
+    private static void agree() {
+        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        idle();
     }
 
     /**
@@ -229,7 +251,7 @@ public class ShareHandlerActivityFlowsTest {
 
     @Test
     public void newIntent_replacesTheShareInFlight() throws Exception {
-        ShareHandlerActivity activity = launch(send("image/jpeg", TestShareProvider.share(jpeg())));
+        ShareHandlerActivity activity = launchIntoClean(send("image/jpeg", TestShareProvider.share(jpeg())));
         assertEquals(1, inboundSnapshots().length);
 
         controller.newIntent(send("image/jpeg", TestShareProvider.share(jpeg())));
@@ -237,15 +259,26 @@ public class ShareHandlerActivityFlowsTest {
 
         assertFalse(activity.isFinishing());
         assertNotNull(ShadowDialog.getLatestDialog());
-        awaitMain(() -> inboundSnapshots().length == 1);
+        awaitMain(() -> inboundSnapshots().length == 0);
         assertFalse(AppProcessingScope.get(RuntimeEnvironment.getApplication()).isShareRunning());
     }
 
-    /** Holds the first clean of the test until released, then cleans as usual. */
+    /** Holds the first cleans of the test until released, one latch each, then cleans as usual. */
     private static final class HeldStripper extends MetadataStripper {
         static final AtomicInteger calls = new AtomicInteger();
-        static CountDownLatch entered;
-        static CountDownLatch release;
+        static CountDownLatch[] entered = {};
+        static CountDownLatch[] release = {};
+
+        static void hold(int cleans) {
+            calls.set(0);
+            entered = new CountDownLatch[cleans];
+            release = new CountDownLatch[cleans];
+            for (int i = 0; i < cleans; i++) {
+                entered[i] = new CountDownLatch(1);
+                release[i] = new CountDownLatch(1);
+            }
+            ShareHandlerActivity.stripperFactory = HeldStripper::new;
+        }
 
         HeldStripper(android.content.Context context) {
             super(context);
@@ -254,12 +287,13 @@ public class ShareHandlerActivityFlowsTest {
         @Override
         public com.doubleangels.redact.metadata.CleanResult cleanForSharing(
                 Uri sourceUri, String originalFilename, boolean isVideo) {
-            if (calls.getAndIncrement() == 0) {
-                entered.countDown();
+            int call = calls.getAndIncrement();
+            if (call < entered.length) {
+                entered[call].countDown();
                 boolean interrupted = false;
                 while (true) {
                     try {
-                        release.await();
+                        release[call].await();
                         break;
                     } catch (InterruptedException e) {
                         interrupted = true;
@@ -276,28 +310,22 @@ public class ShareHandlerActivityFlowsTest {
     @Test
     public void newIntent_duringTheClean_leavesTheNewShareRunning() throws Exception {
         FileProviderTestSupport.makeUsable(app);
-        HeldStripper.calls.set(0);
-        HeldStripper.entered = new CountDownLatch(1);
-        HeldStripper.release = new CountDownLatch(1);
-        ShareHandlerActivity.stripperFactory = HeldStripper::new;
-
+        HeldStripper.hold(2);
         ShareHandlerActivity activity = launch(send("image/jpeg", TestShareProvider.share(jpeg())));
-        ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-        idle();
-        assertTrue(HeldStripper.entered.await(20, TimeUnit.SECONDS));
+        agreeAndAwaitClean(0);
         Thread firstWorker = field(activity, "processingThread");
         List<File> firstSnapshots = Arrays.asList(inboundSnapshots());
 
         controller.newIntent(send("image/jpeg", TestShareProvider.share(jpeg())));
         idle();
         awaitPreparation(activity);
+        agreeAndAwaitClean(1);
         List<File> secondSnapshots = new ArrayList<>(Arrays.asList(inboundSnapshots()));
         secondSnapshots.removeAll(firstSnapshots);
         assertEquals(1, secondSnapshots.size());
-        AlertDialog secondConfirm = (AlertDialog) ShadowDialog.getLatestDialog();
 
         // The first share's clean finishes after the second share took over.
-        HeldStripper.release.countDown();
+        HeldStripper.release[0].countDown();
         firstWorker.join(20_000);
         idle();
         ShadowLooper.idleMainLooper();
@@ -305,8 +333,7 @@ public class ShareHandlerActivityFlowsTest {
         assertFalse(activity.isFinishing());
         assertTrue(secondSnapshots.get(0).exists());
 
-        secondConfirm.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
-        idle();
+        HeldStripper.release[1].countDown();
         awaitMain(() -> {
             idle();
             return shadowOf(activity).peekNextStartedActivityForResult() != null;
@@ -659,7 +686,7 @@ public class ShareHandlerActivityFlowsTest {
         TestMediaProvider.file = jpeg();
         TestMediaProvider.type = "image/jpeg";
 
-        launch(send("image/jpeg", Uri.parse("content://" + AUTHORITY + "/photo/1")));
+        launchIntoClean(send("image/jpeg", Uri.parse("content://" + AUTHORITY + "/photo/1")));
 
         File[] snapshots = inboundSnapshots();
         assertEquals(1, snapshots.length);
@@ -673,7 +700,7 @@ public class ShareHandlerActivityFlowsTest {
         TestMediaProvider.file = jpeg();
         TestMediaProvider.type = "video/mp4";
 
-        launch(send("video/mp4", Uri.parse("content://" + AUTHORITY + "/clip/1")));
+        launchIntoClean(send("video/mp4", Uri.parse("content://" + AUTHORITY + "/clip/1")));
 
         File[] snapshots = inboundSnapshots();
         assertEquals(1, snapshots.length);
@@ -686,7 +713,7 @@ public class ShareHandlerActivityFlowsTest {
         TestMediaProvider.file = jpeg();
         TestMediaProvider.type = "application/octet-stream";
 
-        launch(send("*/*", Uri.parse("content://" + AUTHORITY + "/blob/1")));
+        launchIntoClean(send("*/*", Uri.parse("content://" + AUTHORITY + "/blob/1")));
 
         File[] snapshots = inboundSnapshots();
         assertEquals(1, snapshots.length);
@@ -706,7 +733,7 @@ public class ShareHandlerActivityFlowsTest {
         intent.setType("*/*");
         intent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
 
-        launch(intent);
+        launchIntoClean(intent);
 
         List<String> suffixes = new ArrayList<>();
         for (File f : inboundSnapshots()) {
@@ -719,6 +746,8 @@ public class ShareHandlerActivityFlowsTest {
     @Test
     public void unreadableInboundFile_isDroppedAndTheShareFails() {
         ShareHandlerActivity activity = launch(send("image/jpeg", TestShareProvider.share(new File("/nonexistent/photo.jpg"))));
+        agree();
+        awaitPreparation(activity);
 
         assertTrue(activity.isFinishing());
         assertEquals(app.getString(R.string.share_error_failed_receive_media), ShadowToast.getTextOfLatestToast());
@@ -731,7 +760,7 @@ public class ShareHandlerActivityFlowsTest {
         intent.setType("image/jpeg");
         intent.setData(TestShareProvider.share(jpeg()));
 
-        ShareHandlerActivity activity = launch(intent);
+        ShareHandlerActivity activity = launchIntoClean(intent);
 
         assertFalse(activity.isFinishing());
         assertEquals(1, inboundSnapshots().length);

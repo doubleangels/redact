@@ -231,7 +231,7 @@ public class ShareHandlerActivityTest {
         assertTrue(ShadowToast.showedToast(app.getString(R.string.share_first_items_only,
                 MediaPickerContracts.MAX_SHARE_ITEMS)));
         assertFalse(activity.isFinishing());
-        assertEquals(MediaPickerContracts.MAX_SHARE_ITEMS, inboundSnapshots().length);
+        assertAsksAbout(MediaPickerContracts.MAX_SHARE_ITEMS);
     }
 
     private Uri createSvg() throws IOException {
@@ -281,17 +281,30 @@ public class ShareHandlerActivityTest {
     }
 
     @Test
-    public void send_withConfirmEnabled_snapshotsInputAndShowsConfirmDialog() throws IOException {
+    public void send_withConfirmEnabled_asksBeforeCopyingAnything() throws Exception {
         AppPreferences.setShareConfirmBeforeStrip(app, true);
 
         ShareHandlerActivity activity = launch(sendIntent("image/jpeg", createJpeg()));
 
         assertFalse(activity.isFinishing());
-        assertEquals(1, inboundSnapshots().length);
+        assertAsksAbout(1);
         AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
         assertNotNull(dialog);
         assertTrue(dialog.isShowing());
         assertFalse(AppProcessingScope.get(RuntimeEnvironment.getApplication()).isShareRunning());
+
+        makeFileProviderUsable();
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+        assertNotNull("agreeing copies, cleans and shares", awaitStartedActivity(activity));
+    }
+
+    /** The question names how many files it is about, and none has been copied in yet. */
+    private void assertAsksAbout(int files) {
+        AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
+        String message = ((android.widget.TextView) dialog.findViewById(android.R.id.message)).getText().toString();
+        assertTrue(message, message.startsWith(app.getResources().getQuantityString(
+                R.plurals.summary_selected_files, files, files)));
+        assertEquals(0, inboundSnapshots().length);
     }
 
     @Test
@@ -303,11 +316,11 @@ public class ShareHandlerActivityTest {
 
         launch(intent);
 
-        assertEquals(1, inboundSnapshots().length);
+        assertAsksAbout(1);
     }
 
     @Test
-    public void sendMultiple_snapshotsEachDistinctItem() throws IOException {
+    public void sendMultiple_takesEachDistinctItem() throws IOException {
         AppPreferences.setShareConfirmBeforeStrip(app, true);
         ArrayList<Uri> uris = new ArrayList<>();
         uris.add(createJpeg());
@@ -316,25 +329,20 @@ public class ShareHandlerActivityTest {
 
         launch(sendMultipleIntent("image/*", uris));
 
-        assertEquals(2, inboundSnapshots().length);
+        assertAsksAbout(2);
     }
 
     @Test
-    public void confirmDialogCancel_finishesAndDeletesSnapshots()
-            throws IOException, InterruptedException {
+    public void confirmDialogCancel_finishesWithoutCopyingAnything() throws IOException {
         AppPreferences.setShareConfirmBeforeStrip(app, true);
         ShareHandlerActivity activity = launch(sendIntent("image/jpeg", createJpeg()));
-        assertEquals(1, inboundSnapshots().length);
 
         AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();
         dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
         Shadows.shadowOf(Looper.getMainLooper()).idle();
 
         assertTrue(activity.isFinishing());
-        controller.pause().stop().destroy();
-        controller = null;
-        // Snapshot deletion runs on ShareHandlerActivity's background cleanup executor.
-        awaitMain(() -> inboundSnapshots().length == 0);
+        assertEquals(0, inboundSnapshots().length);
     }
 
     @Test
