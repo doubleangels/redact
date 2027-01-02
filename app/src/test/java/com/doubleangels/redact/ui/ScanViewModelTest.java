@@ -31,14 +31,14 @@ public class ScanViewModelTest {
     @Test
     public void consumePendingUri_returnsOnceThenClears() {
         ScanViewModel viewModel = newViewModel();
-        assertNull(viewModel.consumePendingUri());
+        assertTrue(viewModel.consumePendingUris().isEmpty());
 
         Uri uri = Uri.parse("content://media/external/images/1");
         viewModel.setPendingUri(uri);
-        assertEquals(uri, viewModel.getPendingUri().getValue());
-        assertEquals(uri, viewModel.consumePendingUri());
-        assertNull(viewModel.getPendingUri().getValue());
-        assertNull(viewModel.consumePendingUri());
+        assertEquals(java.util.List.of(uri), viewModel.getPendingUris().getValue());
+        assertEquals(java.util.List.of(uri), viewModel.consumePendingUris());
+        assertNull(viewModel.getPendingUris().getValue());
+        assertTrue(viewModel.consumePendingUris().isEmpty());
     }
 
     @Test

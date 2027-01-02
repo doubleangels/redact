@@ -307,39 +307,14 @@ public class MainActivity extends AppCompatActivity {
                 || !intent.getComponent().getClassName().endsWith(CONVERT_SHARE_TARGET)) {
             return false;
         }
-        List<Uri> shared = new ArrayList<>();
-        if (Intent.ACTION_SEND.equals(intent.getAction())) {
-            Uri uri = IntentCompat.getParcelableExtra(
-                    intent, Intent.EXTRA_STREAM, Uri.class);
-            if (uri != null) {
-                shared.add(uri);
-            }
-        } else if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
-            List<Uri> uris = IntentCompat
-                    .getParcelableArrayListExtra(
-                            intent, Intent.EXTRA_STREAM, Uri.class);
-            if (uris != null) {
-                shared.addAll(uris);
-            }
-        } else {
+        if (!Intent.ACTION_SEND.equals(intent.getAction())
+                && !Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
             return false;
         }
-        List<Uri> media = new ArrayList<>();
-        for (Uri uri : shared) {
-            if (isForeignContentUri(uri) && isImageOrVideo(uri, intent.getType())) {
-                media.add(uri);
-            }
-        }
+        List<Uri> media = sharedMedia(intent, MediaPickerContracts.MAX_SHARE_ITEMS);
         if (media.isEmpty()) {
             Notice.show(this, R.string.share_error_unsupported_media, true);
             return true;
-        }
-        if (media.size() > MediaPickerContracts.MAX_SHARE_ITEMS) {
-            Notice.show(this,
-                    getString(R.string.media_picker_selection_capped, MediaPickerContracts.MAX_SHARE_ITEMS),
-                    true);
-            media = MediaPickerContracts.trimToMax(
-                    media, MediaPickerContracts.MAX_SHARE_ITEMS);
         }
         MainViewModel viewModel = new ViewModelProvider(this)
                 .get(MainViewModel.class);
@@ -371,6 +346,33 @@ public class MainActivity extends AppCompatActivity {
         return true;
     }
 
+    /**
+     * The photos and videos a share (ACTION_SEND or ACTION_SEND_MULTIPLE) brings that Redact may
+     * open, the first {@code max} of them with a message when there are more.
+     */
+    @NonNull
+    private List<Uri> sharedMedia(@NonNull Intent intent, int max) {
+        List<Uri> shared = new ArrayList<>();
+        if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
+            List<Uri> uris = IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+            if (uris != null) {
+                shared.addAll(uris);
+            }
+        } else {
+            shared.add(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class));
+        }
+        List<Uri> media = new ArrayList<>();
+        for (Uri uri : shared) {
+            if (isForeignContentUri(uri) && isImageOrVideo(uri, intent.getType())) {
+                media.add(uri);
+            }
+        }
+        if (media.size() > max) {
+            Notice.show(this, getString(R.string.media_picker_selection_capped, max), true);
+        }
+        return MediaPickerContracts.trimToMax(media, max);
+    }
+
     private boolean isImageOrVideo(@NonNull Uri uri, @Nullable String intentType) {
         String type = typeOf(uri, intentType);
         return type != null && (type.startsWith("image/") || type.startsWith("video/"));
@@ -391,11 +393,20 @@ public class MainActivity extends AppCompatActivity {
 
     /**
      * Queues an image/video for Scan when it was opened from another app (ACTION_VIEW) or shared
-     * to Redact › Scan (ACTION_SEND). Returns whether one was queued.
+     * to Redact › Scan (ACTION_SEND), or several shared there (ACTION_SEND_MULTIPLE). Returns
+     * whether any was queued.
      */
     private boolean queueViewIntent(@Nullable Intent intent) {
         if (intent == null) {
             return false;
+        }
+        if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
+            List<Uri> media = sharedMedia(intent, MediaPickerContracts.MAX_PICK_ITEMS);
+            if (media.isEmpty()) {
+                return false;
+            }
+            new ViewModelProvider(this).get(ScanViewModel.class).setPendingUris(media);
+            return true;
         }
         Uri data;
         if (Intent.ACTION_VIEW.equals(intent.getAction())) {

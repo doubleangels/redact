@@ -312,10 +312,10 @@ public class ScanFragment extends TabFragment {
         }
         restoreScanUiIfNeeded();
 
-        // Files opened from another app (ACTION_VIEW); delivered via MainActivity.
-        scanViewModel.getPendingUri().observe(getViewLifecycleOwner(), pending -> {
+        // Files opened in or shared to Scan from another app; delivered via MainActivity.
+        scanViewModel.getPendingUris().observe(getViewLifecycleOwner(), pending -> {
             if (pending != null) {
-                scanUri(scanViewModel.consumePendingUri());
+                onMediaReceived(scanViewModel.consumePendingUris());
             }
         });
     }

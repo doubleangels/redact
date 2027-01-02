@@ -80,8 +80,8 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
-        <!-- Redact › Scan in the share sheet: opens one shared photo or video in Scan
-             instead of cleaning it. MainActivity only accepts content:// URIs from other apps. -->
+        <!-- Redact › Scan in the share sheet: opens shared photos or videos in Scan, several as
+             its summary, instead of cleaning them. MainActivity only accepts content:// URIs from other apps. -->
         <activity-alias
             android:name=".ScanShareTarget"
             android:exported="true"
@@ -89,6 +89,7 @@
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
 
                 <category android:name="android.intent.category.DEFAULT" />
 

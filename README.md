@@ -89,7 +89,7 @@ Most apps and websites do not show you this, but anyone who receives the origina
 | **Statistics** | **Your Privacy Stats** at the top of Settings, and the **Statistics** screen it opens, show how many metadata fields and locations Redact has removed, which kinds of personal details your files carried, and your activity over the last 30 days. Counted only on your device and never sent anywhere. |
 | **Convert** | Converts images between JPEG, PNG, WebP and HEIC (on supported devices), and videos between H.264, H.265, VP9 and AV1. Converted files are checked for hidden information before they're saved, so they don't carry the original's location or device details. |
 | **Share into Redact** | Share a photo or video from any other app. Redact cleans it and reopens the share sheet with the clean copy, with an optional confirmation step and a progress dialog you can cancel. |
-| **Open with Redact** | Open a photo or video in Redact from your gallery or file manager, or share it to **Scan with Redact**, and it goes straight to Scan. |
+| **Open with Redact** | Open a photo or video in Redact from your gallery or file manager, or share it to **Scan with Redact**, and it goes straight to Scan. Several files shared at once get a summary of what each carries. |
 | **Shortcuts** | Long-press the app icon to jump straight to Clean, Scan, Convert or Censor, or add the **Clean**, **Scan** or **Censor** tiles to Quick Settings. |
 | **Batches** | Clean or convert up to 100 files at once (50 when you share them in from another app). If some files fail, Redact keeps going, reports what succeeded, lists the files it couldn't clean with the reason, and can try just those again. |
 | **Drag, drop and paste** | Drag photos and videos onto Clean, Scan, Convert or Censor from another app in split screen, on a tablet or on a Chromebook, or paste them with **Paste** or Ctrl+V. |
@@ -162,7 +162,7 @@ Pick **one** file to see everything embedded in it, grouped into sections such a
 ### Opening files from other apps and shortcuts
 
 - **Open with Redact:** when you open a photo or video from your gallery or file manager and choose Redact, it opens in Scan so you can check it before doing anything else.
-- **Scan with Redact:** the share sheet also lists **Scan with Redact** next to Redact. It opens the shared photo or video in Scan instead of cleaning it.
+- **Scan with Redact:** the share sheet also lists **Scan with Redact** next to Redact. It opens the shared photos or videos in Scan instead of cleaning them.
 - **Convert with Redact / Censor with Redact:** the share sheet also lists these. Shared files open in Convert, or a shared photo or video opens in Censor.
 - **Drag and drop, and paste:** drag photos or videos from another app onto Clean, Scan, Convert or Censor, or copy them in another app and tap **Paste** (shown while the clipboard holds a photo or video) or press Ctrl+V. They get the same checks as a share, so only another app's files are taken.
 - **App shortcuts:** long-press the Redact icon on your home screen to go straight to Clean, Scan, Convert or Censor.

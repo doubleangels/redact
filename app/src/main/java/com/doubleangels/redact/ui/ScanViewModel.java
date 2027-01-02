@@ -31,7 +31,7 @@ public class ScanViewModel extends AndroidViewModel {
     private MediaItem currentMediaItem;
     @Nullable
     private String statusMessage;
-    private final MutableLiveData<Uri> pendingUri = new MutableLiveData<>();
+    private final MutableLiveData<List<Uri>> pendingUris = new MutableLiveData<>();
 
     public ScanViewModel(@NonNull Application application) {
         super(application);
@@ -104,20 +104,25 @@ public class ScanViewModel extends AndroidViewModel {
         statusMessage = message;
     }
 
-    /** A file opened from outside the app (ACTION_VIEW) that Scan should show next. */
-    public LiveData<Uri> getPendingUri() {
-        return pendingUri;
+    /** Files opened in or shared to Scan from outside the app, which it should show next. */
+    @NonNull
+    public LiveData<List<Uri>> getPendingUris() {
+        return pendingUris;
     }
 
-    public void setPendingUri(@Nullable Uri uri) {
-        pendingUri.setValue(uri);
+    public void setPendingUri(@NonNull Uri uri) {
+        setPendingUris(List.of(uri));
     }
 
-    /** Returns the pending file and clears it so it is scanned exactly once. */
-    @Nullable
-    public Uri consumePendingUri() {
-        Uri uri = pendingUri.getValue();
-        pendingUri.setValue(null);
-        return uri;
+    public void setPendingUris(@NonNull List<Uri> uris) {
+        pendingUris.setValue(uris);
+    }
+
+    /** Returns the pending files and clears them so they are scanned exactly once. */
+    @NonNull
+    public List<Uri> consumePendingUris() {
+        List<Uri> uris = pendingUris.getValue();
+        pendingUris.setValue(null);
+        return uris != null ? uris : List.of();
     }
 }

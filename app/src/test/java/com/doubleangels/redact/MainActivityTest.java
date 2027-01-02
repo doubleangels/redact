@@ -387,6 +387,36 @@ public class MainActivityTest {
     }
 
     @Test
+    public void sharingSeveralToScan_opensThePhotosAndVideosFromOtherApps() {
+        FakeDocumentsProvider.install(org.robolectric.RuntimeEnvironment.getApplication());
+        android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE)
+                .setType("image/jpeg")
+                .putParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM,
+                        new java.util.ArrayList<>(java.util.List.of(sharedImage(1),
+                                android.net.Uri.parse("file:///data/data/com.doubleangels.redact/cache/a.jpg"),
+                                android.net.Uri.parse("content://com.doubleangels.redact.fileprovider/processed/a.jpg"),
+                                sharedImage(2))));
+        java.util.List<android.net.Uri> queued = new java.util.ArrayList<>();
+        controller = org.robolectric.Robolectric.buildActivity(MainActivity.class, send);
+        new androidx.lifecycle.ViewModelProvider(controller.get()).get(com.doubleangels.redact.ui.ScanViewModel.class)
+                .getPendingUris().observeForever(uris -> {
+                    if (uris != null) {
+                        queued.addAll(uris);
+                    }
+                });
+        controller.setup();
+        assertEquals(java.util.List.of(sharedImage(1), sharedImage(2)), queued);
+        assertEquals(R.id.navigation_scan, controller.get()
+                .<com.google.android.material.navigation.NavigationBarView>findViewById(R.id.bottomNavigation)
+                .getSelectedItemId());
+        controller.pause().stop().destroy();
+
+        android.content.Intent none = new android.content.Intent(android.content.Intent.ACTION_SEND_MULTIPLE)
+                .setType("image/jpeg");
+        assertEquals(R.id.navigation_clean, launchedTab(none));
+    }
+
+    @Test
     public void filePathsAndRedactsOwnFiles_areNotOpenedInScan() {
         android.content.Intent file = new android.content.Intent(android.content.Intent.ACTION_SEND)
                 .setType("image/jpeg")
