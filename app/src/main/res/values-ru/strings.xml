@@ -751,4 +751,10 @@
     <string name="convert_failed_title">Непреобразованные Файлы</string>
     <string name="convert_failed_reason_memory">Не хватило памяти, чтобы преобразовать файл.</string>
     <string name="convert_failed_reason_other">Файл не удалось преобразовать, поэтому ничего не сохранено.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="one">Очистить %1$d Файл</item>
+        <item quantity="few">Очистить %1$d Файла</item>
+        <item quantity="many">Очистить %1$d Файлов</item>
+        <item quantity="other">Очистить %1$d Файла</item>
+    </plurals>
 </resources>

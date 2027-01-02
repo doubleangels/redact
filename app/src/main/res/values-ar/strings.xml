@@ -801,4 +801,12 @@
     <string name="convert_failed_title">ملفات لم يتم تحويلها</string>
     <string name="convert_failed_reason_memory">لم تكن هناك ذاكرة كافية لتحويله.</string>
     <string name="convert_failed_reason_other">تعذّر تحويله، لذلك لم يُحفظ شيء.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="zero">تنظيف %1$d ملف</item>
+        <item quantity="one">تنظيف ملف واحد (%1$d)</item>
+        <item quantity="two">تنظيف ملفين (%1$d)</item>
+        <item quantity="few">تنظيف %1$d ملفات</item>
+        <item quantity="many">تنظيف %1$d ملفًا</item>
+        <item quantity="other">تنظيف %1$d ملف</item>
+    </plurals>
 </resources>

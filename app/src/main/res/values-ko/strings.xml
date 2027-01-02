@@ -676,4 +676,7 @@
     <string name="convert_failed_title">변환되지 않은 파일</string>
     <string name="convert_failed_reason_memory">변환할 메모리가 부족했습니다.</string>
     <string name="convert_failed_reason_other">변환할 수 없어 아무것도 저장되지 않았습니다.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="other">파일 %1$d개 정리</item>
+    </plurals>
 </resources>

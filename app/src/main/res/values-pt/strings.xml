@@ -726,4 +726,9 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="convert_failed_title">Arquivos Não Convertidos</string>
     <string name="convert_failed_reason_memory">Não havia memória suficiente para convertê-lo.</string>
     <string name="convert_failed_reason_other">Não foi possível convertê-lo, então nada foi salvo.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="one">Limpar %1$d Arquivo</item>
+        <item quantity="many">Limpar %1$d Arquivos</item>
+        <item quantity="other">Limpar %1$d Arquivos</item>
+    </plurals>
 </resources>

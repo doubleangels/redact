@@ -250,10 +250,14 @@ public class ScanFragmentTest {
         String message = ((TextView) summary.findViewById(android.R.id.message)).getText().toString();
         assertTrue(message, message.startsWith("2 files checked:"));
 
+        // The plain one has nothing to remove, so only the other goes to Clean.
+        assertEquals(activity.getResources().getQuantityString(R.plurals.scan_batch_clean_some, 1, 1),
+                summary.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
         summary.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         idle();
         MainViewModel viewModel = new ViewModelProvider(activity).get(MainViewModel.class);
-        assertEquals(2, viewModel.getSelectedItems().getValue().size());
+        assertEquals(1, viewModel.getSelectedItems().getValue().size());
+        assertEquals(Uri.fromFile(tagged), viewModel.getSelectedItems().getValue().get(0).uri());
     }
 
     @Test

@@ -677,4 +677,7 @@
     <string name="convert_failed_title">変換できなかったファイル</string>
     <string name="convert_failed_reason_memory">変換するためのメモリが足りませんでした。</string>
     <string name="convert_failed_reason_other">変換できなかったため、何も保存されていません。</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="other">%1$d 件のファイルをクリーン</item>
+    </plurals>
 </resources>

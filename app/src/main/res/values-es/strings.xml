@@ -726,4 +726,9 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="convert_failed_title">Archivos No Convertidos</string>
     <string name="convert_failed_reason_memory">No había suficiente memoria para convertirlo.</string>
     <string name="convert_failed_reason_other">No se pudo convertir, así que no se guardó nada.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="one">Limpiar %1$d Archivo</item>
+        <item quantity="many">Limpiar %1$d Archivos</item>
+        <item quantity="other">Limpiar %1$d Archivos</item>
+    </plurals>
 </resources>

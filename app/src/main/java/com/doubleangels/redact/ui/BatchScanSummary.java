@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Button;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,12 +22,13 @@ import io.sentry.SpanStatus;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
  * Scan's summary of several files at once: how many of them carry a location, a date, the
  * phone's or camera's name, or a person's name, with the names of the files that have a
- * location, and a button that sends them all to Clean. Each file is read on the phone the way
+ * location, and a button that sends those with something to remove to Clean. Each file is read on the phone the way
  * Scan reads one; nothing is kept once the dialog closes.
  */
 public final class BatchScanSummary {
@@ -95,20 +97,28 @@ public final class BatchScanSummary {
     private BatchScanSummary() {
     }
 
+    /** Anything but a file that was read and has nothing to remove; one that can't be read might. */
+    static boolean needsCleaning(@Nullable CleanStats stats) {
+        return stats == null || stats.removedFields > 0;
+    }
+
     /**
      * Reads {@code items} off the main thread and shows what they carry. {@code onClean} gets
-     * them all when the person chooses to clean them.
+     * those with something to remove when the person chooses to clean them, or all of them when
+     * none has.
      */
     public static void show(@NonNull Fragment fragment, @NonNull List<MediaItem> items,
                             @NonNull Consumer<List<MediaItem>> onClean) {
         Context context = fragment.requireContext();
         Context app = context.getApplicationContext();
+        // Every file, until reading them shows that some have nothing to remove.
+        AtomicReference<List<MediaItem>> chosen = new AtomicReference<>(new ArrayList<>(items));
         AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.scan_batch_title)
                 .setMessage(context.getResources().getQuantityString(
                         R.plurals.scan_batch_reading, items.size(), items.size()))
                 .setNegativeButton(R.string.licenses_close, null)
-                .setPositiveButton(R.string.scan_batch_clean, (d, w) -> onClean.accept(new ArrayList<>(items)))
+                .setPositiveButton(R.string.scan_batch_clean, (d, w) -> onClean.accept(chosen.get()))
                 .show();
         FoldDialogs.place(dialog);
         // Not until every file has been read: the summary is what the choice is made on.
@@ -117,14 +127,19 @@ public final class BatchScanSummary {
         SentryManager.logEvent("scan", "A summary scan of several files is starting.");
         Thread worker = new Thread(() -> SentryManager.runInTransaction("scan.multi_file_summary", () -> {
             Tally tally = new Tally();
+            List<MediaItem> toClean = new ArrayList<>();
             try {
                 for (MediaItem item : items) {
                     if (!dialog.isShowing()) {
                         SentryManager.setCurrentSpanStatus(SpanStatus.CANCELLED);
                         return; // closed while reading: no need to finish
                     }
-                    tally.add(item.displayName(app), SentryManager.inSpan("scan.file_survey",
-                            () -> MetadataSurvey.survey(app, item)));
+                    CleanStats stats = SentryManager.inSpan("scan.file_survey",
+                            () -> MetadataSurvey.survey(app, item));
+                    tally.add(item.displayName(app), stats);
+                    if (needsCleaning(stats)) {
+                        toClean.add(item);
+                    }
                 }
             } catch (Exception | OutOfMemoryError e) {
                 // Recorded, and the dialog closed, rather than a crash or a summary left reading.
@@ -143,7 +158,13 @@ public final class BatchScanSummary {
                     return;
                 }
                 dialog.setMessage(tally.describe(fragment.getResources()));
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(tally.files > tally.unreadable);
+                Button clean = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                clean.setEnabled(tally.files > tally.unreadable);
+                if (!toClean.isEmpty() && toClean.size() < items.size()) {
+                    clean.setText(fragment.getResources().getQuantityString(
+                            R.plurals.scan_batch_clean_some, toClean.size(), toClean.size()));
+                    chosen.set(toClean);
+                }
             });
         }), "redact-batch-scan");
         worker.start();

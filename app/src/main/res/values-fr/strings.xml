@@ -726,4 +726,9 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="convert_failed_title">Fichiers Non Convertis</string>
     <string name="convert_failed_reason_memory">La mémoire était insuffisante pour le convertir.</string>
     <string name="convert_failed_reason_other">Il n\'a pas pu être converti, donc rien n\'a été enregistré.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="one">Nettoyer %1$d Fichier</item>
+        <item quantity="many">Nettoyer %1$d Fichiers</item>
+        <item quantity="other">Nettoyer %1$d Fichiers</item>
+    </plurals>
 </resources>

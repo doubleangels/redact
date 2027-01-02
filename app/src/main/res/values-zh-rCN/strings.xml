@@ -676,4 +676,7 @@
     <string name="convert_failed_title">未转换的文件</string>
     <string name="convert_failed_reason_memory">内存不足，无法转换。</string>
     <string name="convert_failed_reason_other">无法转换，因此未保存任何内容。</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="other">清理 %1$d 个文件</item>
+    </plurals>
 </resources>

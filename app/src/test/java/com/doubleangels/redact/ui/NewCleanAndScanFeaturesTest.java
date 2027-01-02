@@ -91,6 +91,13 @@ public class NewCleanAndScanFeaturesTest {
     }
 
     @Test
+    public void aFileThatCannotBeRead_isStillSentToClean() {
+        assertTrue(BatchScanSummary.needsCleaning(null));
+        assertTrue(BatchScanSummary.needsCleaning(new CleanStats(1, false)));
+        assertFalse(BatchScanSummary.needsCleaning(new CleanStats(0, false)));
+    }
+
+    @Test
     public void tally_namesTenFilesAtMost() {
         BatchScanSummary.Tally tally = new BatchScanSummary.Tally();
         for (int i = 0; i < 13; i++) {

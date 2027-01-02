@@ -726,4 +726,9 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="convert_failed_title">File Non Convertiti</string>
     <string name="convert_failed_reason_memory">Non c\'era abbastanza memoria per convertirlo.</string>
     <string name="convert_failed_reason_other">Non è stato possibile convertirlo, quindi non è stato salvato nulla.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="one">Pulisci %1$d File</item>
+        <item quantity="many">Pulisci %1$d File</item>
+        <item quantity="other">Pulisci %1$d File</item>
+    </plurals>
 </resources>

@@ -700,4 +700,8 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="convert_failed_title">Nicht Konvertierte Dateien</string>
     <string name="convert_failed_reason_memory">Es war nicht genug Speicher frei, um sie zu konvertieren.</string>
     <string name="convert_failed_reason_other">Sie konnte nicht konvertiert werden, daher wurde nichts gespeichert.</string>
+    <plurals name="scan_batch_clean_some">
+        <item quantity="one">%1$d Datei Bereinigen</item>
+        <item quantity="other">%1$d Dateien Bereinigen</item>
+    </plurals>
 </resources>
