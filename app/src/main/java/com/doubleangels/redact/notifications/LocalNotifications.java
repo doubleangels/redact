@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
@@ -141,7 +142,7 @@ public final class LocalNotifications {
         String title = app.getString(R.string.notification_convert_progress_title);
         try {
             ProcessingForegroundService.updateProgress(
-                    app, clampPercent(percent), title, null, fileNumber, fileCount);
+                    app, clampPercent(percent), title, null, fileNumber, fileCount, ForegroundJob.CONVERT);
         } catch (SecurityException e) {
             SentryManager.recordException(e);
             AppMetrics.notificationFailure(e);
@@ -168,7 +169,7 @@ public final class LocalNotifications {
         String title = app.getString(R.string.notification_clean_progress_title);
         try {
             ProcessingForegroundService.updateProgress(
-                    app, clampPercent(percent), title, null, fileNumber, fileCount);
+                    app, clampPercent(percent), title, null, fileNumber, fileCount, ForegroundJob.CLEAN);
         } catch (SecurityException e) {
             SentryManager.recordException(e);
             AppMetrics.notificationFailure(e);
@@ -185,7 +186,7 @@ public final class LocalNotifications {
         Context app = context.getApplicationContext();
         try {
             ProcessingForegroundService.updateProgress(app, clampPercent(percent),
-                    app.getString(R.string.notification_censor_progress_title), null, 0, 0);
+                    app.getString(R.string.notification_censor_progress_title), null, 0, 0, ForegroundJob.CENSOR);
         } catch (SecurityException e) {
             SentryManager.recordException(e);
             AppMetrics.notificationFailure(e);
@@ -204,7 +205,7 @@ public final class LocalNotifications {
                 .setContentText(app.getString(saved ? R.string.censor_saved : R.string.censor_error_save))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
-                .setContentIntent(contentIntent(app, MainActivity.class));
+                .setContentIntent(contentIntent(app, ForegroundJob.CENSOR));
         try {
             NotificationManagerCompat.from(app).notify(NOTIFICATION_ID_CENSOR, builder.build());
         } catch (SecurityException e) {
@@ -244,7 +245,7 @@ public final class LocalNotifications {
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(String.join("\n", sentences)))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
-                .setContentIntent(contentIntent(app, MainActivity.class));
+                .setContentIntent(contentIntent(app, ForegroundJob.CONVERT));
 
         try {
             NotificationManagerCompat.from(app).notify(NOTIFICATION_ID_CONVERT, builder.build());
@@ -271,7 +272,21 @@ public final class LocalNotifications {
     }
 
     /** The jobs that keep the processing foreground service running. */
-    public enum ForegroundJob { CLEAN, CONVERT, SHARE, CENSOR }
+    public enum ForegroundJob {
+        CLEAN(MainActivity.TAG_CLEAN),
+        CONVERT(MainActivity.TAG_CONVERT),
+        /** Runs on its own screen, over the app that shared the files, so it has no tab. */
+        SHARE(null),
+        CENSOR(MainActivity.TAG_CENSOR);
+
+        /** The tab its notifications open; null for none. */
+        @Nullable
+        final String tab;
+
+        ForegroundJob(@Nullable String tab) {
+            this.tab = tab;
+        }
+    }
 
     /** Jobs currently using the service; it stops when the last one ends. Guarded by itself. */
     private static final Set<ForegroundJob> foregroundJobs =
@@ -286,7 +301,7 @@ public final class LocalNotifications {
         synchronized (foregroundJobs) {
             foregroundJobs.add(job);
         }
-        ProcessingForegroundService.start(context, title);
+        ProcessingForegroundService.start(context, title, job);
     }
 
     /** Ends {@code job}'s use of the service. Safe to call more than once, or for a job never started. */
@@ -304,11 +319,6 @@ public final class LocalNotifications {
         synchronized (foregroundJobs) {
             foregroundJobs.clear();
         }
-    }
-
-    @NonNull
-    public static PendingIntent mainContentIntent(@NonNull Context context) {
-        return contentIntent(context.getApplicationContext(), MainActivity.class);
     }
 
     /**
@@ -352,7 +362,7 @@ public final class LocalNotifications {
                 .setOngoing(false)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
-                .setContentIntent(contentIntent(app, MainActivity.class));
+                .setContentIntent(contentIntent(app, ForegroundJob.CLEAN));
 
         try {
             NotificationManagerCompat.from(app).notify(NOTIFICATION_ID_CLEAN, builder.build());
@@ -382,10 +392,18 @@ public final class LocalNotifications {
         return percent;
     }
 
+    /** Opens the app on {@code job}'s tab, or as it was left when the job has none. */
     @NonNull
-    private static PendingIntent contentIntent(@NonNull Context app, @NonNull Class<?> activityClass) {
-        Intent intent = new Intent(app, activityClass);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        return PendingIntent.getActivity(app, 0, intent, PENDING_INTENT_FLAGS);
+    static PendingIntent contentIntent(@NonNull Context context, @Nullable ForegroundJob job) {
+        Context app = context.getApplicationContext();
+        Intent intent = new Intent(app, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (job != null && job.tab != null) {
+            intent.putExtra(MainActivity.EXTRA_TAB, job.tab);
+        }
+        // Extras don't tell two pending intents apart, so each job needs its own request code.
+        int requestCode = job == null ? 0 : job.ordinal() + 1;
+        return PendingIntent.getActivity(app, requestCode, intent, PENDING_INTENT_FLAGS);
     }
 }

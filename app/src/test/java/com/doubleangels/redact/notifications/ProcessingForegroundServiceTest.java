@@ -386,7 +386,7 @@ public class ProcessingForegroundServiceTest {
 
     @Test
     public void staticUpdate_carriesTheFileCount_onlyWhenKnown() {
-        ProcessingForegroundService.updateProgress(app, 10, "t", null, 2, 5);
+        ProcessingForegroundService.updateProgress(app, 10, "t", null, 2, 5, null);
         Intent counted = shadowOf(app).getNextStartedService();
         assertEquals(2, counted.getIntExtra(ProcessingForegroundService.EXTRA_FILE_NUMBER, -1));
         assertEquals(5, counted.getIntExtra(ProcessingForegroundService.EXTRA_FILE_COUNT, -1));

@@ -55,16 +55,16 @@ import java.util.List;
  */
 public class MainActivity extends AppCompatActivity {
 
-    static final String TAG_CLEAN = "clean";
+    public static final String TAG_CLEAN = "clean";
     static final String TAG_SCAN = "scan";
-    private static final String TAG_CONVERT = "convert";
-    static final String TAG_CENSOR = "censor";
+    public static final String TAG_CONVERT = "convert";
+    public static final String TAG_CENSOR = "censor";
     private static final String TAG_SETTINGS = "settings";
     private static final String KEY_SELECTED_TAB = "selected_tab";
     /** False until the first tab is up, so only tab changes the user makes fade through. */
     private boolean animateTabSwitches;
     /** Extra set by the launcher shortcuts in res/xml/shortcuts.xml and by the Quick Settings tiles ({@link TabTileService}). */
-    static final String EXTRA_TAB = "tab";
+    public static final String EXTRA_TAB = "tab";
     /**
      * Debug builds only: launching with {@code --ez skip_intro true} marks the introduction and the
      * first-launch permission prompts as done, so a cleared install opens straight to the tabs.

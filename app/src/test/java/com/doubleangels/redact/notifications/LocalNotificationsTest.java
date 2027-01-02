@@ -169,8 +169,21 @@ public class LocalNotificationsTest {
     }
 
     @Test
-    public void mainContentIntent_isNotNull() {
-        assertNotNull(LocalNotifications.mainContentIntent(app));
+    public void eachJobsNotification_opensItsOwnTab() {
+        assertEquals("clean", tabOf(LocalNotifications.ForegroundJob.CLEAN));
+        assertEquals("convert", tabOf(LocalNotifications.ForegroundJob.CONVERT));
+        assertEquals("censor", tabOf(LocalNotifications.ForegroundJob.CENSOR));
+        assertNull(tabOf(LocalNotifications.ForegroundJob.SHARE));
+        assertNull(tabOf(null));
+        // The ones made later did not change the first one's.
+        LocalNotifications.showCleanComplete(app, 1, 0, 0);
+        assertEquals("clean", Shadows.shadowOf(shadowNm.getAllNotifications().get(0).contentIntent)
+                .getSavedIntent().getStringExtra(com.doubleangels.redact.MainActivity.EXTRA_TAB));
+    }
+
+    private String tabOf(LocalNotifications.ForegroundJob job) {
+        return Shadows.shadowOf(LocalNotifications.contentIntent(app, job)).getSavedIntent()
+                .getStringExtra(com.doubleangels.redact.MainActivity.EXTRA_TAB);
     }
 
     // ---- progress notifications (routed through the foreground service) -------------------------

@@ -37,9 +37,17 @@ public class ProcessingForegroundService extends Service {
     public static final String EXTRA_FILE_NUMBER = "extra_file_number";
     public static final String EXTRA_FILE_COUNT = "extra_file_count";
 
+    /** The {@link LocalNotifications.ForegroundJob} the notification is about, by name. */
+    static final String EXTRA_JOB = "extra_job";
+
     static final int NOTIFICATION_ID = 7103;
 
     public static void start(@Nullable Context context, @Nullable String title) {
+        start(context, title, null);
+    }
+
+    static void start(@Nullable Context context, @Nullable String title,
+                      @Nullable LocalNotifications.ForegroundJob job) {
         if (context == null) {
             return;
         }
@@ -48,6 +56,7 @@ public class ProcessingForegroundService extends Service {
         Intent intent = new Intent(app, ProcessingForegroundService.class);
         intent.setAction(ACTION_START);
         intent.putExtra(EXTRA_TITLE, title != null ? title : app.getString(R.string.status_processing));
+        putJob(intent, job);
         try {
             app.startForegroundService(intent);
         } catch (SecurityException e) {
@@ -67,7 +76,19 @@ public class ProcessingForegroundService extends Service {
 
     public static void updateProgress(
             @Nullable Context context, int percent, @Nullable String title, @Nullable String message) {
-        updateProgress(context, percent, title, message, 0, 0);
+        updateProgress(context, percent, title, message, 0, 0, null);
+    }
+
+    private static void putJob(@NonNull Intent intent, @Nullable LocalNotifications.ForegroundJob job) {
+        if (job != null) {
+            intent.putExtra(EXTRA_JOB, job.name());
+        }
+    }
+
+    @Nullable
+    private static LocalNotifications.ForegroundJob jobOf(@Nullable Intent intent) {
+        String name = intent != null ? intent.getStringExtra(EXTRA_JOB) : null;
+        return name != null ? LocalNotifications.ForegroundJob.valueOf(name) : null;
     }
 
     /**
@@ -76,7 +97,7 @@ public class ProcessingForegroundService extends Service {
      */
     public static void updateProgress(
             @Nullable Context context, int percent, @Nullable String title, @Nullable String message,
-            int fileNumber, int fileCount) {
+            int fileNumber, int fileCount, @Nullable LocalNotifications.ForegroundJob job) {
         if (context == null) {
             return;
         }
@@ -87,6 +108,7 @@ public class ProcessingForegroundService extends Service {
         Intent intent = new Intent(app, ProcessingForegroundService.class);
         intent.setAction(ACTION_UPDATE);
         intent.putExtra(EXTRA_PERCENT, percent);
+        putJob(intent, job);
         if (title != null) {
             intent.putExtra(EXTRA_TITLE, title);
         }
@@ -168,7 +190,7 @@ public class ProcessingForegroundService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setContentIntent(LocalNotifications.mainContentIntent(this));
+                .setContentIntent(LocalNotifications.contentIntent(this, jobOf(intent)));
 
         if (!isStart && AppPreferences.areProgressNotificationsEnabled(this)) {
             // A Live Update (Android 16+): the status bar shows a chip with the file count or
