@@ -41,8 +41,11 @@ public class InboundSnapshotsTest {
         List<File> kept = new ArrayList<>();
         AtomicInteger failed = new AtomicInteger(7);
 
-        List<Uri> copies = InboundSnapshots.copyAll(app, List.of(photo, gone), () -> true, kept::add, failed);
+        List<Integer> started = new ArrayList<>();
+        List<Uri> copies = InboundSnapshots.copyAll(
+                app, List.of(photo, gone), () -> true, kept::add, failed, started::add);
 
+        assertEquals(List.of(0, 1), started);
         assertEquals(1, copies.size());
         assertEquals(1, failed.get());
         File copy = new File(copies.get(0).getPath());
@@ -62,7 +65,7 @@ public class InboundSnapshotsTest {
         List<Uri> copies = InboundSnapshots.copyAll(app, List.of(first, second), () -> true, snapshot -> {
             refused.add(snapshot);
             return false; // the share's snapshots were already handed over for deletion
-        }, new AtomicInteger());
+        }, new AtomicInteger(), i -> { });
 
         assertTrue(copies.isEmpty());
         assertEquals("stops after the first refusal", 1, refused.size());
@@ -72,7 +75,7 @@ public class InboundSnapshotsTest {
     @Test
     public void aCancelledShare_copiesNothing() throws Exception {
         List<Uri> copies = InboundSnapshots.copyAll(app, List.of(source("d.jpg", "x")), () -> false,
-                snapshot -> true, new AtomicInteger());
+                snapshot -> true, new AtomicInteger(), i -> { });
 
         assertTrue(copies.isEmpty());
     }
@@ -92,7 +95,7 @@ public class InboundSnapshotsTest {
         AtomicInteger failed = new AtomicInteger();
 
         List<Uri> copies = InboundSnapshots.copyAll(app, List.of(refused, photo), () -> true,
-                snapshot -> true, failed);
+                snapshot -> true, failed, i -> { });
 
         assertEquals(1, copies.size());
         assertEquals(1, failed.get());

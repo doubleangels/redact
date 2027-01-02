@@ -20,6 +20,19 @@ import org.robolectric.RuntimeEnvironment;
 public class ShareSessionTest {
 
     @Test
+    public void progress_isAcrossTheWholeShare_notOneFile() {
+        ShareHandlerActivity.ShareSession session = new ShareHandlerActivity.ShareSession(
+                1, new MetadataStripper(RuntimeEnvironment.getApplication()));
+        assertEquals(40, session.overallPercent(40));
+        session.startItem(1, 4);
+        assertEquals(25, session.overallPercent(0));
+        assertEquals(37, session.overallPercent(50));
+        assertEquals("a step can't pass its own file's end", 50, session.overallPercent(140));
+        session.startItem(3, 4);
+        assertEquals(100, session.overallPercent(100));
+    }
+
+    @Test
     public void failureCounts_belongToTheirOwnShare() {
         Application app = RuntimeEnvironment.getApplication();
         ShareHandlerActivity.ShareSession replaced =

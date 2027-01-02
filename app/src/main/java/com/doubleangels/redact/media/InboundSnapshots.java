@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
+import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 
 /**
@@ -47,18 +48,21 @@ public final class InboundSnapshots {
      * is deleted here and the copying stops. An item that can't be read is left out and counted in
      * {@code failed}, as the clean would only fail on it the same way at every later step.
      *
+     * @param starting told the index of each item as its copy starts
      * @return the copies, as file URIs, in the order of {@code uris}
      */
     @NonNull
     public static List<Uri> copyAll(@NonNull Context app, @NonNull List<Uri> uris,
                                     @NonNull BooleanSupplier stillWanted, @NonNull Predicate<File> keep,
-                                    @NonNull AtomicInteger failed) {
+                                    @NonNull AtomicInteger failed, @NonNull IntConsumer starting) {
         List<Uri> copies = new ArrayList<>();
         failed.set(0);
-        for (Uri uri : uris) {
+        for (int i = 0; i < uris.size(); i++) {
+            Uri uri = uris.get(i);
             if (!stillWanted.getAsBoolean()) {
                 break;
             }
+            starting.accept(i);
             try {
                 File snapshot = SentryManager.inSpan("media.source_copy", () -> copy(app, uri, stillWanted));
                 if (!stillWanted.getAsBoolean() || !keep.test(snapshot)) {

@@ -791,4 +791,5 @@
     <string name="notification_censor_progress_title">جارٍ حفظ الفيديو المخفي الأجزاء…</string>
     <string name="share_first_items_only">ستتم مشاركة أول %1$d ملفًا فقط.</string>
     <string name="clean_summary_kinds">ومنها: %1$s.</string>
+    <string name="share_copying_progress">جارٍ نسخ الملف %1$d من %2$d…</string>
 </resources>

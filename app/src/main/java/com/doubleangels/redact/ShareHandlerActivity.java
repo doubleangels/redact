@@ -47,6 +47,7 @@ import com.doubleangels.redact.ui.ReviewPrompt;
 import com.doubleangels.redact.ui.SecureWindow;
 import com.doubleangels.redact.ui.ShareResults;
 import com.google.android.material.color.DynamicColors;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 
 import java.io.File;
@@ -186,6 +187,20 @@ public class ShareHandlerActivity extends AppCompatActivity {
             this.stripper = stripper;
         }
 
+        /** Which file of how many the clean is on; written by the worker, read by its progress. */
+        private volatile int item;
+        private volatile int itemCount = 1;
+
+        void startItem(int index, int count) {
+            itemCount = Math.max(1, count);
+            item = index;
+        }
+
+        /** How far the whole share is when the file it is on is at {@code percentOfItem}. */
+        int overallPercent(int percentOfItem) {
+            return (item * 100 + Math.max(0, Math.min(100, percentOfItem))) / itemCount;
+        }
+
         /** Keeps a snapshot for later deletion; false once the session's snapshots were deleted. */
         synchronized boolean addSnapshot(@NonNull File snapshot) {
             if (snapshotsClosed) {
@@ -206,6 +221,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
 
     private AlertDialog progressDialog;
     private TextView progressMessageView;
+    private CircularProgressIndicator progressRing;
     private final ProgressUpdateThrottler shareProgressThrottler = new ProgressUpdateThrottler();
 
     @Override
@@ -283,7 +299,10 @@ public class ShareHandlerActivity extends AppCompatActivity {
         session.stripper.setTranscodeOwnerId(VideoMedia3Converter.shareOwner(session.id));
         session.stripper.setProgressCallback((percent, message) ->
                 shareProgressThrottler.maybeRun(
-                        () -> runOnUiThreadForSession(session, () -> updateProgressMessage(message))));
+                        () -> runOnUiThreadForSession(session, () -> {
+                            updateProgressMessage(message);
+                            updateProgressPercent(session.overallPercent(percent));
+                        })));
         return session;
     }
 
@@ -299,6 +318,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
         View dialogView = LayoutInflater.from(builder.getContext())
                 .inflate(R.layout.dialog_progress, null, false);
         progressMessageView = dialogView.findViewById(R.id.progress_message);
+        progressRing = dialogView.findViewById(R.id.progress_bar);
 
         progressDialog = builder
                 .setTitle(R.string.share_processing_title)
@@ -315,6 +335,13 @@ public class ShareHandlerActivity extends AppCompatActivity {
     private void updateProgressMessage(String message) {
         if (progressMessageView != null) {
             progressMessageView.setText(message);
+        }
+    }
+
+    /** Fills the dialog's ring, which only spins while the files are checked and copied. */
+    private void updateProgressPercent(int percent) {
+        if (progressRing != null) {
+            progressRing.setProgressCompat(percent, true);
         }
     }
 
@@ -500,7 +527,9 @@ public class ShareHandlerActivity extends AppCompatActivity {
         // Intake lets through only another app's content:// (isSupportedInboundUri), so each item
         // is copied from its provider.
         return InboundSnapshots.copyAll(getApplicationContext(), uris, () -> isCurrentSession(session),
-                session::addSnapshot, session.snapshotFailCount);
+                session::addSnapshot, session.snapshotFailCount,
+                i -> runOnUiThreadForSession(session, () -> updateProgressMessage(
+                        getString(R.string.share_copying_progress, i + 1, uris.size()))));
     }
 
     /**
@@ -564,8 +593,12 @@ public class ShareHandlerActivity extends AppCompatActivity {
                         (uri, i) -> {
                             int currentIndex = i + 1;
                             int total = uris.size();
-                            runOnUiThreadForSession(session, () -> updateProgressMessage(
-                                    getString(R.string.status_processing) + " (" + currentIndex + "/" + total + ")"));
+                            session.startItem(i, total);
+                            runOnUiThreadForSession(session, () -> {
+                                updateProgressMessage(getString(R.string.status_processing)
+                                        + " (" + currentIndex + "/" + total + ")");
+                                updateProgressPercent(session.overallPercent(0));
+                            });
                             SharedItem item = describe(described, uri);
                             if (item.video) {
                                 hasVideo[0] = true;

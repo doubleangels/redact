@@ -716,4 +716,5 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="notification_censor_progress_title">Salvando Vídeo Censurado…</string>
     <string name="share_first_items_only">Somente os primeiros %1$d arquivos serão compartilhados.</string>
     <string name="clean_summary_kinds">Entre eles: %1$s.</string>
+    <string name="share_copying_progress">Copiando arquivo %1$d de %2$d…</string>
 </resources>

@@ -708,4 +708,5 @@
     <string name="notification_censor_progress_title">Saving Censored Video…</string>
     <string name="share_first_items_only" tools:ignore="PluralsCandidate">Only the first %1$d files will be shared.</string>
     <string name="clean_summary_kinds">Among them: %1$s.</string>
+    <string name="share_copying_progress" tools:ignore="PluralsCandidate">Copying file %1$d of %2$d…</string>
 </resources>
