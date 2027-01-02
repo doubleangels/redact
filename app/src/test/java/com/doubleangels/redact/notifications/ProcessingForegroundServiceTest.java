@@ -395,4 +395,19 @@ public class ProcessingForegroundServiceTest {
         Intent plain = shadowOf(app).getNextStartedService();
         assertFalse(plain.hasExtra(ProcessingForegroundService.EXTRA_FILE_COUNT));
     }
+
+    @Test
+    public void cancelOnTheNotification_stopsTheJobItNames() {
+        AppProcessingScope scope = AppProcessingScope.get(app);
+        AppProcessingScope.CensorSave save = scope.censorSaveStarted();
+        ServiceController<ProcessingForegroundService> service =
+                Robolectric.buildService(ProcessingForegroundService.class,
+                        shadowOf(ProcessingForegroundService.cancelIntent(app, LocalNotifications.ForegroundJob.CLEAN))
+                                .getSavedIntent()).create().startCommand(0, 1);
+        assertFalse("only the job named", save.isStopped());
+        service.get().onStartCommand(shadowOf(ProcessingForegroundService.cancelIntent(
+                app, LocalNotifications.ForegroundJob.CENSOR)).getSavedIntent(), 0, 2);
+        assertTrue(save.isStopped());
+        scope.censorSaveEnded(save);
+    }
 }

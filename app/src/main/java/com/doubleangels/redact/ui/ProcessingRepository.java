@@ -578,7 +578,8 @@ public final class ProcessingRepository {
                     AppPreferences.setSummaryHintLearned(app, AppPreferences.HINT_CLEAN);
                 }
                 LocalNotifications.stopProcessingForeground(app, LocalNotifications.ForegroundJob.CLEAN);
-                LocalNotifications.showCleanComplete(app, successCount, failCount, getCleanLocationsRemoved());
+                LocalNotifications.showCleanComplete(
+                        app, successCount, failCount, getCleanLocationsRemoved(), getCleanOutputs());
             }
 
             @Override
@@ -608,7 +609,23 @@ public final class ProcessingRepository {
         });
     }
 
+    /** Cancels a clean that is running; does nothing when none is. */
+    @MainThread
+    public void cancelCleaningIfRunning() {
+        if (cleanProcessingState.getValue() == ProcessingState.PROCESSING) {
+            cancelCleaning();
+        }
+    }
+
     // ---- convert ----------------------------------------------------------------------------
+
+    /** Cancels a convert that is running; does nothing when none is. */
+    @MainThread
+    public void cancelConversionIfRunning() {
+        if (convertProcessingState.getValue() == ProcessingState.PROCESSING) {
+            cancelConversion();
+        }
+    }
 
     void cancelConversion() {
         final int runGeneration = scope.convertGeneration().get();
@@ -730,7 +747,7 @@ public final class ProcessingRepository {
                     if (finalOk > 0) {
                         AppPreferences.setSummaryHintLearned(app, AppPreferences.HINT_CONVERT);
                     }
-                    LocalNotifications.showConversionComplete(app, finalOk, finalFail);
+                    LocalNotifications.showConversionComplete(app, finalOk, finalFail, outputs);
                 }
             });
         }

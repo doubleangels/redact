@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.Manifest;
+import android.net.Uri;
 import android.app.Application;
 import android.app.Notification;
 import android.app.NotificationManager;
@@ -119,9 +120,9 @@ public class LocalNotificationsTest {
 
     @Test
     public void showCensorComplete_saysWhetherTheCopyWasSaved() {
-        LocalNotifications.showCensorComplete(app, true);
+        LocalNotifications.showCensorComplete(app, Uri.parse("content://media/external/images/media/5"));
         assertEquals(app.getString(R.string.censor_saved), onlyNotificationText());
-        LocalNotifications.showCensorComplete(app, false);
+        LocalNotifications.showCensorComplete(app, null);
         assertEquals(app.getString(R.string.censor_error_save), onlyNotificationText());
     }
 
@@ -179,6 +180,26 @@ public class LocalNotificationsTest {
         LocalNotifications.showCleanComplete(app, 1, 0, 0);
         assertEquals("clean", Shadows.shadowOf(shadowNm.getAllNotifications().get(0).contentIntent)
                 .getSavedIntent().getStringExtra(com.doubleangels.redact.MainActivity.EXTRA_TAB));
+    }
+
+    @Test
+    public void savedFiles_canBeSharedFromTheNotification_onceUnlocked() {
+        List<Uri> outputs = List.of(Uri.parse("content://media/external/images/media/5"),
+                Uri.parse("content://media/external/images/media/6"));
+        LocalNotifications.showConversionComplete(app, 2, 0, outputs);
+        android.app.Notification.Action share = shadowNm.getAllNotifications().get(0).actions[0];
+        assertEquals(app.getString(R.string.button_share_results), share.title.toString());
+        assertTrue(share.isAuthenticationRequired());
+        android.content.Intent chooser = Shadows.shadowOf(share.actionIntent).getSavedIntent();
+        assertEquals(android.content.Intent.ACTION_CHOOSER, chooser.getAction());
+        android.content.Intent send = chooser.getParcelableExtra(android.content.Intent.EXTRA_INTENT);
+        assertEquals(outputs, send.getParcelableArrayListExtra(android.content.Intent.EXTRA_STREAM));
+    }
+
+    @Test
+    public void nothingSaved_offersNothingToShare() {
+        LocalNotifications.showCensorComplete(app, null);
+        assertNull(shadowNm.getAllNotifications().get(0).actions);
     }
 
     private String tabOf(LocalNotifications.ForegroundJob job) {

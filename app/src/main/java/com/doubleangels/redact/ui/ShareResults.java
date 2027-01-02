@@ -45,10 +45,9 @@ public final class ShareResults {
                 new ComponentName(pkg, "com.doubleangels.redact.CensorShareTarget")});
     }
 
-    public static void share(@NonNull Context context, @NonNull List<Uri> uris) {
-        if (uris.isEmpty()) {
-            return;
-        }
+    /** The share sheet for {@code uris}, which must not be empty, without Redact's own targets. */
+    @NonNull
+    public static Intent chooser(@NonNull Context context, @NonNull List<Uri> uris) {
         String type = commonType(context, uris);
         Intent send = new Intent(uris.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE);
         send.setType(type);
@@ -63,9 +62,16 @@ public final class ShareResults {
         }
         send.setClipData(clip);
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return withoutOwnTargets(context,
+                Intent.createChooser(send, context.getString(R.string.share_results_chooser_title)));
+    }
+
+    public static void share(@NonNull Context context, @NonNull List<Uri> uris) {
+        if (uris.isEmpty()) {
+            return;
+        }
         try {
-            context.startActivity(withoutOwnTargets(context,
-                    Intent.createChooser(send, context.getString(R.string.share_results_chooser_title))));
+            context.startActivity(chooser(context, uris));
             StatsStore.recordShare(context);
         } catch (ActivityNotFoundException e) {
             AppMetrics.externalAppMissing(AppMetrics.EXTERNAL_SHARE_SHEET);
@@ -77,7 +83,13 @@ public final class ShareResults {
     static String commonType(@NonNull Context context, @NonNull List<Uri> uris) {
         String common = null;
         for (Uri uri : uris) {
-            String type = context.getContentResolver().getType(uri);
+            String type;
+            try {
+                type = context.getContentResolver().getType(uri);
+            } catch (RuntimeException e) {
+                // A provider that no longer answers for the file: any type will do.
+                type = null;
+            }
             if (type == null) {
                 return "*/*";
             }

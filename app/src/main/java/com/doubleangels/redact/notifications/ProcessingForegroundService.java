@@ -1,6 +1,7 @@
 package com.doubleangels.redact.notifications;
 
 import android.annotation.SuppressLint;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -31,6 +32,8 @@ public class ProcessingForegroundService extends Service {
     public static final String ACTION_START = "com.doubleangels.redact.action.PROCESSING_START";
     public static final String ACTION_STOP = "com.doubleangels.redact.action.PROCESSING_STOP";
     public static final String ACTION_UPDATE = "com.doubleangels.redact.action.PROCESSING_UPDATE";
+    /** From the notification's Cancel button: stops the job in {@link #EXTRA_JOB}. */
+    static final String ACTION_CANCEL = "com.doubleangels.redact.action.PROCESSING_CANCEL";
     public static final String EXTRA_TITLE = "extra_title";
     public static final String EXTRA_PERCENT = "extra_percent";
     public static final String EXTRA_MESSAGE = "extra_message";
@@ -77,6 +80,14 @@ public class ProcessingForegroundService extends Service {
     public static void updateProgress(
             @Nullable Context context, int percent, @Nullable String title, @Nullable String message) {
         updateProgress(context, percent, title, message, 0, 0, null);
+    }
+
+    @NonNull
+    static PendingIntent cancelIntent(@NonNull Context context, @NonNull LocalNotifications.ForegroundJob job) {
+        Intent intent = new Intent(context, ProcessingForegroundService.class).setAction(ACTION_CANCEL);
+        putJob(intent, job);
+        return PendingIntent.getService(context, job.ordinal(), intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static void putJob(@NonNull Intent intent, @Nullable LocalNotifications.ForegroundJob job) {
@@ -148,6 +159,18 @@ public class ProcessingForegroundService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
+        if (ACTION_CANCEL.equals(action)) {
+            LocalNotifications.ForegroundJob job = jobOf(intent);
+            if (job != null) {
+                SentryManager.logEvent("notification", "A job was cancelled from its notification.");
+                AppProcessingScope.get(this).cancel(job);
+            }
+            // The job ends its own use of the service; with none left there is nothing to keep.
+            if (!inForeground) {
+                stopSelf(startId);
+            }
+            return START_NOT_STICKY;
+        }
         // Only ACTION_START arrives via startForegroundService(). Update and stop arrive via plain
         // startService(), which can create a fresh instance when the previous one already stopped
         // (self-stop, timeout, process restart). Calling startForeground() on such an instance
@@ -191,6 +214,14 @@ public class ProcessingForegroundService extends Service {
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setContentIntent(LocalNotifications.contentIntent(this, jobOf(intent)));
+
+        LocalNotifications.ForegroundJob job = jobOf(intent);
+        if (job != null && job != LocalNotifications.ForegroundJob.SHARE) {
+            builder.addAction(new NotificationCompat.Action.Builder(
+                    R.drawable.ic_close, getString(R.string.button_cancel), cancelIntent(this, job))
+                    .setAuthenticationRequired(true)
+                    .build());
+        }
 
         if (!isStart && AppPreferences.areProgressNotificationsEnabled(this)) {
             // A Live Update (Android 16+): the status bar shows a chip with the file count or

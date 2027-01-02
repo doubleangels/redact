@@ -982,7 +982,7 @@ public class CensorViewModel extends AndroidViewModel {
                         result.stats != null && result.stats.hadLocation);
                 AppPreferences.setSummaryHintLearned(
                         getApplication(), AppPreferences.HINT_CENSOR);
-                LocalNotifications.showCensorComplete(getApplication(), true);
+                LocalNotifications.showCensorComplete(getApplication(), result.uri);
                 SentryManager.logEvent("censor", "The censored copy was saved.");
                 countCensorSave(result.downscaled, SystemClock.elapsedRealtime() - saveStartMs);
                 if (generation != photoGeneration.get()) {
@@ -1007,7 +1007,7 @@ public class CensorViewModel extends AndroidViewModel {
                 SentryManager.recordException(e);
                 SentryManager.failCurrentSpan(e);
                 if (isVideo) {
-                    LocalNotifications.showCensorComplete(getApplication(), false);
+                    LocalNotifications.showCensorComplete(getApplication(), null);
                 }
                 if (generation == photoGeneration.get()) {
                     lastSaveFailed = true;
@@ -1028,7 +1028,7 @@ public class CensorViewModel extends AndroidViewModel {
         SentryManager.logEvent("censor", "The save of a censored copy was stopped.");
         SentryManager.setCurrentSpanStatus(SpanStatus.CANCELLED);
         if (save.isTimedOut()) {
-            LocalNotifications.showCensorComplete(getApplication(), false);
+            LocalNotifications.showCensorComplete(getApplication(), null);
         }
         if (generation == photoGeneration.get()) {
             lastSaveFailed = save.isTimedOut();

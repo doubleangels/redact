@@ -3,9 +3,11 @@ package com.doubleangels.redact.media;
 import android.app.Application;
 import android.content.Context;
 
+import androidx.annotation.MainThread;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.NonNull;
 
+import com.doubleangels.redact.notifications.LocalNotifications;
 import com.doubleangels.redact.ui.ProcessingRepository;
 
 import java.util.Set;
@@ -230,6 +232,21 @@ public final class AppProcessingScope {
             save.timedOut = true;
         }
         cancelCensorSaves();
+    }
+
+    /**
+     * Stops {@code job} as its own Cancel button does, for the notification's. A job that is not
+     * running is left alone, as its notification can outlive it by a moment.
+     */
+    @MainThread
+    public void cancel(@NonNull LocalNotifications.ForegroundJob job) {
+        switch (job) {
+            case CLEAN -> repository().cancelCleaningIfRunning();
+            case CONVERT -> repository().cancelConversionIfRunning();
+            case CENSOR -> cancelCensorSaves();
+            // A share's screen is in front while it runs and has its own Cancel.
+            case SHARE -> { }
+        }
     }
 
     /**

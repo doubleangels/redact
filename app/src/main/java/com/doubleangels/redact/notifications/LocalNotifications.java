@@ -8,6 +8,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
 
@@ -22,6 +23,7 @@ import com.doubleangels.redact.MainActivity;
 import com.doubleangels.redact.R;
 import com.doubleangels.redact.sentry.AppMetrics;
 import com.doubleangels.redact.sentry.SentryManager;
+import com.doubleangels.redact.ui.ShareResults;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -49,6 +51,9 @@ public final class LocalNotifications {
     private static final AtomicLong lastCensorProgressNotifyMs = new AtomicLong(0);
 
     private static final int PENDING_INTENT_FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+
+    /** First request code of the Share buttons, after the tabs' own; see {@link #contentIntent}. */
+    private static final int SHARE_REQUEST_CODES = 100;
 
     private LocalNotifications() {
     }
@@ -193,8 +198,8 @@ public final class LocalNotifications {
         }
     }
 
-    /** Shown when a censored copy was saved, or could not be. */
-    public static void showCensorComplete(@NonNull Context context, boolean saved) {
+    /** Shown when a censored copy was saved, or, with null, could not be. */
+    public static void showCensorComplete(@NonNull Context context, @Nullable Uri saved) {
         if (!canPostCleanNotifications(context)) {
             return;
         }
@@ -202,10 +207,11 @@ public final class LocalNotifications {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(app, CHANNEL_ID_TASKS)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(app.getString(R.string.notification_censor_title))
-                .setContentText(app.getString(saved ? R.string.censor_saved : R.string.censor_error_save))
+                .setContentText(app.getString(saved != null ? R.string.censor_saved : R.string.censor_error_save))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent(app, ForegroundJob.CENSOR));
+        addShareAction(app, builder, ForegroundJob.CENSOR, saved != null ? List.of(saved) : List.of());
         try {
             NotificationManagerCompat.from(app).notify(NOTIFICATION_ID_CENSOR, builder.build());
         } catch (SecurityException e) {
@@ -219,6 +225,12 @@ public final class LocalNotifications {
      */
     public static void showConversionComplete(
             @NonNull Context context, int okCount, int failCount) {
+        showConversionComplete(context, okCount, failCount, List.of());
+    }
+
+    /** With a Share button for {@code outputs}, the files the batch saved. */
+    public static void showConversionComplete(
+            @NonNull Context context, int okCount, int failCount, @NonNull List<Uri> outputs) {
         if (!canPostConvertNotifications(context)) {
             return;
         }
@@ -246,6 +258,7 @@ public final class LocalNotifications {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent(app, ForegroundJob.CONVERT));
+        addShareAction(app, builder, ForegroundJob.CONVERT, outputs);
 
         try {
             NotificationManagerCompat.from(app).notify(NOTIFICATION_ID_CONVERT, builder.build());
@@ -329,6 +342,13 @@ public final class LocalNotifications {
      */
     public static void showCleanComplete(
             @NonNull Context context, int okCount, int failCount, int locationsRemoved) {
+        showCleanComplete(context, okCount, failCount, locationsRemoved, List.of());
+    }
+
+    /** With a Share button for {@code outputs}, the files the batch saved. */
+    public static void showCleanComplete(
+            @NonNull Context context, int okCount, int failCount, int locationsRemoved,
+            @NonNull List<Uri> outputs) {
         cancelCleanProgress(context);
 
         if (!canPostCleanNotifications(context)) {
@@ -363,6 +383,7 @@ public final class LocalNotifications {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent(app, ForegroundJob.CLEAN));
+        addShareAction(app, builder, ForegroundJob.CLEAN, outputs);
 
         try {
             NotificationManagerCompat.from(app).notify(NOTIFICATION_ID_CLEAN, builder.build());
@@ -390,6 +411,24 @@ public final class LocalNotifications {
             return 100;
         }
         return percent;
+    }
+
+    /**
+     * A Share button that opens the share sheet for the saved copies, as the tab's does. The phone
+     * has to be unlocked first: the lock screen must not hand out files.
+     */
+    private static void addShareAction(@NonNull Context app, @NonNull NotificationCompat.Builder builder,
+                                       @NonNull ForegroundJob job, @NonNull List<Uri> outputs) {
+        if (outputs.isEmpty()) {
+            return;
+        }
+        Intent chooser = ShareResults.chooser(app, outputs).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent share = PendingIntent.getActivity(
+                app, SHARE_REQUEST_CODES + job.ordinal(), chooser, PENDING_INTENT_FLAGS);
+        builder.addAction(new NotificationCompat.Action.Builder(
+                R.drawable.ic_share, app.getString(R.string.button_share_results), share)
+                .setAuthenticationRequired(true)
+                .build());
     }
 
     /** Opens the app on {@code job}'s tab, or as it was left when the job has none. */
