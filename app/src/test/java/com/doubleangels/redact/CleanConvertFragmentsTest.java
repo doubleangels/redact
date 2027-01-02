@@ -176,6 +176,17 @@ public class CleanConvertFragmentsTest {
     }
 
     @Test
+    public void startingAJob_whileAnotherRuns_saysSo() {
+        clean();
+        vm.setConvertProcessingState(MainViewModel.ProcessingState.PROCESSING);
+        vm.startCleaning(Arrays.asList(image("a.jpg")));
+        idle();
+        assertEquals(activity.getString(R.string.status_already_processing),
+                com.doubleangels.redact.ui.Notice.lastShownForTests());
+        assertEquals(MainViewModel.ProcessingState.IDLE, vm.getCleanProcessingState().getValue());
+    }
+
+    @Test
     public void clean_processingState_updatesButtonAndProgress() {
         View v = clean();
         vm.setSelectedItems(Arrays.asList(image("a.jpg")));

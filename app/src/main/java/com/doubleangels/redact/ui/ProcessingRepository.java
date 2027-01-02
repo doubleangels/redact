@@ -315,6 +315,16 @@ public final class ProcessingRepository {
     }
 
     /**
+     * Says that another job is running. The tab's progress line is hidden while it has no job, so
+     * the message also goes to the screen.
+     */
+    @MainThread
+    private void refuseStart(@NonNull MutableLiveData<String> progressMessage) {
+        progressMessage.postValue(app.getString(R.string.status_already_processing));
+        notice.setValue(R.string.status_already_processing);
+    }
+
+    /**
      * True, with a message for the screen, when {@code state} says the tab's job is running. Its
      * files must stay as they are then: replacing them releases the read access the job still
      * needs for the files waiting their turn.
@@ -493,12 +503,12 @@ public final class ProcessingRepository {
     void startCleaning(List<MediaItem> items) {
         if (items == null || items.isEmpty()) return;
         if (scope.isShareRunning()) {
-            cleanProgressMessage.postValue(app.getString(R.string.status_already_processing));
+            refuseStart(cleanProgressMessage);
             return;
         }
         if (scope.convertInProgress().get()
                 || convertProcessingState.getValue() == ProcessingState.PROCESSING) {
-            cleanProgressMessage.postValue(app.getString(R.string.status_already_processing));
+            refuseStart(cleanProgressMessage);
             return;
         }
         cleanBatchTotalCount.setValue(items.size());
@@ -576,7 +586,7 @@ public final class ProcessingRepository {
 
             @Override
             public void onAlreadyProcessing() {
-                cleanProgressMessage.postValue(app.getString(R.string.status_already_processing));
+                refuseStart(cleanProgressMessage);
             }
         });
     }
@@ -600,15 +610,15 @@ public final class ProcessingRepository {
             Bitmap.CompressFormat imageFormat) {
         if (items == null || items.isEmpty()) return;
         if (scope.isShareRunning()) {
-            convertProgressMessage.postValue(app.getString(R.string.status_already_processing));
+            refuseStart(convertProgressMessage);
             return;
         }
         if (cleanProcessingState.getValue() == ProcessingState.PROCESSING) {
-            convertProgressMessage.postValue(app.getString(R.string.status_already_processing));
+            refuseStart(convertProgressMessage);
             return;
         }
         if (!scope.convertInProgress().compareAndSet(false, true)) {
-            convertProgressMessage.postValue(app.getString(R.string.status_already_processing));
+            refuseStart(convertProgressMessage);
             return;
         }
         scope.convertTimedOut().set(false);
