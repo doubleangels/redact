@@ -45,7 +45,12 @@ public class MainViewModel extends AndroidViewModel {
         /** Processing has finished */
         COMPLETED,
         /** Processing was cancelled before completion */
-        CANCELLED
+        CANCELLED;
+
+        /** Whether {@code state} is a job's end, which a tab shows until the next change. */
+        public static boolean isEnded(@Nullable ProcessingState state) {
+            return state == COMPLETED || state == CANCELLED;
+        }
     }
 
     private final ProcessingRepository repository;

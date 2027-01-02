@@ -683,4 +683,8 @@
         <item quantity="other">और %1$d</item>
     </plurals>
     <string name="selection_locked">यह बैच पूरा होने तक फ़ाइलें बदली नहीं जा सकतीं।</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="one">रद्द किया गया। उससे पहले %1$d फ़ाइल सहेजी गई।</item>
+        <item quantity="other">रद्द किया गया। उससे पहले %1$d फ़ाइलें सहेजी गईं।</item>
+    </plurals>
 </resources>

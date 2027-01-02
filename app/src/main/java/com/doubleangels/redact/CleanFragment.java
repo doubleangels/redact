@@ -450,13 +450,13 @@ public class CleanFragment extends TabFragment {
     }
 
     /**
-     * The status line shows only after a finished clean, to say what it removed. The permission
+     * The status line shows only after a clean ended, to say what it removed or saved. The permission
      * check runs again whenever the screen is recreated (rotation, dark mode) and must not replace
      * that result with a ready or permission message.
      */
     private boolean showingCleanResult() {
         return viewModel != null
-                && viewModel.getCleanProcessingState().getValue() == MainViewModel.ProcessingState.COMPLETED;
+                && MainViewModel.ProcessingState.isEnded(viewModel.getCleanProcessingState().getValue());
     }
 
     private void showReadyStatus() {
@@ -500,7 +500,8 @@ public class CleanFragment extends TabFragment {
         MainViewModel.ProcessingState state = viewModel.getCleanProcessingState().getValue();
         boolean shown = items != null && !items.isEmpty()
                 && state != MainViewModel.ProcessingState.PROCESSING
-                && state != MainViewModel.ProcessingState.COMPLETED;
+                && state != MainViewModel.ProcessingState.COMPLETED
+                && !(state == MainViewModel.ProcessingState.CANCELLED && !viewModel.getCleanOutputs().isEmpty());
         shareWithoutSavingButton.setVisibility(shown ? View.VISIBLE : View.GONE);
     }
 
@@ -561,14 +562,14 @@ public class CleanFragment extends TabFragment {
                     List<MediaItem> previous = lastObservedSelectedItems;
                     boolean selectionChanged = previous != null
                             && !Objects.equals(previous, items);
-                    if (selectionChanged
-                            && viewModel.getCleanProcessingState().getValue()
-                                    == MainViewModel.ProcessingState.COMPLETED) {
+                    if (selectionChanged && showingCleanResult()) {
                         viewModel.setCleanProcessingState(MainViewModel.ProcessingState.IDLE);
                     }
                     lastObservedSelectedItems = items != null
                             ? new ArrayList<>(items) : new ArrayList<>();
-                    uiStateManager.setSelectedItemsStatus(items != null ? items.size() : 0);
+                    if (!showingCleanResult()) {
+                        uiStateManager.setSelectedItemsStatus(items != null ? items.size() : 0);
+                    }
                     SentryManager.setCustomKey("clean.selected_count", items != null ? items.size() : 0);
                 } catch (Exception e) {
                     SentryManager.recordException(e);
@@ -587,8 +588,7 @@ public class CleanFragment extends TabFragment {
                     if (cleanClearButton != null) {
                         cleanClearButton.setEnabled(state != MainViewModel.ProcessingState.PROCESSING);
                     }
-                    if (state == MainViewModel.ProcessingState.COMPLETED
-                            || state == MainViewModel.ProcessingState.CANCELLED) {
+                    if (MainViewModel.ProcessingState.isEnded(state)) {
                         FailedFiles.bind(cleanFailedButton, viewModel.getCleanFailed(), this::retryFailed);
                     } else {
                         FailedFiles.hide(cleanFailedButton);
@@ -607,7 +607,7 @@ public class CleanFragment extends TabFragment {
 
                         case CANCELLED:
                             uiStateManager.showProgress(false);
-                            uiStateManager.setStatus(getString(R.string.status_processing_cancelled));
+                            uiStateManager.setCancelledStatus(viewModel.getCleanOutputs().size());
                             stripButton.setText(R.string.button_strip_exif_data);
                             stripButton.setIconResource(R.drawable.ic_clean);
                             if (selectButton != null) {
@@ -615,7 +615,6 @@ public class CleanFragment extends TabFragment {
                             }
                             List<MediaItem> cancelledItems = viewModel.getSelectedItems().getValue();
                             uiStateManager.enableStripButton(cancelledItems != null && !cancelledItems.isEmpty());
-                            viewModel.setCleanProcessingState(MainViewModel.ProcessingState.IDLE);
                             break;
 
                         case COMPLETED:
@@ -666,19 +665,17 @@ public class CleanFragment extends TabFragment {
                             }
                             break;
                     }
-                    ShareResults.updateButton(
-                            shareResultsButton, state == MainViewModel.ProcessingState.COMPLETED,
-                            viewModel.getCleanOutputs());
-                    scanResultButton.setVisibility(state == MainViewModel.ProcessingState.COMPLETED
+                    // A cancelled clean may have saved files before it stopped; they can be used too.
+                    boolean ended = MainViewModel.ProcessingState.isEnded(state);
+                    ShareResults.updateButton(shareResultsButton, ended, viewModel.getCleanOutputs());
+                    scanResultButton.setVisibility(ended
                             && viewModel.getCleanOutputs().size() == 1 ? View.VISIBLE : View.GONE);
-                    censorResultButton.setVisibility(state == MainViewModel.ProcessingState.COMPLETED
+                    censorResultButton.setVisibility(ended
                             && singleImageOutput() != null ? View.VISIBLE : View.GONE);
-                    OpenResult.updateButton(openResultButton,
-                            state == MainViewModel.ProcessingState.COMPLETED, viewModel.getCleanOutputs());
+                    OpenResult.updateButton(openResultButton, ended, viewModel.getCleanOutputs());
                     updateShareWithoutSaving();
-                    // The result line (with what the batch removed) shows only once a clean has finished.
-                    statusText.setVisibility(state == MainViewModel.ProcessingState.COMPLETED
-                            ? View.VISIBLE : View.GONE);
+                    // The result line (with what the batch removed) shows only once a clean has ended.
+                    statusText.setVisibility(ended ? View.VISIBLE : View.GONE);
                 } catch (Exception e) {
                     SentryManager.recordException(e);
                 }
@@ -775,8 +772,7 @@ public class CleanFragment extends TabFragment {
                     == MainViewModel.ProcessingState.PROCESSING) {
                 return;
             }
-            if (viewModel.getCleanProcessingState().getValue()
-                    == MainViewModel.ProcessingState.COMPLETED) {
+            if (showingCleanResult()) {
                 viewModel.setCleanProcessingState(MainViewModel.ProcessingState.IDLE);
             }
             if (permissionManager.shouldRequestStorageBeforePicker()) {

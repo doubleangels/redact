@@ -731,4 +731,10 @@
         <item quantity="other">и ещё %1$d</item>
     </plurals>
     <string name="selection_locked">Файлы нельзя изменить, пока не завершится этот пакет.</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="one">Отменено. До этого сохранён %1$d файл.</item>
+        <item quantity="few">Отменено. До этого сохранено %1$d файла.</item>
+        <item quantity="many">Отменено. До этого сохранено %1$d файлов.</item>
+        <item quantity="other">Отменено. До этого сохранено %1$d файла.</item>
+    </plurals>
 </resources>

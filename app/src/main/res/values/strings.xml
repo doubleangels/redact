@@ -700,4 +700,8 @@
         <item quantity="other">and %1$d more</item>
     </plurals>
     <string name="selection_locked">Files can\'t be changed until this batch finishes.</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="one">Cancelled. %1$d file was saved first.</item>
+        <item quantity="other">Cancelled. %1$d files were saved first.</item>
+    </plurals>
 </resources>

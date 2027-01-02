@@ -659,4 +659,7 @@
         <item quantity="other">외 %1$d개</item>
     </plurals>
     <string name="selection_locked">이 배치가 끝날 때까지 파일을 변경할 수 없습니다.</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="other">취소되었습니다. 그 전에 파일 %1$d개가 저장되었습니다.</item>
+    </plurals>
 </resources>

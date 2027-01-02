@@ -210,7 +210,13 @@ public class CleanConvertFragmentsTest {
 
         vm.setCleanProcessingState(MainViewModel.ProcessingState.CANCELLED);
         idle();
-        assertEquals(MainViewModel.ProcessingState.IDLE, vm.getCleanProcessingState().getValue());
+        assertEquals(activity.getString(R.string.status_processing_cancelled), text(v, R.id.statusText));
+        assertEquals(View.VISIBLE, visibility(v, R.id.statusText));
+        assertEquals(View.VISIBLE, visibility(v, R.id.shareWithoutSavingButton));
+
+        vm.setSelectedItems(Arrays.asList(image("b.jpg")));
+        idle();
+        assertEquals(View.GONE, visibility(v, R.id.statusText));
     }
 
     @Test
@@ -609,7 +615,7 @@ public class CleanConvertFragmentsTest {
         v.findViewById(R.id.stripButton).performClick();
         idle();
 
-        assertEquals(MainViewModel.ProcessingState.IDLE, vm.getCleanProcessingState().getValue());
+        assertEquals(MainViewModel.ProcessingState.CANCELLED, vm.getCleanProcessingState().getValue());
     }
 
     @Test
@@ -865,7 +871,7 @@ public class CleanConvertFragmentsTest {
         vm.setConvertProcessingState(MainViewModel.ProcessingState.CANCELLED);
         idle();
         assertEquals(activity.getString(R.string.status_processing_cancelled), text(v, R.id.statusText));
-        assertEquals(MainViewModel.ProcessingState.IDLE, vm.getConvertProcessingState().getValue());
+        assertEquals(View.VISIBLE, visibility(v, R.id.statusText));
     }
 
     @Test
@@ -921,6 +927,21 @@ public class CleanConvertFragmentsTest {
     }
 
     @Test
+    public void aCancelledJob_saysWhatItSaved_andOffersIt() throws Exception {
+        View v = cleanOneFile();
+        vm.setCleanProcessingState(MainViewModel.ProcessingState.PROCESSING);
+        idle();
+        vm.setCleanProcessingState(MainViewModel.ProcessingState.CANCELLED);
+        idle();
+        assertEquals(activity.getResources().getQuantityString(R.plurals.status_cancelled_saved, 1, 1),
+                text(v, R.id.statusText));
+        assertEquals(View.VISIBLE, visibility(v, R.id.shareResultsButton));
+        assertEquals(View.VISIBLE, visibility(v, R.id.openResultButton));
+        assertEquals(View.GONE, visibility(v, R.id.shareWithoutSavingButton));
+        FakeMediaStoreProvider.reset();
+    }
+
+    @Test
     public void convert_clickingConvertWithNothingSelected_isRefused() {
         View v = convert();
         v.findViewById(R.id.convertButton).performClick();
@@ -938,7 +959,7 @@ public class CleanConvertFragmentsTest {
         v.findViewById(R.id.convertButton).performClick();
         idle();
 
-        assertEquals(MainViewModel.ProcessingState.IDLE, vm.getConvertProcessingState().getValue());
+        assertEquals(MainViewModel.ProcessingState.CANCELLED, vm.getConvertProcessingState().getValue());
     }
 
     @Test

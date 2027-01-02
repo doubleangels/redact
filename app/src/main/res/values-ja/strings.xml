@@ -660,4 +660,7 @@
         <item quantity="other">ほか %1$d 件</item>
     </plurals>
     <string name="selection_locked">このバッチが終わるまでファイルは変更できません。</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="other">キャンセルしました。それまでに %1$d 件のファイルを保存しました。</item>
+    </plurals>
 </resources>

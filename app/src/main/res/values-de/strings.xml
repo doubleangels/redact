@@ -682,4 +682,8 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
         <item quantity="other">und %1$d weitere</item>
     </plurals>
     <string name="selection_locked">Die Dateien können erst geändert werden, wenn dieser Stapel fertig ist.</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="one">Abgebrochen. %1$d Datei wurde vorher gespeichert.</item>
+        <item quantity="other">Abgebrochen. %1$d Dateien wurden vorher gespeichert.</item>
+    </plurals>
 </resources>

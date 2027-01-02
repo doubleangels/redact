@@ -779,4 +779,12 @@
         <item quantity="other">و%1$d غيرها</item>
     </plurals>
     <string name="selection_locked">لا يمكن تغيير الملفات حتى تنتهي هذه الدفعة.</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="zero">تم الإلغاء. لم يُحفظ أي ملف (%1$d).</item>
+        <item quantity="one">تم الإلغاء. حُفظ ملف واحد (%1$d) قبل ذلك.</item>
+        <item quantity="two">تم الإلغاء. حُفظ ملفان (%1$d) قبل ذلك.</item>
+        <item quantity="few">تم الإلغاء. حُفظت %1$d ملفات قبل ذلك.</item>
+        <item quantity="many">تم الإلغاء. حُفظ %1$d ملفًا قبل ذلك.</item>
+        <item quantity="other">تم الإلغاء. حُفظ %1$d ملف قبل ذلك.</item>
+    </plurals>
 </resources>

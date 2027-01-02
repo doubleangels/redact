@@ -63,6 +63,8 @@ public final class ProcessingRepository {
     static final String KEY_CONVERT_PROCESSED = "convert_processed_count";
     static final String KEY_CONVERT_BATCH = "convert_batch_total";
 
+    private static final int NO_RUN = -1;
+
     private final Application app;
     private final AppProcessingScope scope;
     private final MediaProcessor mediaProcessor;
@@ -83,7 +85,14 @@ public final class ProcessingRepository {
     private final MutableLiveData<String> cleanProgressMessage = new MutableLiveData<>("");
     private final MutableLiveData<String> convertProgressMessage = new MutableLiveData<>("");
     private final MutableLiveData<Integer> notice = new MutableLiveData<>();
-    private final List<Uri> convertOutputs = new CopyOnWriteArrayList<>();
+    /** The last convert's saved files. Each run fills its own list, so a cancelled one can't add to the next. */
+    private volatile List<Uri> convertOutputs = new CopyOnWriteArrayList<>();
+    /**
+     * The run the person cancelled last, until the next one starts. It stops a moment after it was
+     * told to, and what it had saved by then is reported when it has. Main thread only.
+     */
+    private int cancelledCleanRun = NO_RUN;
+    private int cancelledConvertRun = NO_RUN;
     private final ProgressUpdateThrottler convertProgressThrottler = new ProgressUpdateThrottler();
 
     /** Error report the last failed clean sent, until its tab offers feedback on it. */
@@ -492,6 +501,7 @@ public final class ProcessingRepository {
     void cancelCleaning() {
         final int runGeneration = scope.cleanGeneration().get();
         scope.cleanGeneration().incrementAndGet();
+        cancelledCleanRun = runGeneration;
         mediaProcessor.cancel();
         VideoMedia3Converter.cancelActiveTranscode(VideoMedia3Converter.cleanOwner(runGeneration));
         LocalNotifications.cancelCleanProgress(app);
@@ -513,6 +523,7 @@ public final class ProcessingRepository {
         }
         cleanBatchTotalCount.setValue(items.size());
         persistBatchCounts(0, items.size(), KEY_CLEAN_PROCESSED, KEY_CLEAN_BATCH);
+        cancelledCleanRun = NO_RUN;
         final int runGeneration = scope.cleanGeneration().incrementAndGet();
         cleanFeedbackEventId = null;
         final SentryId reportedBefore = SentryManager.lastReportedEventId();
@@ -572,6 +583,12 @@ public final class ProcessingRepository {
 
             @Override
             public void onCancelled(int successCount, int totalCount) {
+                if (runGeneration == cancelledCleanRun
+                        && cleanProcessingState.getValue() == ProcessingState.CANCELLED) {
+                    // Stopped by the person: the tab already says so, now with what was saved.
+                    setCleanProcessingState(ProcessingState.CANCELLED);
+                    return;
+                }
                 if (!current()) {
                     return;
                 }
@@ -596,6 +613,7 @@ public final class ProcessingRepository {
     void cancelConversion() {
         final int runGeneration = scope.convertGeneration().get();
         scope.convertGeneration().incrementAndGet();
+        cancelledConvertRun = runGeneration;
         scope.convertInProgress().set(false);
         VideoMedia3Converter.cancelActiveTranscode(VideoMedia3Converter.convertOwner(runGeneration));
         LocalNotifications.cancelConvertProgress(app);
@@ -622,7 +640,9 @@ public final class ProcessingRepository {
             return;
         }
         scope.convertTimedOut().set(false);
-        convertOutputs.clear();
+        cancelledConvertRun = NO_RUN;
+        final List<Uri> outputs = new CopyOnWriteArrayList<>();
+        convertOutputs = outputs;
         final int total = items.size();
         convertBatchTotalCount.setValue(total);
         persistBatchCounts(0, total, KEY_CONVERT_PROCESSED, KEY_CONVERT_BATCH);
@@ -637,7 +657,7 @@ public final class ProcessingRepository {
         convertFeedbackEventId = null;
         final SentryId reportedBefore = SentryManager.lastReportedEventId();
         scope.convertExecutor().execute(() -> runConversion(
-                items, total, formatIndex, imageFormatIndex, runGeneration, reportedBefore));
+                items, total, formatIndex, imageFormatIndex, outputs, runGeneration, reportedBefore));
     }
 
     private boolean convertStopped(int runGeneration) {
@@ -647,12 +667,12 @@ public final class ProcessingRepository {
     }
 
     private void runConversion(List<MediaItem> items, int total, int formatIndex, int imageFormatIndex,
-                               int runGeneration, @Nullable SentryId reportedBefore) {
+                               @NonNull List<Uri> outputs, int runGeneration, @Nullable SentryId reportedBefore) {
         BatchRun.Result result = new BatchRun.Result(0, 0, true);
         try {
             result = BatchRun.run(AppMetrics.CONVERT, items, 0, MediaItem::isVideo,
                     () -> convertStopped(runGeneration),
-                    (item, i) -> convertOne(item, i + 1, total, formatIndex, imageFormatIndex, runGeneration),
+                    (item, i) -> convertOne(item, i + 1, total, formatIndex, imageFormatIndex, outputs, runGeneration),
                     new BatchRun.Hooks<>() {
                         @Override
                         public void onFailed(@NonNull MediaItem item, int i, @Nullable Throwable error,
@@ -679,6 +699,12 @@ public final class ProcessingRepository {
                 scope.convertInProgress().set(false);
             }
             mainHandler.post(() -> {
+                if (runGeneration == cancelledConvertRun
+                        && convertProcessingState.getValue() == ProcessingState.CANCELLED) {
+                    // Stopped by the person: the tab already says so, now with what was saved.
+                    setConvertProcessingState(ProcessingState.CANCELLED);
+                    return;
+                }
                 if (runGeneration != scope.convertGeneration().get()) {
                     return;
                 }
@@ -721,7 +747,8 @@ public final class ProcessingRepository {
     /** Converts the {@code index}th of {@code total} files, reporting its progress. */
     @NonNull
     private BatchRun.Outcome convertOne(@NonNull MediaItem mediaItem, int index, int total, int formatIndex,
-                                        int imageFormatIndex, int runGeneration) throws Exception {
+                                        int imageFormatIndex, @NonNull List<Uri> outputs, int runGeneration)
+            throws Exception {
         Uri uri = mediaItem.uri();
         final String name = mediaItem.displayName(app);
         // Empty, not the display label, so a nameless source still gets a random output name.
@@ -750,9 +777,7 @@ public final class ProcessingRepository {
                     },
                     VideoMedia3Converter.convertOwner(runGeneration),
                     () -> convertStopped(runGeneration));
-            if (runGeneration == scope.convertGeneration().get()) {
-                convertOutputs.add(converted.output());
-            }
+            outputs.add(converted.output());
             int used = converted.usedFormatIndex();
             if (used != formatIndex) {
                 targetMimeType = AppMetrics.videoFormatMimeType(used);
@@ -774,9 +799,7 @@ public final class ProcessingRepository {
             LocalNotifications.updateConversionProgress(app, overallImage, detail, index, total);
             Uri convertedImage = FormatConverter.convertImageToPictures(
                     app, uri, FormatConverter.formatAtIndex(imageFormatIndex), outputName);
-            if (runGeneration == scope.convertGeneration().get()) {
-                convertOutputs.add(convertedImage);
-            }
+            outputs.add(convertedImage);
         }
         StatsStore.recordConverted(app);
         AppMetrics.convertFormat(targetMimeType, AppMetrics.SUCCESS);

@@ -1,10 +1,12 @@
 package com.doubleangels.redact.ui;
 
 import android.app.Activity;
+import android.content.Context;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.doubleangels.redact.R;
@@ -95,6 +97,19 @@ public final class UIStateManager {
      */
     public void setStatus(String status) {
         runOnUi(() -> statusText.setText(status));
+    }
+
+    /** Sets the status to say a job was cancelled and, when it had saved files, how many. */
+    public void setCancelledStatus(int savedCount) {
+        runOnUi(() -> statusText.setText(cancelledText(activity, savedCount)));
+    }
+
+    /** What a tab says after Cancel, with the files saved by then, which stay in the gallery. */
+    @NonNull
+    public static String cancelledText(@NonNull Context context, int savedCount) {
+        return savedCount == 0 ? context.getString(R.string.status_processing_cancelled)
+                : context.getResources().getQuantityString(
+                        R.plurals.status_cancelled_saved, savedCount, savedCount);
     }
 
     /**

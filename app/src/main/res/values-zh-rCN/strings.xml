@@ -659,4 +659,7 @@
         <item quantity="other">以及另外 %1$d 个</item>
     </plurals>
     <string name="selection_locked">此批次完成前无法更改文件。</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="other">已取消。此前已保存 %1$d 个文件。</item>
+    </plurals>
 </resources>

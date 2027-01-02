@@ -1168,7 +1168,7 @@ public class CensorViewModel extends AndroidViewModel {
 
     /**
      * Records how long the export took, and counts a copy that came out smaller than the original
-     * (Max Processing Resolution set below the photo). Every save is counted by
+     * (the photo is too large for this phone to edit at full size). Every save is counted by
      * {@link AppMetrics#item}.
      */
     private static void countCensorSave(boolean downscaled, long durationMs) {

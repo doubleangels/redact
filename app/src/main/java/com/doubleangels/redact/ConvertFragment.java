@@ -47,6 +47,7 @@ import com.doubleangels.redact.ui.ReviewPrompt;
 import com.doubleangels.redact.ui.ScanViewModel;
 import com.doubleangels.redact.ui.OpenResult;
 import com.doubleangels.redact.ui.ShareResults;
+import com.doubleangels.redact.ui.UIStateManager;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -326,7 +327,7 @@ public class ConvertFragment extends TabFragment {
 
     /** Whether the status line says how the last convert ended; it is hidden otherwise. */
     private boolean showingResult() {
-        return viewModel.getConvertProcessingState().getValue() == MainViewModel.ProcessingState.COMPLETED;
+        return MainViewModel.ProcessingState.isEnded(viewModel.getConvertProcessingState().getValue());
     }
 
     private List<MediaItem> currentSelectedItems() {
@@ -497,9 +498,7 @@ public class ConvertFragment extends TabFragment {
             }
             List<MediaItem> previous = lastObservedConvertItems;
             boolean selectionChanged = previous != null && !Objects.equals(previous, list);
-            if (selectionChanged
-                    && viewModel.getConvertProcessingState().getValue()
-                            == MainViewModel.ProcessingState.COMPLETED) {
+            if (selectionChanged && showingResult()) {
                 viewModel.setConvertProcessingState(MainViewModel.ProcessingState.IDLE);
             }
             lastObservedConvertItems = new ArrayList<>(list);
@@ -536,8 +535,8 @@ public class ConvertFragment extends TabFragment {
                 convertButton.setEnabled(!selected.isEmpty());
                 selectButton.setEnabled(true);
                 showProgress(false);
-                statusText.setText(R.string.status_processing_cancelled);
-                viewModel.setConvertProcessingState(MainViewModel.ProcessingState.IDLE);
+                statusText.setText(UIStateManager.cancelledText(
+                        requireContext(), viewModel.getConvertOutputs().size()));
             } else if (state == MainViewModel.ProcessingState.COMPLETED) {
                 convertButton.setText(R.string.convert_run);
                 convertButton.setIconResource(R.drawable.ic_convert);
@@ -566,13 +565,11 @@ public class ConvertFragment extends TabFragment {
                 }
             }
             statusText.setVisibility(showingResult() ? View.VISIBLE : View.GONE);
-            ShareResults.updateButton(
-                    shareResultsButton, state == MainViewModel.ProcessingState.COMPLETED,
-                    viewModel.getConvertOutputs());
-            scanResultButton.setVisibility(state == MainViewModel.ProcessingState.COMPLETED
+            // A cancelled convert may have saved files before it stopped; they can be used too.
+            ShareResults.updateButton(shareResultsButton, showingResult(), viewModel.getConvertOutputs());
+            scanResultButton.setVisibility(showingResult()
                     && viewModel.getConvertOutputs().size() == 1 ? View.VISIBLE : View.GONE);
-            OpenResult.updateButton(openResultButton,
-                    state == MainViewModel.ProcessingState.COMPLETED, viewModel.getConvertOutputs());
+            OpenResult.updateButton(openResultButton, showingResult(), viewModel.getConvertOutputs());
         });
         viewModel.getConvertProgressPercent().observe(getViewLifecycleOwner(), percent -> {
             if (progressBar.getVisibility() == View.VISIBLE) {

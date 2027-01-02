@@ -239,4 +239,29 @@ public class MainViewModelSuccessFlowTest {
 
         assertEquals(MainViewModel.ProcessingState.CANCELLED, vm.getConvertProcessingState().getValue());
     }
+
+    @Test
+    public void converting_cancelledAfterAFile_keepsWhatItSaved_andReportsItOnceStopped() throws Exception {
+        List<MediaItem> items = new ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            items.add(jpeg("k" + i + ".jpg"));
+        }
+        List<MainViewModel.ProcessingState> seen = new ArrayList<>();
+        vm.getConvertProcessingState().observeForever(seen::add);
+
+        vm.startConversion(items, 1, 1, Bitmap.CompressFormat.PNG);
+        awaitMain(() -> !vm.getConvertOutputs().isEmpty());
+        vm.cancelConversion();
+        int cancelledAt = seen.size();
+        awaitMain(() -> seen.size() > cancelledAt);
+
+        assertEquals(MainViewModel.ProcessingState.CANCELLED, seen.get(seen.size() - 1));
+        assertFalse(vm.getConvertOutputs().isEmpty());
+
+        // The next run starts from nothing.
+        vm.startConversion(Arrays.asList(missing("x.jpg")), 1, 1, Bitmap.CompressFormat.PNG);
+        assertTrue(vm.getConvertOutputs().isEmpty());
+        awaitMain(() -> vm.getConvertProcessingState().getValue() == MainViewModel.ProcessingState.COMPLETED);
+        assertTrue(vm.getConvertOutputs().isEmpty());
+    }
 }

@@ -707,4 +707,9 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
         <item quantity="other">et %1$d autres</item>
     </plurals>
     <string name="selection_locked">Les fichiers ne peuvent pas être modifiés avant la fin de ce lot.</string>
+    <plurals name="status_cancelled_saved">
+        <item quantity="one">Annulé. %1$d fichier a été enregistré avant.</item>
+        <item quantity="many">Annulé. %1$d fichiers ont été enregistrés avant.</item>
+        <item quantity="other">Annulé. %1$d fichiers ont été enregistrés avant.</item>
+    </plurals>
 </resources>
