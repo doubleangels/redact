@@ -29,7 +29,7 @@ public final class MediaPickerContracts {
     }
 
     @NonNull
-    public static List<Uri> trimToMax(@NonNull List<Uri> uris, int max) {
+    public static <T> List<T> trimToMax(@NonNull List<T> uris, int max) {
         if (uris.size() <= max) {
             return uris;
         }

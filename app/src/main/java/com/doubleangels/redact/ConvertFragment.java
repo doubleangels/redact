@@ -127,19 +127,27 @@ public class ConvertFragment extends TabFragment {
         return true;
     }
 
-    /** Files picked, dropped or pasted become the selection, as many as a batch takes. */
+    /** Files picked, dropped or pasted join the selection, as many as a batch takes. */
     @Override
     void onMediaReceived(@NonNull List<Uri> received) {
         List<Uri> uris = received;
-        if (uris.size() > MediaPickerContracts.MAX_PICK_ITEMS) {
-            Notice.show(requireContext(),
-                    getString(R.string.media_picker_selection_capped, MediaPickerContracts.MAX_PICK_ITEMS),
-                    true);
+        boolean tooMany = uris.size() > MediaPickerContracts.MAX_PICK_ITEMS;
+        if (tooMany) {
+            showSelectionCapped();
             uris = MediaPickerContracts.trimToMax(uris, MediaPickerContracts.MAX_PICK_ITEMS);
         }
         if (mediaSelector != null && viewModel != null) {
-            mediaSelector.processMediaUrisAsync(uris, viewModel::setConvertSelectedItems);
+            mediaSelector.processMediaUrisAsync(uris, items -> {
+                if (viewModel.addConvertSelectedItems(items) > 0 && !tooMany && isAdded()) {
+                    showSelectionCapped();
+                }
+            });
         }
+    }
+
+    private void showSelectionCapped() {
+        Notice.show(requireContext(),
+                getString(R.string.media_picker_selection_capped, MediaPickerContracts.MAX_PICK_ITEMS), true);
     }
 
     @Nullable
@@ -196,7 +204,7 @@ public class ConvertFragment extends TabFragment {
         convertContentContainer = view.findViewById(R.id.convertContentContainer);
         convertSummaryCard = view.findViewById(R.id.convertSummaryCard);
         SummaryCard.bind(convertSummaryCard, R.drawable.ic_convert, R.string.convert_status_hint,
-                R.string.convert_select_files, AppPreferences.HINT_CONVERT);
+                R.string.button_add_files, AppPreferences.HINT_CONVERT);
         convertSelectedCountText = view.findViewById(R.id.summaryTitle);
         convertClearButton = view.findViewById(R.id.summaryClearButton);
         filesCountBadge = view.findViewById(R.id.filesCountBadge);
@@ -519,6 +527,8 @@ public class ConvertFragment extends TabFragment {
             if (chipFormatPng != null) chipFormatPng.setEnabled(!isProcessing);
             if (chipFormatWebp != null) chipFormatWebp.setEnabled(!isProcessing);
             if (chipFormatHeif != null) chipFormatHeif.setEnabled(!isProcessing);
+            SummaryCard.setSelectLabel(convertSummaryCard, state == MainViewModel.ProcessingState.COMPLETED
+                    ? R.string.convert_select_files : R.string.button_add_files);
             if (convertClearButton != null) convertClearButton.setEnabled(!isProcessing);
             if (convertFileAdapter != null) convertFileAdapter.setRemovable(!isProcessing);
 

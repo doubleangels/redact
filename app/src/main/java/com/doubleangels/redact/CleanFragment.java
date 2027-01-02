@@ -136,26 +136,32 @@ public class CleanFragment extends TabFragment {
         return true;
     }
 
-    /** Files picked, dropped or pasted become the selection, as many as a batch takes. */
+    /** Files picked, dropped or pasted join the selection, as many as a batch takes. */
     @Override
     void onMediaReceived(@NonNull List<Uri> received) {
         try {
             List<Uri> uris = received;
-            if (uris.size() > MediaPickerContracts.MAX_PICK_ITEMS) {
-                Notice.show(requireContext(),
-                        getString(R.string.media_picker_selection_capped, MediaPickerContracts.MAX_PICK_ITEMS),
-                        true);
+            boolean tooMany = uris.size() > MediaPickerContracts.MAX_PICK_ITEMS;
+            if (tooMany) {
+                showSelectionCapped();
                 uris = MediaPickerContracts.trimToMax(uris, MediaPickerContracts.MAX_PICK_ITEMS);
             }
             if (mediaSelector != null && viewModel != null) {
                 mediaSelector.processMediaUrisAsync(uris, items -> {
                     SentryManager.setCustomKey("clean.selected_count", items.size());
-                    viewModel.setSelectedItems(items);
+                    if (viewModel.addSelectedItems(items) > 0 && !tooMany && isAdded()) {
+                        showSelectionCapped();
+                    }
                 });
             }
         } catch (Exception e) {
             SentryManager.recordException(e);
         }
+    }
+
+    private void showSelectionCapped() {
+        Notice.show(requireContext(),
+                getString(R.string.media_picker_selection_capped, MediaPickerContracts.MAX_PICK_ITEMS), true);
     }
 
     @Nullable
@@ -231,7 +237,7 @@ public class CleanFragment extends TabFragment {
             cleanFailedButton = view.findViewById(R.id.cleanFailedButton);
             cleanSummaryCard = view.findViewById(R.id.cleanSummaryCard);
             SummaryCard.bind(cleanSummaryCard, R.drawable.ic_clean, R.string.clean_selected_hint,
-                    R.string.button_select_media, AppPreferences.HINT_CLEAN);
+                    R.string.button_add_files, AppPreferences.HINT_CLEAN);
             cleanSelectedCountText = view.findViewById(R.id.summaryTitle);
             cleanClearButton = view.findViewById(R.id.summaryClearButton);
 
@@ -588,6 +594,8 @@ public class CleanFragment extends TabFragment {
                     if (cleanClearButton != null) {
                         cleanClearButton.setEnabled(state != MainViewModel.ProcessingState.PROCESSING);
                     }
+                    SummaryCard.setSelectLabel(cleanSummaryCard, state == MainViewModel.ProcessingState.COMPLETED
+                            ? R.string.button_select_media : R.string.button_add_files);
                     if (MainViewModel.ProcessingState.isEnded(state)) {
                         FailedFiles.bind(cleanFailedButton, viewModel.getCleanFailed(), this::retryFailed);
                     } else {
@@ -771,9 +779,6 @@ public class CleanFragment extends TabFragment {
             if (viewModel.getCleanProcessingState().getValue()
                     == MainViewModel.ProcessingState.PROCESSING) {
                 return;
-            }
-            if (showingCleanResult()) {
-                viewModel.setCleanProcessingState(MainViewModel.ProcessingState.IDLE);
             }
             if (permissionManager.shouldRequestStorageBeforePicker()) {
                 SentryManager.logEvent("clean", "The app is requesting permissions.");

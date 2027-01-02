@@ -19,6 +19,7 @@ import com.doubleangels.redact.media.AppProcessingScope;
 import com.doubleangels.redact.media.BatchRun;
 import com.doubleangels.redact.media.FormatConverter;
 import com.doubleangels.redact.media.MediaItem;
+import com.doubleangels.redact.media.MediaPickerContracts;
 import com.doubleangels.redact.media.MediaProcessor;
 import com.doubleangels.redact.media.MediaSelector;
 import com.doubleangels.redact.media.ProgressUpdateThrottler;
@@ -32,7 +33,9 @@ import com.doubleangels.redact.ui.MainViewModel.ProcessingState;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -369,6 +372,57 @@ public final class ProcessingRepository {
         convertSelectedItems.setValue(items != null ? new ArrayList<>(items) : new ArrayList<>());
         persistMediaItems(KEY_CONVERT_URIS, KEY_CONVERT_NAMES, KEY_CONVERT_VIDEOS, items);
         return true;
+    }
+
+    /**
+     * Adds {@code items} to Clean's files, leaving out those already there. After a finished clean
+     * they replace them instead: the files there are done, and cleaning them again with the new
+     * ones would save every copy twice.
+     *
+     * @return how many didn't fit, as a batch takes {@link MediaPickerContracts#MAX_PICK_ITEMS}
+     */
+    @MainThread
+    int addSelectedItems(@NonNull List<MediaItem> items) {
+        boolean done = cleanProcessingState.getValue() == ProcessingState.COMPLETED;
+        List<MediaItem> merged = merge(done ? null : selectedItems.getValue(), items);
+        List<MediaItem> taken = MediaPickerContracts.trimToMax(merged, MediaPickerContracts.MAX_PICK_ITEMS);
+        if (!setSelectedItems(taken)) {
+            return 0;
+        }
+        if (done) {
+            setCleanProcessingState(ProcessingState.IDLE);
+        }
+        releaseStalePermissions(merged, taken, convertSelectedItems.getValue());
+        return merged.size() - taken.size();
+    }
+
+    /** Like {@link #addSelectedItems}, for Convert. */
+    @MainThread
+    int addConvertSelectedItems(@NonNull List<MediaItem> items) {
+        boolean done = convertProcessingState.getValue() == ProcessingState.COMPLETED;
+        List<MediaItem> merged = merge(done ? null : convertSelectedItems.getValue(), items);
+        List<MediaItem> taken = MediaPickerContracts.trimToMax(merged, MediaPickerContracts.MAX_PICK_ITEMS);
+        if (!setConvertSelectedItems(taken)) {
+            return 0;
+        }
+        if (done) {
+            setConvertProcessingState(ProcessingState.IDLE);
+        }
+        releaseStalePermissions(merged, taken, selectedItems.getValue());
+        return merged.size() - taken.size();
+    }
+
+    @NonNull
+    private static List<MediaItem> merge(@Nullable List<MediaItem> current, @NonNull List<MediaItem> added) {
+        Map<Uri, MediaItem> merged = new LinkedHashMap<>();
+        for (List<MediaItem> list : Arrays.asList(current, added)) {
+            if (list != null) {
+                for (MediaItem item : list) {
+                    merged.putIfAbsent(item.uri(), item);
+                }
+            }
+        }
+        return new ArrayList<>(merged.values());
     }
 
     /**

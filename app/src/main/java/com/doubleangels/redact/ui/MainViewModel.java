@@ -193,6 +193,16 @@ public class MainViewModel extends AndroidViewModel {
         return repository.setConvertSelectedItems(items);
     }
 
+    /** Adds to Clean's files, or replaces them after a finished clean; returns how many didn't fit. */
+    public int addSelectedItems(@NonNull List<MediaItem> items) {
+        return repository.addSelectedItems(items);
+    }
+
+    /** Adds to Convert's files, or replaces them after a finished convert; returns how many didn't fit. */
+    public int addConvertSelectedItems(@NonNull List<MediaItem> items) {
+        return repository.addConvertSelectedItems(items);
+    }
+
     /** A message for the screen to show once: observe this, then {@link #takeNotice}. */
     public LiveData<Integer> getNotice() {
         return repository.notice();

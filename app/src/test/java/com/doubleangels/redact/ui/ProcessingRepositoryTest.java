@@ -47,6 +47,64 @@ public class ProcessingRepositoryTest {
         AppProcessingScope.resetForTests();
     }
 
+    private static MediaItem item(int id) {
+        return new MediaItem(Uri.parse("content://com.example/" + id), false, id + ".jpg");
+    }
+
+    private static List<MediaItem> items(int from, int to) {
+        List<MediaItem> items = new ArrayList<>();
+        for (int i = from; i <= to; i++) {
+            items.add(item(i));
+        }
+        return items;
+    }
+
+    @Test
+    public void addedFiles_joinTheOnesThere_withoutRepeats() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        assertEquals(0, repository.addSelectedItems(items(1, 2)));
+        assertEquals(0, repository.addSelectedItems(items(2, 3)));
+        assertEquals(items(1, 3), repository.selectedItems().getValue());
+
+        assertEquals(0, repository.addConvertSelectedItems(items(1, 2)));
+        assertEquals(0, repository.addConvertSelectedItems(items(2, 3)));
+        assertEquals(items(1, 3), repository.convertSelectedItems().getValue());
+    }
+
+    @Test
+    public void addedFiles_stopAtWhatABatchTakes() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        repository.addSelectedItems(items(1, 98));
+        assertEquals(3, repository.addSelectedItems(items(99, 103)));
+        assertEquals(items(1, 100), repository.selectedItems().getValue());
+        assertEquals(1, repository.addConvertSelectedItems(items(1, 101)));
+    }
+
+    @Test
+    public void afterAFinishedJob_newFilesReplaceTheOnesThatAreDone() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        repository.setSelectedItems(items(1, 2));
+        repository.setCleanProcessingState(MainViewModel.ProcessingState.COMPLETED);
+        repository.addSelectedItems(items(3, 3));
+        assertEquals(items(3, 3), repository.selectedItems().getValue());
+        assertEquals(MainViewModel.ProcessingState.IDLE, repository.cleanProcessingState().getValue());
+
+        repository.setConvertSelectedItems(items(1, 2));
+        repository.setConvertProcessingState(MainViewModel.ProcessingState.COMPLETED);
+        repository.addConvertSelectedItems(items(3, 3));
+        assertEquals(items(3, 3), repository.convertSelectedItems().getValue());
+        assertEquals(MainViewModel.ProcessingState.IDLE, repository.convertProcessingState().getValue());
+    }
+
+    @Test
+    public void addingDuringAJob_isRefused() {
+        ProcessingRepository repository = AppProcessingScope.get(app).repository();
+        repository.setSelectedItems(items(1, 2));
+        repository.setCleanProcessingState(MainViewModel.ProcessingState.PROCESSING);
+        assertEquals(0, repository.addSelectedItems(items(3, 3)));
+        assertEquals(items(1, 2), repository.selectedItems().getValue());
+    }
+
     private static List<MediaItem> oneItem() {
         List<MediaItem> items = new ArrayList<>();
         items.add(new MediaItem(Uri.parse("content://com.example/1"), false, "a.jpg"));

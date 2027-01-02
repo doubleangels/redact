@@ -28,11 +28,16 @@ public final class SummaryCard {
                             @StringRes int selectLabel, @NonNull String hintTab) {
         ((ImageView) card.findViewById(R.id.summaryIcon)).setImageResource(icon);
         ((TextView) card.findViewById(R.id.summaryHint)).setText(hint);
+        setSelectLabel(card, selectLabel);
+        refreshHint(card, hintTab);
+    }
+
+    /** What the select button says it does: it adds files, or starts over once a job has finished. */
+    public static void setSelectLabel(@NonNull View card, @StringRes int selectLabel) {
         View select = card.findViewById(R.id.selectButton);
         CharSequence label = card.getContext().getString(selectLabel);
         select.setContentDescription(label);
         select.setTooltipText(label);
-        refreshHint(card, hintTab);
     }
 
     /** Hides the hint once the tab has been used; called again whenever the selection changes. */

@@ -668,4 +668,5 @@
     <string name="share_first_items_only">最初の %1$d 件のファイルのみ共有されます。</string>
     <string name="clean_summary_kinds">主な内訳：%1$s。</string>
     <string name="share_copying_progress">ファイルをコピー中（%1$d/%2$d）…</string>
+    <string name="button_add_files">ファイルを追加</string>
 </resources>

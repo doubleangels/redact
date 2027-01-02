@@ -717,4 +717,5 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="share_first_items_only">Verranno condivisi solo i primi %1$d file.</string>
     <string name="clean_summary_kinds">Tra questi: %1$s.</string>
     <string name="share_copying_progress">Copia del file %1$d di %2$d…</string>
+    <string name="button_add_files">Aggiungi File</string>
 </resources>

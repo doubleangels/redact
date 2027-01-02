@@ -709,4 +709,5 @@
     <string name="share_first_items_only" tools:ignore="PluralsCandidate">Only the first %1$d files will be shared.</string>
     <string name="clean_summary_kinds">Among them: %1$s.</string>
     <string name="share_copying_progress" tools:ignore="PluralsCandidate">Copying file %1$d of %2$d…</string>
+    <string name="button_add_files">Add Files</string>
 </resources>
