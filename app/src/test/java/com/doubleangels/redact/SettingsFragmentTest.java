@@ -593,18 +593,16 @@ public class SettingsFragmentTest {
     }
 
     @Test
-    public void defaultFormatHelpers_followTheSavedDefaults() {
-        AppPreferences.setDefaultImageFormatIndex(activity, 1);
-        AppPreferences.setDefaultVideoFormatIndex(activity, 2);
-
-        assertEquals(1, SettingsFragment.defaultFormatIndexForSelection(activity, 3, 0));
-        assertEquals(2, SettingsFragment.defaultFormatIndexForSelection(activity, 0, 2));
-        assertEquals(1, SettingsFragment.defaultFormatIndexForSelection(activity, 1, 1));
-        assertEquals(R.id.chipFormatJpeg, SettingsFragment.chipIdForFormatIndex(0));
-        assertEquals(R.id.chipFormatPng, SettingsFragment.chipIdForFormatIndex(1));
-        assertEquals(R.id.chipFormatWebp, SettingsFragment.chipIdForFormatIndex(2));
-        assertEquals(R.id.chipFormatHeif, SettingsFragment.chipIdForFormatIndex(3));
-        assertEquals(R.id.chipFormatJpeg, SettingsFragment.chipIdForFormatIndex(99));
+    public void aDefaultFormatIndex_namesItsChipInConvert() {
+        assertEquals(R.id.chipFormatJpeg, SettingsFragment.chipIdForImageFormatIndex(0));
+        assertEquals(R.id.chipFormatH264, SettingsFragment.chipIdForVideoFormatIndex(0));
+        assertEquals(R.id.chipFormatPng, SettingsFragment.chipIdForImageFormatIndex(1));
+        assertEquals(R.id.chipFormatH265, SettingsFragment.chipIdForVideoFormatIndex(1));
+        assertEquals(R.id.chipFormatWebp, SettingsFragment.chipIdForImageFormatIndex(2));
+        assertEquals(R.id.chipFormatVp9, SettingsFragment.chipIdForVideoFormatIndex(2));
+        assertEquals(R.id.chipFormatHeif, SettingsFragment.chipIdForImageFormatIndex(3));
+        assertEquals(R.id.chipFormatAv1, SettingsFragment.chipIdForVideoFormatIndex(3));
+        assertEquals(R.id.chipFormatJpeg, SettingsFragment.chipIdForImageFormatIndex(99));
     }
 
     /** Leaves Settings and comes back, which re-reads the output folders. */

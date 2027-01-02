@@ -775,7 +775,7 @@ public final class ProcessingRepository {
 
     void startConversion(
             List<MediaItem> items,
-            int formatIndex,
+            int videoFormatIndex,
             int imageFormatIndex,
             Bitmap.CompressFormat imageFormat) {
         if (items == null || items.isEmpty()) return;
@@ -811,7 +811,7 @@ public final class ProcessingRepository {
         convertFeedbackEventId = null;
         final SentryId reportedBefore = SentryManager.lastReportedEventId();
         scope.convertExecutor().execute(() -> runConversion(
-                items, total, formatIndex, imageFormatIndex, outputs, failed, runGeneration, reportedBefore));
+                items, total, videoFormatIndex, imageFormatIndex, outputs, failed, runGeneration, reportedBefore));
     }
 
     private boolean convertStopped(int runGeneration) {
@@ -820,20 +820,20 @@ public final class ProcessingRepository {
                 || runGeneration != scope.convertGeneration().get();
     }
 
-    private void runConversion(List<MediaItem> items, int total, int formatIndex, int imageFormatIndex,
+    private void runConversion(List<MediaItem> items, int total, int videoFormatIndex, int imageFormatIndex,
                                @NonNull List<Uri> outputs, @NonNull List<MediaProcessor.Failed> failed,
                                int runGeneration, @Nullable SentryId reportedBefore) {
         BatchRun.Result result = new BatchRun.Result(0, 0, true);
         try {
             result = BatchRun.run(AppMetrics.CONVERT, items, 0, MediaItem::isVideo,
                     () -> convertStopped(runGeneration),
-                    (item, i) -> convertOne(item, i + 1, total, formatIndex, imageFormatIndex, outputs, runGeneration),
+                    (item, i) -> convertOne(item, i + 1, total, videoFormatIndex, imageFormatIndex, outputs, runGeneration),
                     new BatchRun.Hooks<>() {
                         @Override
                         public void onFailed(@NonNull MediaItem item, int i, @Nullable Throwable error,
                                              @NonNull String outcome) {
                             failed.add(new MediaProcessor.Failed(item, MediaProcessor.FailReason.of(outcome)));
-                            AppMetrics.convertFormat(targetMimeType(item, formatIndex, imageFormatIndex), outcome);
+                            AppMetrics.convertFormat(targetMimeType(item, videoFormatIndex, imageFormatIndex), outcome);
                         }
 
                         @Override
@@ -894,22 +894,22 @@ public final class ProcessingRepository {
 
     /** The format a file is converted to, as the convert.format metric names it. */
     @NonNull
-    private static String targetMimeType(@NonNull MediaItem item, int formatIndex, int imageFormatIndex) {
+    private static String targetMimeType(@NonNull MediaItem item, int videoFormatIndex, int imageFormatIndex) {
         return item.isVideo()
-                ? AppMetrics.videoFormatMimeType(AppPreferences.clampFormatIndex(formatIndex))
+                ? AppMetrics.videoFormatMimeType(AppPreferences.clampFormatIndex(videoFormatIndex))
                 : AppMetrics.imageFormatMimeType(FormatConverter.formatAtIndex(imageFormatIndex).name());
     }
 
     /** Converts the {@code index}th of {@code total} files, reporting its progress. */
     @NonNull
-    private BatchRun.Outcome convertOne(@NonNull MediaItem mediaItem, int index, int total, int formatIndex,
+    private BatchRun.Outcome convertOne(@NonNull MediaItem mediaItem, int index, int total, int videoFormatIndex,
                                         int imageFormatIndex, @NonNull List<Uri> outputs, int runGeneration)
             throws Exception {
         Uri uri = mediaItem.uri();
         final String name = mediaItem.displayName(app);
         // Empty, not the display label, so a nameless source still gets a random output name.
         final String outputName = mediaItem.fileName() != null ? mediaItem.fileName() : "";
-        String targetMimeType = targetMimeType(mediaItem, formatIndex, imageFormatIndex);
+        String targetMimeType = targetMimeType(mediaItem, videoFormatIndex, imageFormatIndex);
         int overallStart = total > 0 ? ((index - 1) * 100) / total : 0;
         String itemLine = app.getString(R.string.convert_progress_item, index, total);
         updateConvertProgressPercent(overallStart, itemLine);
@@ -919,7 +919,7 @@ public final class ProcessingRepository {
                     app,
                     uri,
                     outputName,
-                    formatIndex,
+                    videoFormatIndex,
                     p -> {
                         int overall = total > 0 ? ((index - 1) * 100 + p) / total : 0;
                         String detail = app.getString(
@@ -935,10 +935,10 @@ public final class ProcessingRepository {
                     () -> convertStopped(runGeneration));
             outputs.add(converted.output());
             int used = converted.usedFormatIndex();
-            if (used != formatIndex) {
+            if (used != videoFormatIndex) {
                 targetMimeType = AppMetrics.videoFormatMimeType(used);
                 AppMetrics.codecFallback(used);
-                String requestedLabel = FormatConverter.videoFormatLabel(app, formatIndex);
+                String requestedLabel = FormatConverter.videoFormatLabel(app, videoFormatIndex);
                 String usedLabel = FormatConverter.videoFormatLabel(app, used);
                 convertProgressMessage.postValue(
                         app.getString(R.string.convert_codec_fallback, requestedLabel, usedLabel));

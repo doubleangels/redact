@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -88,14 +87,12 @@ public class ConvertFragment extends TabFragment {
     private TextView formatLabel;
     private TextView formatBadge;
     private ChipGroup formatChipGroup;
-    private Chip chipFormatJpeg;
-    private Chip chipFormatPng;
-    private Chip chipFormatWebp;
-    private Chip chipFormatHeif;
-    private int lastFormatNumImages = -1;
+    private ChipGroup videoFormatChipGroup;
+    private View imageFormatLabel;
+    private View videoFormatLabel;
     /** True once the user taps a format chip; the default then stops overriding it as the selection changes. */
-    private boolean userPickedFormat;
-    private int lastFormatNumVideos = -1;
+    private boolean userPickedImageFormat;
+    private boolean userPickedVideoFormat;
     private TextView filesCountBadge;
 
     private View emptyStateContainer;
@@ -196,10 +193,9 @@ public class ConvertFragment extends TabFragment {
         formatLabel = view.findViewById(R.id.formatLabel);
         formatBadge = view.findViewById(R.id.formatBadge);
         formatChipGroup = view.findViewById(R.id.formatChipGroup);
-        chipFormatJpeg = view.findViewById(R.id.chipFormatJpeg);
-        chipFormatPng = view.findViewById(R.id.chipFormatPng);
-        chipFormatWebp = view.findViewById(R.id.chipFormatWebp);
-        chipFormatHeif = view.findViewById(R.id.chipFormatHeif);
+        videoFormatChipGroup = view.findViewById(R.id.videoFormatChipGroup);
+        imageFormatLabel = view.findViewById(R.id.imageFormatLabel);
+        videoFormatLabel = view.findViewById(R.id.videoFormatLabel);
 
         emptyStateContainer = view.findViewById(R.id.emptyStateContainer);
         emptyStateSelectButton = view.findViewById(R.id.emptyStateSelectButton);
@@ -220,15 +216,13 @@ public class ConvertFragment extends TabFragment {
             });
         }
 
-        if (formatChipGroup != null) {
-            formatChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> updateFormatBadge());
-            View.OnClickListener markUserPick = chip -> userPickedFormat = true;
-            for (Chip chip : new Chip[] {chipFormatJpeg, chipFormatPng, chipFormatWebp, chipFormatHeif}) {
-                if (chip != null) {
-                    chip.setOnClickListener(markUserPick);
-                }
-            }
-        }
+        // HEIC needs Android 14.
+        view.findViewById(R.id.chipFormatHeif).setVisibility(
+                FormatConverter.effectiveImageFormatIndex(3) == 3 ? View.VISIBLE : View.GONE);
+        formatChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> updateFormatBadge());
+        videoFormatChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> updateFormatBadge());
+        onChipTapped(formatChipGroup, () -> userPickedImageFormat = true);
+        onChipTapped(videoFormatChipGroup, () -> userPickedVideoFormat = true);
 
         RecyclerView recyclerView = view.findViewById(R.id.convertFileList);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -345,109 +339,68 @@ public class ConvertFragment extends TabFragment {
         return items != null ? items : List.of();
     }
 
-    /**
-     * Shows format chips only after media is selected; labels match image-only, video-only, or
-     * mixed selection.
-     */
-    private void refreshFormatSectionForSelection(List<MediaItem> selectedItems) {
-        if (formatSection == null) {
-            return;
+    private static void onChipTapped(@NonNull ChipGroup group, @NonNull Runnable action) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            group.getChildAt(i).setOnClickListener(chip -> action.run());
         }
-        int n = selectedItems.size();
-        if (n == 0) {
+    }
+
+    private static void setChipsEnabled(@NonNull ChipGroup group, boolean enabled) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            group.getChildAt(i).setEnabled(enabled);
+        }
+    }
+
+    /** Shows the photo formats while photos are selected, and the video formats while videos are. */
+    private void refreshFormatSectionForSelection(List<MediaItem> selectedItems) {
+        if (selectedItems.isEmpty()) {
             formatSection.setVisibility(View.GONE);
             // An empty selection ends the session: the next one starts from the saved defaults.
-            lastFormatNumImages = -1;
-            lastFormatNumVideos = -1;
-            userPickedFormat = false;
+            userPickedImageFormat = false;
+            userPickedVideoFormat = false;
             return;
         }
-        int numImages = 0;
-        int numVideos = 0;
+        boolean images = false;
+        boolean videos = false;
         for (MediaItem item : selectedItems) {
-            if (item.isVideo()) {
-                numVideos++;
-            } else {
-                numImages++;
-            }
+            videos |= item.isVideo();
+            images |= !item.isVideo();
         }
         formatSection.setVisibility(View.VISIBLE);
+        formatChipGroup.setVisibility(images ? View.VISIBLE : View.GONE);
+        videoFormatChipGroup.setVisibility(videos ? View.VISIBLE : View.GONE);
+        boolean both = images && videos;
+        imageFormatLabel.setVisibility(both ? View.VISIBLE : View.GONE);
+        videoFormatLabel.setVisibility(both ? View.VISIBLE : View.GONE);
+        formatLabel.setText(both ? R.string.convert_output_format_mixed
+                : images ? R.string.convert_output_format_images : R.string.convert_output_format_videos);
 
-        boolean showFourthChip;
-        if (numVideos == 0) {
-            showFourthChip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
-        } else if (numImages == 0) {
-            showFourthChip = true;
-        } else {
-            showFourthChip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE;
+        if (!userPickedImageFormat) {
+            formatChipGroup.check(SettingsFragment.chipIdForImageFormatIndex(FormatConverter
+                    .effectiveImageFormatIndex(AppPreferences.getDefaultImageFormatIndex(requireContext()))));
         }
-        if (chipFormatHeif != null) {
-            chipFormatHeif.setVisibility(showFourthChip ? View.VISIBLE : View.GONE);
-            if (!showFourthChip && formatChipGroup.getCheckedChipId() == R.id.chipFormatHeif) {
-                chipFormatJpeg.setChecked(true);
-            }
+        if (!userPickedVideoFormat) {
+            videoFormatChipGroup.check(SettingsFragment.chipIdForVideoFormatIndex(
+                    AppPreferences.getDefaultVideoFormatIndex(requireContext())));
         }
-
-        if (numVideos == 0) {
-            formatLabel.setText(R.string.convert_output_format_images);
-            chipFormatJpeg.setText(R.string.convert_format_jpeg);
-            chipFormatPng.setText(R.string.convert_format_png);
-            chipFormatWebp.setText(R.string.convert_format_webp);
-            if (chipFormatHeif != null) {
-                chipFormatHeif.setText(R.string.convert_format_heif);
-            }
-        } else if (numImages == 0) {
-            formatLabel.setText(R.string.convert_output_format_videos);
-            chipFormatJpeg.setText(R.string.convert_format_h264);
-            chipFormatPng.setText(R.string.convert_format_h265);
-            chipFormatWebp.setText(R.string.convert_format_vp9);
-            if (chipFormatHeif != null) {
-                chipFormatHeif.setText(R.string.convert_format_av1);
-            }
-        } else {
-            formatLabel.setText(R.string.convert_output_format_mixed);
-            chipFormatJpeg.setText(getString(R.string.convert_format_mixed_pair,
-                    getString(R.string.convert_format_jpeg), getString(R.string.convert_format_h264)));
-            chipFormatPng.setText(getString(R.string.convert_format_mixed_pair,
-                    getString(R.string.convert_format_png), getString(R.string.convert_format_h265)));
-            chipFormatWebp.setText(getString(R.string.convert_format_mixed_pair,
-                    getString(R.string.convert_format_webp), getString(R.string.convert_format_vp9)));
-            if (chipFormatHeif != null) {
-                chipFormatHeif.setText(getString(R.string.convert_format_mixed_pair,
-                        getString(R.string.convert_format_heif), getString(R.string.convert_format_av1)));
-            }
-        }
-
-        boolean compositionChanged = numImages != lastFormatNumImages || numVideos != lastFormatNumVideos;
-        int checkedId = formatChipGroup.getCheckedChipId();
-        boolean noChipChecked = checkedId == View.NO_ID;
-        if (noChipChecked || (compositionChanged && !userPickedFormat)) {
-            int defaultIndex = SettingsFragment.defaultFormatIndexForSelection(
-                    requireContext(), numImages, numVideos);
-            if (chipFormatHeif == null || chipFormatHeif.getVisibility() != View.VISIBLE) {
-                if (defaultIndex == 3) {
-                    defaultIndex = 0;
-                }
-            }
-            formatChipGroup.check(SettingsFragment.chipIdForFormatIndex(defaultIndex));
-        }
-        lastFormatNumImages = numImages;
-        lastFormatNumVideos = numVideos;
         updateFormatBadge();
     }
 
+    /** Names the format each kind of selected file becomes. */
     private void updateFormatBadge() {
-        if (formatBadge == null || formatChipGroup == null) {
-            return;
-        }
-        int checkedId = formatChipGroup.getCheckedChipId();
-        Chip chip = formatChipGroup.findViewById(checkedId);
-        if (chip != null && chip.getVisibility() == View.VISIBLE) {
-            formatBadge.setText(chip.getText());
-            formatBadge.setVisibility(View.VISIBLE);
-        } else {
-            formatBadge.setVisibility(View.GONE);
-        }
+        CharSequence image = checkedText(formatChipGroup);
+        CharSequence video = checkedText(videoFormatChipGroup);
+        formatBadge.setText(image != null && video != null
+                ? getString(R.string.convert_format_mixed_pair, image, video)
+                : image != null ? image : video);
+        formatBadge.setVisibility(image != null || video != null ? View.VISIBLE : View.GONE);
+    }
+
+    /** The label of the group's checked chip, or null while the group is hidden. */
+    @Nullable
+    private static CharSequence checkedText(@NonNull ChipGroup group) {
+        Chip chip = group.findViewById(group.getCheckedChipId());
+        return chip != null && group.getVisibility() == View.VISIBLE ? chip.getText() : null;
     }
 
     private void openMediaPicker() {
@@ -460,18 +413,9 @@ public class ConvertFragment extends TabFragment {
         }
     }
 
-    private int getSelectedFormatIndex() {
-        int checkedId = formatChipGroup.getCheckedChipId();
-        if (checkedId == R.id.chipFormatPng) {
-            return 1;
-        }
-        if (checkedId == R.id.chipFormatWebp) {
-            return 2;
-        }
-        if (checkedId == R.id.chipFormatHeif) {
-            return 3;
-        }
-        return 0;
+    /** Which chip of {@code group} is checked; the chips are in the order of the format settings. */
+    private static int selectedIndex(@NonNull ChipGroup group) {
+        return Math.max(0, group.indexOfChild(group.findViewById(group.getCheckedChipId())));
     }
 
     private void setupObservers() {
@@ -525,10 +469,8 @@ public class ConvertFragment extends TabFragment {
             boolean justCompleted = Haptics.justCompleted(lastObservedConvertState, state);
             lastObservedConvertState = state;
             boolean isProcessing = state == MainViewModel.ProcessingState.PROCESSING;
-            if (chipFormatJpeg != null) chipFormatJpeg.setEnabled(!isProcessing);
-            if (chipFormatPng != null) chipFormatPng.setEnabled(!isProcessing);
-            if (chipFormatWebp != null) chipFormatWebp.setEnabled(!isProcessing);
-            if (chipFormatHeif != null) chipFormatHeif.setEnabled(!isProcessing);
+            setChipsEnabled(formatChipGroup, !isProcessing);
+            setChipsEnabled(videoFormatChipGroup, !isProcessing);
             SummaryCard.setSelectLabel(convertSummaryCard, state == MainViewModel.ProcessingState.COMPLETED
                     ? R.string.convert_select_files : R.string.button_add_files);
             if (convertClearButton != null) convertClearButton.setEnabled(!isProcessing);
@@ -617,12 +559,12 @@ public class ConvertFragment extends TabFragment {
             statusText.setText(R.string.convert_nothing_selected);
             return;
         }
-        int formatIndex = getSelectedFormatIndex();
-        int imageFormatIndex = FormatConverter.effectiveImageFormatIndex(formatIndex);
+        int videoFormatIndex = selectedIndex(videoFormatChipGroup);
+        int imageFormatIndex = FormatConverter.effectiveImageFormatIndex(selectedIndex(formatChipGroup));
         Bitmap.CompressFormat imageFormat = FormatConverter.formatAtIndex(imageFormatIndex);
-        // Below Android 14, or on a phone whose Android has no HEIC encoder, HEIC becomes JPEG.
-        final boolean heicOutputFallback = formatIndex == 3
-                && (imageFormatIndex != formatIndex || !FormatConverter.isHeicOutputSupported());
+        // On a phone whose Android has no HEIC encoder, HEIC becomes JPEG.
+        final boolean heicOutputFallback = formatChipGroup.getVisibility() == View.VISIBLE
+                && imageFormatIndex == 3 && !FormatConverter.isHeicOutputSupported();
 
         progressBar.setIndeterminate(false);
         progressBar.setMax(100);
@@ -643,7 +585,7 @@ public class ConvertFragment extends TabFragment {
                 // The checks take a moment, and files swapped out meanwhile have lost the read
                 // access a convert of them needs.
                 if (f != null && selectedItems.equals(f.currentSelectedItems())) {
-                    f.viewModel.startConversion(selectedItems, formatIndex, imageFormatIndex, imageFormat);
+                    f.viewModel.startConversion(selectedItems, videoFormatIndex, imageFormatIndex, imageFormat);
                 }
             };
             boolean hasAnimatedImage;

@@ -823,18 +823,29 @@ public class CleanConvertFragmentsTest {
     }
 
     @Test
-    public void convert_videoOnlyAndMixedSelections_relabelTheFormatChips() {
+    public void convert_photosAndVideos_eachHaveTheirOwnFormats() {
         View v = convert();
 
         vm.setConvertSelectedItems(Arrays.asList(video("a.mp4")));
         idle();
         assertEquals(activity.getString(R.string.convert_output_format_videos), text(v, R.id.formatLabel));
-        assertEquals(activity.getString(R.string.convert_format_h264), text(v, R.id.chipFormatJpeg));
-        assertEquals(View.VISIBLE, visibility(v, R.id.chipFormatHeif));
+        assertEquals(View.GONE, visibility(v, R.id.formatChipGroup));
+        assertEquals(View.VISIBLE, visibility(v, R.id.videoFormatChipGroup));
+        assertEquals(View.GONE, visibility(v, R.id.videoFormatLabel));
+        assertEquals(activity.getString(R.string.convert_format_h264), text(v, R.id.formatBadge));
 
         vm.setConvertSelectedItems(Arrays.asList(video("a.mp4"), image("b.jpg")));
         idle();
         assertEquals(activity.getString(R.string.convert_output_format_mixed), text(v, R.id.formatLabel));
+        assertEquals(View.VISIBLE, visibility(v, R.id.formatChipGroup));
+        assertEquals(View.VISIBLE, visibility(v, R.id.imageFormatLabel));
+        assertEquals(View.VISIBLE, visibility(v, R.id.videoFormatLabel));
+        v.findViewById(R.id.chipFormatPng).performClick();
+        v.findViewById(R.id.chipFormatAv1).performClick();
+        idle();
+        assertEquals(activity.getString(R.string.convert_format_mixed_pair,
+                activity.getString(R.string.convert_format_png),
+                activity.getString(R.string.convert_format_av1)), text(v, R.id.formatBadge));
 
         vm.setConvertSelectedItems(new ArrayList<>());
         idle();
@@ -887,7 +898,8 @@ public class CleanConvertFragmentsTest {
 
         vm.setConvertSelectedItems(Arrays.asList(video("b.mp4")));
         idle();
-        assertEquals(R.id.chipFormatPng, group.getCheckedChipId());   // the video default (index 1)
+        // The video default (index 1).
+        assertEquals(R.id.chipFormatH265, v.<ChipGroup>findViewById(R.id.videoFormatChipGroup).getCheckedChipId());
 
         vm.setConvertSelectedItems(Arrays.asList(image("a.jpg")));
         idle();

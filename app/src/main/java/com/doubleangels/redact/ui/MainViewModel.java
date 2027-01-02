@@ -334,10 +334,10 @@ public class MainViewModel extends AndroidViewModel {
      */
     public void startConversion(
             List<MediaItem> items,
-            int formatIndex,
+            int videoFormatIndex,
             int imageFormatIndex,
             Bitmap.CompressFormat imageFormat) {
-        repository.startConversion(items, formatIndex, imageFormatIndex, imageFormat);
+        repository.startConversion(items, videoFormatIndex, imageFormatIndex, imageFormat);
     }
 
     public void cancelConversion() {

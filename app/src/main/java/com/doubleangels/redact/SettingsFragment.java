@@ -1291,24 +1291,23 @@ public class SettingsFragment extends TabFragment {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-  /** Applies saved default format index to Convert tab chips. */
-    public static int defaultFormatIndexForSelection(@NonNull Context context,
-                                                     int numImages, int numVideos) {
-        if (numVideos == 0) {
-            return AppPreferences.getDefaultImageFormatIndex(context);
-        }
-        if (numImages == 0) {
-            return AppPreferences.getDefaultVideoFormatIndex(context);
-        }
-        return AppPreferences.getDefaultImageFormatIndex(context);
-    }
-
-    public static int chipIdForFormatIndex(int index) {
+    /** Convert's photo format chip for a saved default format index. */
+    public static int chipIdForImageFormatIndex(int index) {
         return switch (index) {
             case 1 -> R.id.chipFormatPng;
             case 2 -> R.id.chipFormatWebp;
             case 3 -> R.id.chipFormatHeif;
             default -> R.id.chipFormatJpeg;
+        };
+    }
+
+    /** Convert's video format chip for a saved default format index. */
+    public static int chipIdForVideoFormatIndex(int index) {
+        return switch (index) {
+            case 1 -> R.id.chipFormatH265;
+            case 2 -> R.id.chipFormatVp9;
+            case 3 -> R.id.chipFormatAv1;
+            default -> R.id.chipFormatH264;
         };
     }
 
