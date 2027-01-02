@@ -65,6 +65,7 @@ public final class CleanQuickToggles {
                 if (!syncing) {
                     listener.onCheckedChanged(button, on);
                     showPreset();
+                    showPrecision();
                 }
             });
         }
@@ -81,8 +82,21 @@ public final class CleanQuickToggles {
             set(camera, !strictClean && AppPreferences.isPreserveCameraSettings(context), !locked && !strictClean);
             set(audio, AppPreferences.isRemoveAudio(context), !locked);
             showPreset();
+            showPrecision();
         } finally {
             syncing = false;
+        }
+    }
+
+    /** Names what Keep Location and Keep Date keep while Settings has them keep less than all of it. */
+    private void showPrecision() {
+        if (location != null) {
+            location.setText(location.isChecked() && AppPreferences.isApproximateLocation(context)
+                    ? R.string.settings_approximate_location : R.string.settings_preserve_location);
+        }
+        if (date != null) {
+            date.setText(date.isChecked() && AppPreferences.isDateOnly(context)
+                    ? R.string.settings_date_only : R.string.settings_preserve_date);
         }
     }
 

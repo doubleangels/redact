@@ -272,6 +272,32 @@ public class NewCleanAndScanFeaturesTest {
     }
 
     @Test
+    public void keepChips_sayWhenTheyKeepLess() {
+        View root = LayoutInflater.from(themed).inflate(R.layout.fragment_clean, null);
+        AppPreferences.setStrictClean(app, false);
+        AppPreferences.setApproximateLocation(app, true);
+        AppPreferences.setDateOnly(app, true);
+        CleanQuickToggles toggles = new CleanQuickToggles(root);
+        Chip location = root.findViewById(R.id.chipKeepLocation);
+        Chip date = root.findViewById(R.id.chipKeepDate);
+        // Off, they still say what turning them on does.
+        assertEquals(app.getString(R.string.settings_preserve_location), location.getText().toString());
+        assertEquals(app.getString(R.string.settings_preserve_date), date.getText().toString());
+
+        date.setChecked(true);
+        assertEquals(app.getString(R.string.settings_date_only), date.getText().toString());
+        AppPreferences.setPreserveLocation(app, true);
+        toggles.sync();
+        assertEquals(app.getString(R.string.settings_approximate_location), location.getText().toString());
+
+        AppPreferences.setApproximateLocation(app, false);
+        AppPreferences.setDateOnly(app, false);
+        toggles.sync();
+        assertEquals(app.getString(R.string.settings_preserve_location), location.getText().toString());
+        assertEquals(app.getString(R.string.settings_preserve_date), date.getText().toString());
+    }
+
+    @Test
     public void presetChip_showsAndPicksThePreset_andLocksWithTheOthers() {
         View root = LayoutInflater.from(themed).inflate(R.layout.fragment_clean, null);
         AppPreferences.resetAll(app);
