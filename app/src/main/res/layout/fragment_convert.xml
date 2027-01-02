@@ -161,6 +161,56 @@
                             app:closeIconVisible="false" />
                     </com.google.android.material.chip.ChipGroup>
 
+                    <!-- The Image Quality setting, for the photo formats that have one. -->
+                    <TextView
+                        android:id="@+id/imageQualityLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/spacing_medium"
+                        android:text="@string/settings_image_quality"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/imageQualityChipGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="4dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipQualityHigh"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_quality_high"
+                            app:checkedIconVisible="true"
+                            app:chipIconVisible="false"
+                            app:closeIconVisible="false" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipQualityBalanced"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_quality_balanced"
+                            app:checkedIconVisible="true"
+                            app:chipIconVisible="false"
+                            app:closeIconVisible="false" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipQualitySmaller"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/settings_quality_smaller"
+                            app:checkedIconVisible="true"
+                            app:chipIconVisible="false"
+                            app:closeIconVisible="false" />
+                    </com.google.android.material.chip.ChipGroup>
+
                     <TextView
                         android:id="@+id/videoFormatLabel"
                         android:layout_width="match_parent"

@@ -593,6 +593,18 @@ public class SettingsFragmentTest {
     }
 
     @Test
+    public void imageQuality_showsWhatConvertSetMeanwhile() {
+        activity.selectTab(R.id.navigation_convert);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+        AppPreferences.setImageQualityPreset(activity, AppPreferences.QUALITY_PRESET_SMALLER);
+        activity.selectTab(R.id.navigation_settings);
+        shadowOf(android.os.Looper.getMainLooper()).idle();
+
+        TextView quality = settings.findViewById(R.id.dropdownImageQuality);
+        assertEquals(activity.getString(R.string.settings_quality_smaller), quality.getText().toString());
+    }
+
+    @Test
     public void aDefaultFormatIndex_namesItsChipInConvert() {
         assertEquals(R.id.chipFormatJpeg, SettingsFragment.chipIdForImageFormatIndex(0));
         assertEquals(R.id.chipFormatH264, SettingsFragment.chipIdForVideoFormatIndex(0));

@@ -870,6 +870,34 @@ public class CleanConvertFragmentsTest {
     }
 
     @Test
+    public void convert_imageQuality_isTheSettingAndHiddenForPngAndVideos() {
+        AppPreferences.setImageQualityPreset(activity, AppPreferences.QUALITY_PRESET_BALANCED);
+        View v = convert();
+        ChipGroup quality = v.findViewById(R.id.imageQualityChipGroup);
+        vm.setConvertSelectedItems(Arrays.asList(image("a.jpg")));
+        idle();
+        assertEquals(View.VISIBLE, quality.getVisibility());
+        assertEquals(R.id.chipQualityBalanced, quality.getCheckedChipId());
+
+        v.findViewById(R.id.chipQualitySmaller).performClick();
+        assertEquals(AppPreferences.QUALITY_PRESET_SMALLER, AppPreferences.getImageQualityPreset(activity));
+
+        // Changed in Settings meanwhile.
+        tab("clean", R.id.navigation_clean);
+        AppPreferences.setImageQualityPreset(activity, AppPreferences.QUALITY_PRESET_HIGH);
+        convert();
+        assertEquals(R.id.chipQualityHigh, quality.getCheckedChipId());
+
+        v.findViewById(R.id.chipFormatPng).performClick();
+        assertEquals(View.GONE, quality.getVisibility());
+        v.findViewById(R.id.chipFormatJpeg).performClick();
+        vm.setConvertSelectedItems(Arrays.asList(video("a.mp4")));
+        idle();
+        assertEquals(View.GONE, quality.getVisibility());
+        assertEquals(View.GONE, visibility(v, R.id.imageQualityLabel));
+    }
+
+    @Test
     public void convert_aFormatTheUserPicked_survivesChangesToTheSelection() {
         View v = convert();
         ChipGroup group = v.findViewById(R.id.formatChipGroup);

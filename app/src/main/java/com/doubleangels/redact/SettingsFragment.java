@@ -189,6 +189,11 @@ public class SettingsFragment extends TabFragment {
             refreshStatistics();
             // The Clean tab's quick toggles change the same settings.
             refreshCleaningSwitches();
+            // Convert's quality chips change the same setting.
+            if (dropdownImageQuality != null) {
+                dropdownImageQuality.setText(
+                        qualityLabels[AppPreferences.getImageQualityPreset(requireContext())], false);
+            }
         }
     }
 

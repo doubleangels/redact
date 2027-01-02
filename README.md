@@ -312,7 +312,7 @@ The Settings tab puts the settings you use every day first: cleaning, sharing, C
 
 | Setting | What it does |
 |---|---|
-| **Default Image Format** / **Default Video Codec** / **Image Quality** | The formats and quality pre-selected on the Convert tab. You can still change them for each batch. |
+| **Default Image Format** / **Default Video Codec** / **Image Quality** | The formats and quality pre-selected on the Convert tab. You can still change the formats for each batch. The quality chips on the Convert tab change this setting. |
 
 **Output Folders**
 

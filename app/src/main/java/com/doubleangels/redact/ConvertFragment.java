@@ -88,6 +88,8 @@ public class ConvertFragment extends TabFragment {
     private TextView formatBadge;
     private ChipGroup formatChipGroup;
     private ChipGroup videoFormatChipGroup;
+    private ChipGroup imageQualityChipGroup;
+    private View imageQualityLabel;
     private View imageFormatLabel;
     private View videoFormatLabel;
     /** True once the user taps a format chip; the default then stops overriding it as the selection changes. */
@@ -194,6 +196,8 @@ public class ConvertFragment extends TabFragment {
         formatBadge = view.findViewById(R.id.formatBadge);
         formatChipGroup = view.findViewById(R.id.formatChipGroup);
         videoFormatChipGroup = view.findViewById(R.id.videoFormatChipGroup);
+        imageQualityChipGroup = view.findViewById(R.id.imageQualityChipGroup);
+        imageQualityLabel = view.findViewById(R.id.imageQualityLabel);
         imageFormatLabel = view.findViewById(R.id.imageFormatLabel);
         videoFormatLabel = view.findViewById(R.id.videoFormatLabel);
 
@@ -223,6 +227,14 @@ public class ConvertFragment extends TabFragment {
         videoFormatChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> updateFormatBadge());
         onChipTapped(formatChipGroup, () -> userPickedImageFormat = true);
         onChipTapped(videoFormatChipGroup, () -> userPickedVideoFormat = true);
+
+        for (int i = 0; i < imageQualityChipGroup.getChildCount(); i++) {
+            // The chips show the setting; a checked state restored with the view would be stale.
+            imageQualityChipGroup.getChildAt(i).setSaveEnabled(false);
+        }
+        onChipTapped(imageQualityChipGroup, () -> AppPreferences.setImageQualityPreset(
+                requireContext(), selectedIndex(imageQualityChipGroup)));
+        showImageQuality();
 
         RecyclerView recyclerView = view.findViewById(R.id.convertFileList);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -386,8 +398,21 @@ public class ConvertFragment extends TabFragment {
         updateFormatBadge();
     }
 
-    /** Names the format each kind of selected file becomes. */
+    /** Shows the Image Quality setting, which Settings may have changed. */
+    private void showImageQuality() {
+        imageQualityChipGroup.check(imageQualityChipGroup.getChildAt(
+                AppPreferences.getImageQualityPreset(requireContext())).getId());
+    }
+
+    /**
+     * Names the format each kind of selected file becomes, and shows the quality for the photo
+     * formats that have one: PNG never loses any.
+     */
     private void updateFormatBadge() {
+        boolean quality = formatChipGroup.getVisibility() == View.VISIBLE
+                && formatChipGroup.getCheckedChipId() != R.id.chipFormatPng;
+        imageQualityLabel.setVisibility(quality ? View.VISIBLE : View.GONE);
+        imageQualityChipGroup.setVisibility(quality ? View.VISIBLE : View.GONE);
         CharSequence image = checkedText(formatChipGroup);
         CharSequence video = checkedText(videoFormatChipGroup);
         formatBadge.setText(image != null && video != null
@@ -471,6 +496,7 @@ public class ConvertFragment extends TabFragment {
             boolean isProcessing = state == MainViewModel.ProcessingState.PROCESSING;
             setChipsEnabled(formatChipGroup, !isProcessing);
             setChipsEnabled(videoFormatChipGroup, !isProcessing);
+            setChipsEnabled(imageQualityChipGroup, !isProcessing);
             SummaryCard.setSelectLabel(convertSummaryCard, state == MainViewModel.ProcessingState.COMPLETED
                     ? R.string.convert_select_files : R.string.button_add_files);
             if (convertClearButton != null) convertClearButton.setEnabled(!isProcessing);
@@ -667,6 +693,9 @@ public class ConvertFragment extends TabFragment {
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
+        if (!hidden && imageQualityChipGroup != null) {
+            showImageQuality();
+        }
         if (!hidden && permissionManager != null && viewModel != null) {
             MainViewModel.ProcessingState state = viewModel.getConvertProcessingState().getValue();
             if (state == MainViewModel.ProcessingState.PROCESSING) {
