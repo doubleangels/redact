@@ -868,11 +868,17 @@ public class CleanConvertFragmentsTest {
         awaitMain(() -> vm.getConvertProcessingState().getValue() == MainViewModel.ProcessingState.COMPLETED);
         idle();
         assertEquals(activity.getString(R.string.convert_done_failed), text(v, R.id.statusText));
+        assertEquals(View.VISIBLE, visibility(v, R.id.statusText));
 
         // Hiding and showing the tab re-applies the completed status.
         tab("clean", R.id.navigation_clean);
         v = convert();
         assertEquals(activity.getString(R.string.convert_done_failed), text(v, R.id.statusText));
+
+        // A new selection ends the result.
+        vm.setConvertSelectedItems(Arrays.asList(image("b.jpg")));
+        idle();
+        assertEquals(View.GONE, visibility(v, R.id.statusText));
     }
 
     @Test

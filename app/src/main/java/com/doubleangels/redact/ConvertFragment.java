@@ -17,6 +17,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -239,24 +240,24 @@ public class ConvertFragment extends TabFragment {
                 new PermissionManager.PermissionCallback() {
                     @Override
                     public void onPermissionsGranted() {
-                        statusText.setText(R.string.convert_status_ready);
+                        showIdleStatus(R.string.convert_status_ready);
                         selectButton.setEnabled(true);
                     }
 
                     @Override
                     public void onPermissionsDenied() {
                         if (permissionManager.isMediaPickerAvailable()) {
-                            statusText.setText(R.string.convert_status_ready);
+                            showIdleStatus(R.string.convert_status_ready);
                             selectButton.setEnabled(true);
                         } else {
-                            statusText.setText(R.string.status_storage_permissions_required);
+                            showIdleStatus(R.string.status_storage_permissions_required);
                             selectButton.setEnabled(false);
                         }
                     }
 
                     @Override
                     public void onPermissionsRequestStarted() {
-                        statusText.setText(R.string.status_requesting_permissions);
+                        showIdleStatus(R.string.status_requesting_permissions);
                     }
                 });
         permissionManager.applyPendingPermissionResultIfAny(
@@ -308,12 +309,24 @@ public class ConvertFragment extends TabFragment {
             return;
         }
         if (permissionManager.isMediaPickerAvailable()) {
-            statusText.setText(R.string.convert_status_ready);
+            showIdleStatus(R.string.convert_status_ready);
             selectButton.setEnabled(true);
         } else {
-            statusText.setText(R.string.status_storage_permissions_required);
+            showIdleStatus(R.string.status_storage_permissions_required);
             selectButton.setEnabled(false);
         }
+    }
+
+    /** Sets the status line, unless it is showing how the last convert ended. */
+    private void showIdleStatus(@StringRes int text) {
+        if (!showingResult()) {
+            statusText.setText(text);
+        }
+    }
+
+    /** Whether the status line says how the last convert ended; it is hidden otherwise. */
+    private boolean showingResult() {
+        return viewModel.getConvertProcessingState().getValue() == MainViewModel.ProcessingState.COMPLETED;
     }
 
     private List<MediaItem> currentSelectedItems() {
@@ -492,8 +505,7 @@ public class ConvertFragment extends TabFragment {
             lastObservedConvertItems = new ArrayList<>(list);
             if (list.isEmpty()) {
                 statusText.setText(R.string.convert_status_ready);
-            } else if (viewModel.getConvertProcessingState().getValue()
-                    != MainViewModel.ProcessingState.COMPLETED) {
+            } else if (!showingResult()) {
                 statusText.setText(getResources().getQuantityString(R.plurals.summary_selected_files, list.size(), list.size()));
             }
             refreshFormatSectionForSelection(list);
@@ -553,6 +565,7 @@ public class ConvertFragment extends TabFragment {
                             getView(), viewModel.takeConvertFeedbackEventId());
                 }
             }
+            statusText.setVisibility(showingResult() ? View.VISIBLE : View.GONE);
             ShareResults.updateButton(
                     shareResultsButton, state == MainViewModel.ProcessingState.COMPLETED,
                     viewModel.getConvertOutputs());
