@@ -692,4 +692,5 @@
     <string name="settings_tile_already_added">該方塊已在快速設定中。</string>
     <string name="settings_tile_failed">無法從這裡新增方塊。請編輯快速設定面板來新增。</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
+    <string name="scan_close_file">關閉檔案</string>
 </resources>

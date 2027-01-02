@@ -248,6 +248,11 @@ public class ScanFragment extends TabFragment {
         heroSizeBadge = view.findViewById(R.id.heroSizeBadge);
         heroRiskBadge = view.findViewById(R.id.heroRiskBadge);
 
+        view.findViewById(R.id.heroCloseButton).setOnClickListener(v -> {
+            Haptics.tick(v);
+            closeFile();
+        });
+
         locationPermissionBanner = view.findViewById(R.id.locationPermissionBanner);
         locationPermissionButton = view.findViewById(R.id.locationPermissionButton);
 
@@ -318,6 +323,25 @@ public class ScanFragment extends TabFragment {
                 onMediaReceived(scanViewModel.consumePendingUris());
             }
         });
+    }
+
+    /** Forgets the scanned file and everything read from it, and shows the empty screen. */
+    private void closeFile() {
+        scanPickCount++; // a file still being looked up must not open afterwards
+        scanGeneration.incrementAndGet();
+        MetadataDisplayer.cancelActiveScan();
+        finishActiveScanTransaction(SpanStatus.CANCELLED);
+        showProgress(false);
+        showStatus("");
+        currentMediaItem = null;
+        lastMetadataSections = null;
+        clearMetadataUi();
+        clearMetadataSearch();
+        metadataCard.setVisibility(View.GONE);
+        clearCoordinateState();
+        Glide.with(heroThumbnail).clear(heroThumbnail);
+        heroFileName.setText("");
+        syncScanStateToViewModel();
     }
 
     private void onSelectMediaClicked() {
@@ -1066,7 +1090,7 @@ public class ScanFragment extends TabFragment {
         FoldDialogs.place(new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.scan_share_report_consent_title)
                 .setMessage(R.string.scan_share_report_consent_message)
-                .setPositiveButton(R.string.scan_maps_consent_continue, (dialog, which) -> {
+                .setPositiveButton(R.string.button_share_results, (dialog, which) -> {
                     AppPreferences.setConsentedToShareReport(requireContext(), true);
                     sendReport(report);
                 })

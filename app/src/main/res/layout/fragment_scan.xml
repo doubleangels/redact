@@ -165,6 +165,13 @@
                                 tools:text="Location" />
                         </com.google.android.material.chip.ChipGroup>
                     </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/heroCloseButton"
+                        style="@style/Widget.Redact.Censor.IconButton"
+                        android:contentDescription="@string/scan_close_file"
+                        android:tooltipText="@string/scan_close_file"
+                        app:icon="@drawable/ic_close" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

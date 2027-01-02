@@ -742,4 +742,5 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="settings_tile_already_added">Ese mosaico ya está en la Configuración rápida.</string>
     <string name="settings_tile_failed">No se pudo añadir el mosaico desde aquí. Añádelo editando el panel de Configuración rápida.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
+    <string name="scan_close_file">Cerrar Archivo</string>
 </resources>

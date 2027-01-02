@@ -717,4 +717,5 @@
     <string name="settings_tile_already_added">वह टाइल पहले से क्विक सेटिंग में है।</string>
     <string name="settings_tile_failed">टाइल यहाँ से नहीं जोड़ी जा सकी। इसे क्विक सेटिंग पैनल में बदलाव करके जोड़ें।</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
+    <string name="scan_close_file">फ़ाइल बंद करें</string>
 </resources>

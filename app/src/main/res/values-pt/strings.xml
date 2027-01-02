@@ -742,4 +742,5 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="settings_tile_already_added">Esse bloco já está nas Configurações rápidas.</string>
     <string name="settings_tile_failed">Não foi possível adicionar o bloco por aqui. Adicione-o editando o painel de Configurações rápidas.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
+    <string name="scan_close_file">Fechar Arquivo</string>
 </resources>

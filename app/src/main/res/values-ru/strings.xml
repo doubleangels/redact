@@ -767,4 +767,5 @@
     <string name="settings_tile_already_added">Эта плитка уже есть в быстрых настройках.</string>
     <string name="settings_tile_failed">Не удалось добавить плитку отсюда. Добавьте её в режиме изменения панели быстрых настроек.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
+    <string name="scan_close_file">Закрыть Файл</string>
 </resources>

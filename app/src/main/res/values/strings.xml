@@ -734,4 +734,5 @@
     <string name="settings_tile_already_added">That tile is already in Quick Settings.</string>
     <string name="settings_tile_failed">The tile could not be added here. Add it by editing your Quick Settings panel.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
+    <string name="scan_close_file">Close File</string>
 </resources>

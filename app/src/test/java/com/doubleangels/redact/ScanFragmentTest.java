@@ -166,6 +166,28 @@ public class ScanFragmentTest {
     }
 
     @Test
+    public void close_forgetsTheFile_andItStaysClosed() throws Exception {
+        File f = jpeg(true, false);
+        View v = pick(Uri.fromFile(f));
+        awaitMain(() -> contentShown(v));
+
+        v.findViewById(R.id.heroCloseButton).performClick();
+        idle();
+        assertEquals(View.VISIBLE, v.findViewById(R.id.emptyStateContainer).getVisibility());
+        assertFalse(contentShown(v));
+        com.doubleangels.redact.ui.ScanViewModel model = new androidx.lifecycle.ViewModelProvider(activity)
+                .get(com.doubleangels.redact.ui.ScanViewModel.class);
+        assertNull(model.getCurrentMediaItem());
+        assertNull(model.getMetadataSections());
+        assertEquals("", model.getMetadataPlainText());
+        assertTrue(Double.isNaN(model.getMapLatitude()));
+
+        // Another file can be picked as usual.
+        pick(Uri.fromFile(f));
+        awaitMain(() -> contentShown(v));
+    }
+
+    @Test
     public void picking_aJpegWithExif_showsHeroRowsAndActions() throws Exception {
         shadowOf(activity.getApplication()).grantPermissions(Manifest.permission.ACCESS_MEDIA_LOCATION);
         File f = jpeg(true, true);
