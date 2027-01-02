@@ -709,4 +709,6 @@
     <string name="censor_duplicate_rectangle">आयत की प्रतिलिपि बनाएं</string>
     <string name="censor_previous_frame">पिछला फ़्रेम</string>
     <string name="censor_next_frame">अगला फ़्रेम</string>
+    <string name="censor_next_file">अगली फ़ाइल</string>
+    <string name="censor_queue_title">%2$d में से %1$d · %3$s</string>
 </resources>

@@ -734,4 +734,6 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="censor_duplicate_rectangle">Duplicar Retângulo</string>
     <string name="censor_previous_frame">Quadro Anterior</string>
     <string name="censor_next_frame">Próximo Quadro</string>
+    <string name="censor_next_file">Próximo Arquivo</string>
+    <string name="censor_queue_title">%1$d de %2$d · %3$s</string>
 </resources>

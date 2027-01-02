@@ -43,6 +43,7 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import io.sentry.SpanStatus;
@@ -102,6 +103,22 @@ public class CensorViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> historyVersion = new MutableLiveData<>(0);
     /** A photo waiting for the user to discard unsaved edits before it replaces the current one. */
     private final MutableLiveData<Uri> pendingReplacement = new MutableLiveData<>();
+
+    /** Files picked together, censored one after another, and which of them is open. */
+    private record Queue(@NonNull List<Uri> files, int index) {
+        static final Queue EMPTY = new Queue(List.of(), 0);
+
+        @NonNull
+        Uri current() {
+            return files.get(index);
+        }
+    }
+
+    @NonNull
+    private Queue queue = Queue.EMPTY;
+    /** The queue {@link #pendingReplacement} is the open file of. */
+    @NonNull
+    private Queue pendingQueue = Queue.EMPTY;
 
     private final List<CensorRegion> regions = new ArrayList<>();
     /**
@@ -312,41 +329,81 @@ public class CensorViewModel extends AndroidViewModel {
      * unsaved edits on another photo, the new one waits in {@link #getPendingReplacement}.
      */
     public void requestOpen(@NonNull Uri uri) {
+        requestOpen(List.of(uri));
+    }
+
+    /** {@link #requestOpen(Uri)} for the first of {@code uris}; {@link #openNext} opens the others. */
+    public void requestOpen(@NonNull List<Uri> uris) {
+        if (!uris.isEmpty()) {
+            requestOpen(new Queue(List.copyOf(new LinkedHashSet<>(uris)), 0));
+        }
+    }
+
+    private void requestOpen(@NonNull Queue asked) {
         State current = state.getValue();
-        if (uri.equals(source) && current != State.NONE && current != State.LOAD_FAILED) {
+        if (asked.current().equals(source) && current != State.NONE && current != State.LOAD_FAILED) {
+            queue = asked;
+            bumpHistory();
             return;
         }
         if (hasUnsavedEdits()) {
-            pendingReplacement.setValue(uri);
+            pendingQueue = asked;
+            pendingReplacement.setValue(asked.current());
             return;
         }
-        open(uri);
+        open(asked);
+    }
+
+    /** How many files were picked together with the open one, itself included; 0 when none is open. */
+    public int getQueueSize() {
+        return queue.files().size();
+    }
+
+    /** Which of them is open, counted from 1. */
+    public int getQueuePosition() {
+        return queue.index() + 1;
+    }
+
+    public boolean hasNext() {
+        return queue.index() + 1 < queue.files().size();
+    }
+
+    /** Opens the next file picked together with this one, asking first about unsaved edits. */
+    public void openNext() {
+        if (hasNext()) {
+            requestOpen(new Queue(queue.files(), queue.index() + 1));
+        }
     }
 
     /** The user chose to discard their edits for the waiting photo. */
     public void confirmReplacement() {
         Uri uri = pendingReplacement.getValue();
-        pendingReplacement.setValue(null);
+        Queue asked = pendingQueue;
+        cancelReplacement();
         if (uri != null) {
-            open(uri);
+            open(asked);
         }
     }
 
     public void cancelReplacement() {
+        pendingQueue = Queue.EMPTY;
         pendingReplacement.setValue(null);
     }
 
-    /** Closes the photo and forgets its edits. */
+    /** Closes the photo and forgets its edits and the files waiting after it. */
     public void close() {
         photoGeneration.incrementAndGet();
         renderGeneration.incrementAndGet();
         reset();
         source = null;
+        queue = Queue.EMPTY;
         fullScreen = false;
         state.setValue(State.NONE);
     }
 
-    private void open(@NonNull Uri uri) {
+    private void open(@NonNull Queue asked) {
+        Uri uri = asked.current();
+        queue = asked;
         int generation = photoGeneration.incrementAndGet();
         renderGeneration.incrementAndGet();
         reset();

@@ -32,6 +32,7 @@ import com.doubleangels.redact.media.CensorRegion;
 import com.doubleangels.redact.media.VideoCensorRegion;
 import com.doubleangels.redact.media.ProcessingResourceWarnings;
 import com.doubleangels.redact.media.MediaItem;
+import com.doubleangels.redact.media.MediaPickerContracts;
 import com.doubleangels.redact.sentry.AppMetrics;
 import com.doubleangels.redact.sentry.SentryManager;
 import com.doubleangels.redact.ui.CensorCanvasView;
@@ -91,6 +92,8 @@ public class CensorFragment extends TabFragment {
     private View loading;
     private TextView message;
     private TextView fileName;
+    /** Opens the next of several files picked together. */
+    private View nextFileButton;
     private View summaryCard;
     private View historyControls;
     /** The row of tools under the photo. */
@@ -177,11 +180,11 @@ public class CensorFragment extends TabFragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         photoPickerLauncher = registerForActivityResult(
-                new ActivityResultContracts.OpenDocument(),
-                uri -> {
-                    if (uri != null) {
+                new ActivityResultContracts.OpenMultipleDocuments(),
+                uris -> {
+                    if (uris != null && !uris.isEmpty()) {
                         SentryManager.logEvent("censor", "A photo was selected in CensorFragment.");
-                        viewModel.requestOpen(uri);
+                        onMediaReceived(uris);
                     }
                 });
         trashRequestLauncher = registerForActivityResult(
@@ -191,7 +194,11 @@ public class CensorFragment extends TabFragment {
                     // The original is gone, so there is nothing left to save another copy from.
                     if (result.getResultCode() == Activity.RESULT_OK && trashed != null
                             && viewModel != null && trashed.equals(viewModel.getSource())) {
-                        viewModel.close();
+                        if (viewModel.hasNext()) {
+                            viewModel.openNext();
+                        } else {
+                            viewModel.close();
+                        }
                     }
                 });
     }
@@ -201,12 +208,17 @@ public class CensorFragment extends TabFragment {
         return true;
     }
 
-    /** Censor edits one photo: the first one dropped or pasted opens, as a pick would. */
+    /** Censor edits one photo at a time: the first one opens, and Next File opens the others. */
     @Override
     void onMediaReceived(@NonNull List<Uri> uris) {
-        if (!uris.isEmpty() && viewModel != null) {
-            viewModel.requestOpen(uris.get(0));
+        if (viewModel == null) {
+            return;
         }
+        int max = MediaPickerContracts.MAX_PICK_ITEMS;
+        if (uris.size() > max) {
+            Notice.show(requireContext(), getString(R.string.media_picker_selection_capped, max), true);
+        }
+        viewModel.requestOpen(MediaPickerContracts.trimToMax(uris, max));
     }
 
     @Nullable
@@ -234,6 +246,11 @@ public class CensorFragment extends TabFragment {
         // A file name keeps its extension visible, which a count has no need for.
         fileName.setSingleLine(true);
         fileName.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        nextFileButton = view.findViewById(R.id.summaryNextButton);
+        nextFileButton.setOnClickListener(v -> {
+            Haptics.tick(v);
+            viewModel.openNext();
+        });
         historyControls = view.findViewById(R.id.censorHistoryControls);
         toolbar = view.findViewById(R.id.censorToolbar);
         // Dragged over the photo by its grip, and left where it was put.
@@ -412,8 +429,7 @@ public class CensorFragment extends TabFragment {
             viewModel.onPreviewShown(bitmap);
         });
         viewModel.getFileName().observe(getViewLifecycleOwner(), name -> {
-            fileName.setText(name != null && !name.isEmpty()
-                    ? name : getString(R.string.scan_default_file_name));
+            showFileName();
             SummaryCard.refreshHint(summaryCard, AppPreferences.HINT_CENSOR);
         });
         viewModel.getHistoryVersion().observe(getViewLifecycleOwner(), v -> {
@@ -821,11 +837,24 @@ public class CensorFragment extends TabFragment {
         return Math.max(min, Math.min(max, value));
     }
 
+    /** The open file's name, after its place among the files picked with it. */
+    private void showFileName() {
+        String name = viewModel.getFileName().getValue();
+        if (name == null || name.isEmpty()) {
+            name = getString(R.string.scan_default_file_name);
+        }
+        fileName.setText(viewModel.getQueueSize() > 1 ? getString(R.string.censor_queue_title,
+                viewModel.getQueuePosition(), viewModel.getQueueSize(), name) : name);
+    }
+
     private void updateControls() {
         CensorViewModel.State state = viewModel.getState().getValue();
         boolean ready = state == CensorViewModel.State.READY;
         boolean saving = state == CensorViewModel.State.SAVING;
         boolean unsaved = viewModel.hasUnsavedEdits();
+        showFileName();
+        nextFileButton.setVisibility(viewModel.hasNext() ? View.VISIBLE : View.GONE);
+        nextFileButton.setEnabled(!saving);
         undoButton.setEnabled(ready && viewModel.canUndo());
         redoButton.setEnabled(ready && viewModel.canRedo());
         updateHistoryControls();

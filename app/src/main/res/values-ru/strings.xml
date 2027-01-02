@@ -759,4 +759,6 @@
     <string name="censor_duplicate_rectangle">Дублировать Прямоугольник</string>
     <string name="censor_previous_frame">Предыдущий Кадр</string>
     <string name="censor_next_frame">Следующий Кадр</string>
+    <string name="censor_next_file">Следующий Файл</string>
+    <string name="censor_queue_title">%1$d из %2$d · %3$s</string>
 </resources>

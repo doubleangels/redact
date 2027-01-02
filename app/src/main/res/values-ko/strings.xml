@@ -684,4 +684,6 @@
     <string name="censor_duplicate_rectangle">사각형 복제</string>
     <string name="censor_previous_frame">이전 프레임</string>
     <string name="censor_next_frame">다음 프레임</string>
+    <string name="censor_next_file">다음 파일</string>
+    <string name="censor_queue_title">%1$d/%2$d · %3$s</string>
 </resources>

@@ -174,7 +174,7 @@ Choose a format (images: JPEG, PNG, WebP, or HEIC where supported; videos: H.264
 
 ### Censor
 
-Pick one photo or video and cover anything that should stay private.
+Pick one photo or video and cover anything that should stay private. Pick several and **Next File** opens them one after another.
 
 - **Rectangle:** drag to cover an area. Drag a rectangle to move it, or tap it to resize it from its corner and edge handles or delete it.
 - **Brush:** paint over irregular shapes, with an adjustable brush size.

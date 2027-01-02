@@ -708,4 +708,6 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="censor_duplicate_rectangle">Rechteck Duplizieren</string>
     <string name="censor_previous_frame">Vorheriges Bild</string>
     <string name="censor_next_frame">Nächstes Bild</string>
+    <string name="censor_next_file">Nächste Datei</string>
+    <string name="censor_queue_title">%1$d von %2$d · %3$s</string>
 </resources>

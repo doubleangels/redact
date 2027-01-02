@@ -734,4 +734,6 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="censor_duplicate_rectangle">Dupliquer le Rectangle</string>
     <string name="censor_previous_frame">Image Précédente</string>
     <string name="censor_next_frame">Image Suivante</string>
+    <string name="censor_next_file">Fichier Suivant</string>
+    <string name="censor_queue_title">%1$d sur %2$d · %3$s</string>
 </resources>

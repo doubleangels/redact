@@ -77,6 +77,25 @@
                     app:iconPadding="0dp"
                     app:iconSize="@dimen/icon_size" />
 
+                <!-- Censor only, while more of the files picked together wait their turn. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/summaryNextButton"
+                    style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="@dimen/touch_target_min"
+                    android:contentDescription="@string/censor_next_file"
+                    android:insetLeft="0dp"
+                    android:insetTop="@dimen/button_inset"
+                    android:insetRight="0dp"
+                    android:insetBottom="@dimen/button_inset"
+                    android:padding="0dp"
+                    android:tooltipText="@string/censor_next_file"
+                    android:visibility="gone"
+                    app:icon="@drawable/ic_keyframe_next"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="@dimen/icon_size" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/summaryClearButton"
                     style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"

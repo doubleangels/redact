@@ -324,6 +324,46 @@ public class CensorFragmentTest {
     }
 
     @Test
+    public void severalPhotos_openOneAfterAnother_andAskBeforeDroppingEdits() throws Exception {
+        View root = censorTab();
+        createTestJpeg("first.jpg");
+        Uri first = Uri.fromFile(new File(activity.getCacheDir(), "first.jpg"));
+        createTestJpeg("second.jpg");
+        Uri second = Uri.fromFile(new File(activity.getCacheDir(), "second.jpg"));
+        ((CensorFragment) fragment("censor")).onMediaReceived(java.util.List.of(first, second, first));
+        awaitMain(() -> vm.getState().getValue() == CensorViewModel.State.READY);
+        idle();
+        TextView title = root.findViewById(R.id.summaryTitle);
+        // A file URI has no display name.
+        String unnamed = activity.getString(R.string.scan_default_file_name);
+        View next = root.findViewById(R.id.summaryNextButton);
+        assertEquals(activity.getString(R.string.censor_queue_title, 1, 2, unnamed), title.getText().toString());
+        assertEquals(View.VISIBLE, next.getVisibility());
+
+        vm.addRegion(com.doubleangels.redact.media.CensorRegion.rect(0.1f, 0.1f, 0.5f, 0.5f));
+        next.performClick();
+        idle();
+        assertEquals("unsaved edits are asked about first", first, vm.getSource());
+        assertEquals(second, vm.getPendingReplacement().getValue());
+        vm.cancelReplacement();
+        assertEquals(1, vm.getQueuePosition());
+        next.performClick();
+        vm.confirmReplacement();
+        awaitMain(() -> vm.getState().getValue() == CensorViewModel.State.READY);
+        idle();
+        assertEquals(second, vm.getSource());
+        assertEquals(activity.getString(R.string.censor_queue_title, 2, 2, unnamed), title.getText().toString());
+        assertEquals(View.GONE, next.getVisibility());
+
+        // One file on its own has no place to show.
+        vm.close();
+        vm.requestOpen(first);
+        awaitMain(() -> vm.getState().getValue() == CensorViewModel.State.READY);
+        idle();
+        assertEquals(unnamed, title.getText().toString());
+    }
+
+    @Test
     public void duplicate_copiesTheSelectedRectangle_andSelectsTheCopy() throws Exception {
         View root = openWithOneRegion();
         selectArea(root, 0);

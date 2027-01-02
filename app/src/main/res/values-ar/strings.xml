@@ -809,4 +809,6 @@
     <string name="censor_duplicate_rectangle">تكرار المستطيل</string>
     <string name="censor_previous_frame">الإطار السابق</string>
     <string name="censor_next_frame">الإطار التالي</string>
+    <string name="censor_next_file">الملف التالي</string>
+    <string name="censor_queue_title">%1$d من %2$d · %3$s</string>
 </resources>

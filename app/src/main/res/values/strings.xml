@@ -726,4 +726,6 @@
     <string name="censor_duplicate_rectangle">Duplicate Rectangle</string>
     <string name="censor_previous_frame">Previous Frame</string>
     <string name="censor_next_frame">Next Frame</string>
+    <string name="censor_next_file">Next File</string>
+    <string name="censor_queue_title" tools:ignore="PluralsCandidate">%1$d of %2$d · %3$s</string>
 </resources>

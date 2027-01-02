@@ -685,4 +685,6 @@
     <string name="censor_duplicate_rectangle">四角形を複製</string>
     <string name="censor_previous_frame">前のフレーム</string>
     <string name="censor_next_frame">次のフレーム</string>
+    <string name="censor_next_file">次のファイル</string>
+    <string name="censor_queue_title">%1$d / %2$d · %3$s</string>
 </resources>
