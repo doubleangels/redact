@@ -699,4 +699,5 @@
         <item quantity="one">and %1$d more</item>
         <item quantity="other">and %1$d more</item>
     </plurals>
+    <string name="selection_locked">Files can\'t be changed until this batch finishes.</string>
 </resources>

@@ -682,4 +682,5 @@
         <item quantity="one">और %1$d</item>
         <item quantity="other">और %1$d</item>
     </plurals>
+    <string name="selection_locked">यह बैच पूरा होने तक फ़ाइलें बदली नहीं जा सकतीं।</string>
 </resources>

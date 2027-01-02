@@ -778,4 +778,5 @@
         <item quantity="many">و%1$d غيرها</item>
         <item quantity="other">و%1$d غيرها</item>
     </plurals>
+    <string name="selection_locked">لا يمكن تغيير الملفات حتى تنتهي هذه الدفعة.</string>
 </resources>

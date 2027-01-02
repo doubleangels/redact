@@ -658,4 +658,5 @@
     <plurals name="scan_batch_more">
         <item quantity="other">외 %1$d개</item>
     </plurals>
+    <string name="selection_locked">이 배치가 끝날 때까지 파일을 변경할 수 없습니다.</string>
 </resources>

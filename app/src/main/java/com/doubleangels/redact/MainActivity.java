@@ -228,6 +228,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         animateTabSwitches = true;
+        showJobNotices();
 
         PermissionManager.addInitialFlowCompletedCallback(permissionFlowCompleted);
         if (savedInstanceState == null && shouldShowOnboarding()) {
@@ -238,6 +239,17 @@ public class MainActivity extends AppCompatActivity {
         } else if (shouldShowWhatsNew(savedInstanceState)) {
             startActivity(new Intent(this, WhatsNewActivity.class));
         }
+    }
+
+    /** Shows what the jobs have to say beside their tabs, such as why a change was refused. */
+    private void showJobNotices() {
+        MainViewModel viewModel = new ViewModelProvider(this).get(MainViewModel.class);
+        viewModel.getNotice().observe(this, waiting -> {
+            Integer message = waiting != null ? viewModel.takeNotice() : null;
+            if (message != null) {
+                Notice.show(this, message, true);
+            }
+        });
     }
 
     /** What's New opens by itself once per announced update, only on a plain launcher start. */
@@ -331,11 +343,7 @@ public class MainActivity extends AppCompatActivity {
         }
         MainViewModel viewModel = new ViewModelProvider(this)
                 .get(MainViewModel.class);
-        if (viewModel.getConvertProcessingState().getValue()
-                == MainViewModel.ProcessingState.PROCESSING) {
-            // Don't swap the files out from under a running convert; just show its progress.
-            return true;
-        }
+        // While a convert runs these are refused with a message, and the tab shows its progress.
         new MediaSelector(this)
                 .processMediaUrisAsync(media, viewModel::setConvertSelectedItems);
         return true;

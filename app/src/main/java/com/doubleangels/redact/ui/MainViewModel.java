@@ -178,12 +178,24 @@ public class MainViewModel extends AndroidViewModel {
         return repository.convertProgressMessage();
     }
 
-    public void setSelectedItems(List<MediaItem> items) {
-        repository.setSelectedItems(items);
+    /** Changes Clean's files; returns false, leaving them, while a clean runs. */
+    public boolean setSelectedItems(List<MediaItem> items) {
+        return repository.setSelectedItems(items);
     }
 
-    public void setConvertSelectedItems(List<MediaItem> items) {
-        repository.setConvertSelectedItems(items);
+    /** Changes Convert's files; returns false, leaving them, while a convert runs. */
+    public boolean setConvertSelectedItems(List<MediaItem> items) {
+        return repository.setConvertSelectedItems(items);
+    }
+
+    /** A message for the screen to show once: observe this, then {@link #takeNotice}. */
+    public LiveData<Integer> getNotice() {
+        return repository.notice();
+    }
+
+    @Nullable
+    public Integer takeNotice() {
+        return repository.takeNotice();
     }
 
     public void setCleanProcessingState(ProcessingState state) {

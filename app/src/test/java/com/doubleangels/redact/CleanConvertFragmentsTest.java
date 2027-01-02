@@ -4,6 +4,7 @@ import static com.doubleangels.redact.TestWaits.awaitMain;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -145,6 +146,33 @@ public class CleanConvertFragmentsTest {
         idle();
         assertTrue(vm.getSelectedItems().getValue().isEmpty());
         assertEquals(View.VISIBLE, visibility(v, R.id.emptyStateContainer));
+    }
+
+    @Test
+    public void aRunningJob_keepsItsFiles_andSaysWhyAChangeWasRefused() {
+        View v = clean();
+        List<MediaItem> batch = Arrays.asList(image("a.jpg"), image("b.jpg"));
+        vm.setSelectedItems(batch);
+        vm.setConvertSelectedItems(batch);
+        vm.setCleanProcessingState(MainViewModel.ProcessingState.PROCESSING);
+        vm.setConvertProcessingState(MainViewModel.ProcessingState.PROCESSING);
+        idle();
+        assertFalse(v.findViewById(R.id.summaryClearButton).isEnabled());
+
+        // What a drop, a paste, a late pick and Scan's Clean This File all end in.
+        assertFalse(vm.setSelectedItems(Arrays.asList(image("c.jpg"))));
+        idle();
+        assertEquals(batch, vm.getSelectedItems().getValue());
+        assertEquals(activity.getString(R.string.selection_locked),
+                com.doubleangels.redact.ui.Notice.lastShownForTests());
+        assertNull(vm.takeNotice());
+        assertFalse(vm.setConvertSelectedItems(none()));
+        assertEquals(batch, vm.getConvertSelectedItems().getValue());
+
+        vm.setCleanProcessingState(MainViewModel.ProcessingState.IDLE);
+        idle();
+        assertTrue(v.findViewById(R.id.summaryClearButton).isEnabled());
+        assertTrue(vm.setSelectedItems(none()));
     }
 
     @Test

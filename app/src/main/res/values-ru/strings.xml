@@ -730,4 +730,5 @@
         <item quantity="many">и ещё %1$d</item>
         <item quantity="other">и ещё %1$d</item>
     </plurals>
+    <string name="selection_locked">Файлы нельзя изменить, пока не завершится этот пакет.</string>
 </resources>

@@ -240,10 +240,7 @@ public class CleanFragment extends TabFragment {
             }
             if (cleanClearButton != null) {
                 cleanClearButton.setOnClickListener(v -> {
-                    if (viewModel.getCleanProcessingState().getValue()
-                            != MainViewModel.ProcessingState.PROCESSING) {
-                        viewModel.setSelectedItems(List.of());
-                    }
+                    viewModel.setSelectedItems(List.of());
                 });
             }
 
@@ -587,6 +584,9 @@ public class CleanFragment extends TabFragment {
                     if (quickToggles != null) {
                         quickToggles.setLocked(state == MainViewModel.ProcessingState.PROCESSING);
                     }
+                    if (cleanClearButton != null) {
+                        cleanClearButton.setEnabled(state != MainViewModel.ProcessingState.PROCESSING);
+                    }
                     if (state == MainViewModel.ProcessingState.COMPLETED
                             || state == MainViewModel.ProcessingState.CANCELLED) {
                         FailedFiles.bind(cleanFailedButton, viewModel.getCleanFailed(), this::retryFailed);
@@ -855,12 +855,30 @@ public class CleanFragment extends TabFragment {
             SentryManager.failCurrentSpan(e);
             // The checks only warn; when they can't run, clean without them rather than leave the
             // button doing nothing.
-            onScreen(screen, f -> f.viewModel.startCleaning(items));
+            onScreen(screen, f -> f.startIfStillSelected(items, items));
             return;
         }
-        onScreen(screen, f -> f.confirmAlreadyClean(items, cleanStatuses, chosen ->
-                ProcessingResourceWarnings.runWithWarnings(
-                        f.requireActivity(), warnings, () -> f.viewModel.startCleaning(chosen))));
+        onScreen(screen, f -> {
+            if (f.isStillSelected(items)) {
+                f.confirmAlreadyClean(items, cleanStatuses, chosen ->
+                        ProcessingResourceWarnings.runWithWarnings(f.requireActivity(), warnings,
+                                () -> f.startIfStillSelected(items, chosen)));
+            }
+        });
+    }
+
+    /**
+     * Whether {@code checked} is still the selection. The checks take a moment, and files swapped
+     * out meanwhile have lost the read access a clean of them needs.
+     */
+    private boolean isStillSelected(@NonNull List<MediaItem> checked) {
+        return checked.equals(viewModel.getSelectedItems().getValue());
+    }
+
+    private void startIfStillSelected(@NonNull List<MediaItem> checked, @NonNull List<MediaItem> chosen) {
+        if (isStillSelected(checked)) {
+            viewModel.startCleaning(chosen);
+        }
     }
 
     /** Runs {@code action} on the main thread if the screen is still there and showing. */

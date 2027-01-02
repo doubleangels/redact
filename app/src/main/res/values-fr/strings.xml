@@ -706,4 +706,5 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
         <item quantity="many">et %1$d autres</item>
         <item quantity="other">et %1$d autres</item>
     </plurals>
+    <string name="selection_locked">Les fichiers ne peuvent pas être modifiés avant la fin de ce lot.</string>
 </resources>

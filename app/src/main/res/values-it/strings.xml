@@ -706,4 +706,5 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
         <item quantity="many">e altri %1$d</item>
         <item quantity="other">e altri %1$d</item>
     </plurals>
+    <string name="selection_locked">I file non si possono cambiare finché questo batch non è terminato.</string>
 </resources>

@@ -82,6 +82,7 @@ public final class ProcessingRepository {
     private final MutableLiveData<Integer> convertProgressPercent = new MutableLiveData<>(0);
     private final MutableLiveData<String> cleanProgressMessage = new MutableLiveData<>("");
     private final MutableLiveData<String> convertProgressMessage = new MutableLiveData<>("");
+    private final MutableLiveData<Integer> notice = new MutableLiveData<>();
     private final List<Uri> convertOutputs = new CopyOnWriteArrayList<>();
     private final ProgressUpdateThrottler convertProgressThrottler = new ProgressUpdateThrottler();
 
@@ -297,18 +298,58 @@ public final class ProcessingRepository {
                 || scope.isConvertBusy();
     }
 
-    void setSelectedItems(@Nullable List<MediaItem> items) {
+    /** A message a tab should show once, as a string resource; null once {@link #takeNotice} has it. */
+    LiveData<Integer> notice() {
+        return notice;
+    }
+
+    /** The message waiting to be shown, once: a recreated screen must not show it again. */
+    @MainThread
+    @Nullable
+    Integer takeNotice() {
+        Integer message = notice.getValue();
+        if (message != null) {
+            notice.setValue(null);
+        }
+        return message;
+    }
+
+    /**
+     * True, with a message for the screen, when {@code state} says the tab's job is running. Its
+     * files must stay as they are then: replacing them releases the read access the job still
+     * needs for the files waiting their turn.
+     */
+    private boolean refusedWhileRunning(@Nullable ProcessingState state) {
+        if (state != ProcessingState.PROCESSING) {
+            return false;
+        }
+        SentryManager.logEvent("ui", "A change to the selected files was refused during a job.");
+        notice.setValue(R.string.selection_locked);
+        return true;
+    }
+
+    /** Replaces Clean's files, or returns false and leaves them while a clean runs. */
+    boolean setSelectedItems(@Nullable List<MediaItem> items) {
+        if (refusedWhileRunning(cleanProcessingState.getValue())) {
+            return false;
+        }
         List<MediaItem> previous = selectedItems.getValue();
         releaseStalePermissions(previous, items, convertSelectedItems.getValue());
         selectedItems.setValue(items != null ? new ArrayList<>(items) : new ArrayList<>());
         persistMediaItems(KEY_CLEAN_URIS, KEY_CLEAN_NAMES, KEY_CLEAN_VIDEOS, items);
+        return true;
     }
 
-    void setConvertSelectedItems(@Nullable List<MediaItem> items) {
+    /** Like {@link #setSelectedItems}, for Convert. */
+    boolean setConvertSelectedItems(@Nullable List<MediaItem> items) {
+        if (refusedWhileRunning(convertProcessingState.getValue())) {
+            return false;
+        }
         List<MediaItem> previous = convertSelectedItems.getValue();
         releaseStalePermissions(previous, items, selectedItems.getValue());
         convertSelectedItems.setValue(items != null ? new ArrayList<>(items) : new ArrayList<>());
         persistMediaItems(KEY_CONVERT_URIS, KEY_CONVERT_NAMES, KEY_CONVERT_VIDEOS, items);
+        return true;
     }
 
     /**

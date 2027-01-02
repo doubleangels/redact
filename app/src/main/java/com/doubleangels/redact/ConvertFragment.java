@@ -204,10 +204,7 @@ public class ConvertFragment extends TabFragment {
         }
         if (convertClearButton != null) {
             convertClearButton.setOnClickListener(v -> {
-                if (viewModel.getConvertProcessingState().getValue()
-                        != MainViewModel.ProcessingState.PROCESSING) {
-                    viewModel.setConvertSelectedItems(List.of());
-                }
+                viewModel.setConvertSelectedItems(List.of());
             });
         }
 
@@ -607,7 +604,9 @@ public class ConvertFragment extends TabFragment {
         AppProcessingScope.get(appContext).ioExecutor().execute(() -> {
             Runnable convert = () -> {
                 ConvertFragment f = screen.get();
-                if (f != null) {
+                // The checks take a moment, and files swapped out meanwhile have lost the read
+                // access a convert of them needs.
+                if (f != null && selectedItems.equals(f.currentSelectedItems())) {
                     f.viewModel.startConversion(selectedItems, formatIndex, imageFormatIndex, imageFormat);
                 }
             };

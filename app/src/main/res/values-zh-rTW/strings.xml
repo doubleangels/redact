@@ -658,4 +658,5 @@
     <plurals name="scan_batch_more">
         <item quantity="other">以及另外 %1$d 個</item>
     </plurals>
+    <string name="selection_locked">此批次完成前無法變更檔案。</string>
 </resources>

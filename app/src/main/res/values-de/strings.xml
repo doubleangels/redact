@@ -681,4 +681,5 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
         <item quantity="one">und %1$d weitere</item>
         <item quantity="other">und %1$d weitere</item>
     </plurals>
+    <string name="selection_locked">Die Dateien können erst geändert werden, wenn dieser Stapel fertig ist.</string>
 </resources>
