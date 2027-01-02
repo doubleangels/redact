@@ -735,4 +735,6 @@
     <string name="settings_tile_failed">The tile could not be added here. Add it by editing your Quick Settings panel.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
     <string name="scan_close_file">Close File</string>
+    <string name="scan_section_expanded">Expanded</string>
+    <string name="scan_section_collapsed">Collapsed</string>
 </resources>

@@ -693,4 +693,6 @@
     <string name="settings_tile_failed">여기에서 타일을 추가할 수 없습니다. 빠른 설정 패널을 편집하여 추가하세요.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
     <string name="scan_close_file">파일 닫기</string>
+    <string name="scan_section_expanded">펼쳐짐</string>
+    <string name="scan_section_collapsed">접힘</string>
 </resources>

@@ -743,4 +743,6 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="settings_tile_failed">Impossible d’ajouter le bloc ici. Ajoutez-le en modifiant le panneau Réglages rapides.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
     <string name="scan_close_file">Fermer le Fichier</string>
+    <string name="scan_section_expanded">Développée</string>
+    <string name="scan_section_collapsed">Réduite</string>
 </resources>

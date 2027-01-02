@@ -768,4 +768,6 @@
     <string name="settings_tile_failed">Не удалось добавить плитку отсюда. Добавьте её в режиме изменения панели быстрых настроек.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
     <string name="scan_close_file">Закрыть Файл</string>
+    <string name="scan_section_expanded">Развёрнуто</string>
+    <string name="scan_section_collapsed">Свёрнуто</string>
 </resources>

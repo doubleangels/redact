@@ -743,4 +743,6 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="settings_tile_failed">Impossibile aggiungere il riquadro da qui. Aggiungilo modificando il pannello Impostazioni rapide.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
     <string name="scan_close_file">Chiudi File</string>
+    <string name="scan_section_expanded">Espansa</string>
+    <string name="scan_section_collapsed">Compressa</string>
 </resources>

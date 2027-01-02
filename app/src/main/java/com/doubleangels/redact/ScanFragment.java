@@ -258,6 +258,7 @@ public class ScanFragment extends TabFragment {
 
         metadataItemsRecycler = view.findViewById(R.id.metadataItemsRecycler);
         scanMetadataAdapter = new ScanMetadataAdapter();
+        scanMetadataAdapter.setClosedSections(scanViewModel.getClosedSections());
         metadataItemsRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
         metadataItemsRecycler.setAdapter(scanMetadataAdapter);
         metadataItemsRecycler.setNestedScrollingEnabled(false);

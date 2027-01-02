@@ -13,8 +13,10 @@ import androidx.lifecycle.MutableLiveData;
 import com.doubleangels.redact.media.MediaItem;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Holds Scan tab metadata state across configuration changes.
@@ -33,8 +35,16 @@ public class ScanViewModel extends AndroidViewModel {
     private String statusMessage;
     private final MutableLiveData<List<Uri>> pendingUris = new MutableLiveData<>();
 
+    /** The Scan sections whose rows are hidden, kept from one file to the next. */
+    private final Set<String> closedSections = new HashSet<>();
+
     public ScanViewModel(@NonNull Application application) {
         super(application);
+    }
+
+    @NonNull
+    public Set<String> getClosedSections() {
+        return closedSections;
     }
 
     public boolean hasMetadataToRestore() {

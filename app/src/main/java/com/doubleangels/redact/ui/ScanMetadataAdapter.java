@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -18,9 +19,11 @@ import com.doubleangels.redact.metadata.MetadataDisplayer;
 import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -28,6 +31,9 @@ import java.util.regex.Pattern;
  * tint and "Location" badge on location metadata.
  */
 public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+    /** How a section header shows: with its rows, without them, or all open during a search. */
+    private enum Fold { OPEN, CLOSED, FIXED }
 
     public static final class Entry {
         public static final int VIEW_TYPE_HEADER = 0;
@@ -46,6 +52,8 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         public final String value;
         /** True for location metadata (GPS coordinates and the like); shown with a red "Location" badge. */
         public final boolean isLocation;
+        /** Headers only. */
+        private Fold fold = Fold.OPEN;
         /** The title, name and value as {@link #normalize} gives them, worked out on the first search. */
         @Nullable
         private String searchTitle;
@@ -125,9 +133,46 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
 
     private final List<Entry> allEntries = new ArrayList<>();
     private final List<Entry> displayedEntries = new ArrayList<>();
+    /** The sections whose rows are hidden, by ID; the owner keeps it, so it outlives this list. */
+    @NonNull
+    private Set<String> closedSections = new HashSet<>();
     /** Normalized search text (see {@link #normalize}); empty shows everything. */
     @NonNull
     private String query = "";
+
+    /** Keeps which sections are closed in {@code closed}, which tapping a header changes. */
+    public void setClosedSections(@NonNull Set<String> closed) {
+        closedSections = closed;
+        applyFilter();
+    }
+
+    /** Hides or shows the rows under a header. A search shows its matches in every section. */
+    private void toggle(@NonNull Entry header) {
+        if (!closedSections.remove(header.sectionId)) {
+            closedSections.add(header.sectionId);
+        }
+        applyFilter();
+    }
+
+    private void addOpenSections() {
+        boolean open = true;
+        for (Entry entry : allEntries) {
+            if (entry.viewType == Entry.VIEW_TYPE_HEADER) {
+                open = entry.sectionId == null || !closedSections.contains(entry.sectionId);
+                displayedEntries.add(withFold(entry, entry.itemCount, open ? Fold.OPEN : Fold.CLOSED));
+            } else if (open) {
+                displayedEntries.add(entry);
+            }
+        }
+    }
+
+    @NonNull
+    private static Entry withFold(@NonNull Entry header, int count, @NonNull Fold fold) {
+        Entry copy = Entry.header(header.sectionId,
+                header.headerTitle != null ? header.headerTitle : "", header.headerIconRes, count);
+        copy.fold = fold;
+        return copy;
+    }
 
     public void setEntries(@NonNull List<Entry> newEntries) {
         allEntries.clear();
@@ -158,7 +203,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         List<Entry> before = new ArrayList<>(displayedEntries);
         displayedEntries.clear();
         if (query.isEmpty()) {
-            displayedEntries.addAll(allEntries);
+            addOpenSections();
         } else {
             addMatches(allEntries);
         }
@@ -208,6 +253,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         return sameItem(a, b)
                 && a.headerIconRes == b.headerIconRes
                 && a.itemCount == b.itemCount
+                && a.fold == b.fold
                 && a.isLocation == b.isLocation
                 && Objects.equals(a.value, b.value);
     }
@@ -240,8 +286,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         }
         if (header != null) {
             int count = headerMatches || header.itemCount == 0 ? header.itemCount : matches.size();
-            displayedEntries.add(Entry.header(header.sectionId,
-                    header.headerTitle != null ? header.headerTitle : "", header.headerIconRes, count));
+            displayedEntries.add(withFold(header, count, Fold.FIXED));
         }
         displayedEntries.addAll(matches);
     }
@@ -290,6 +335,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         Entry entry = displayedEntries.get(position);
         if (holder instanceof HeaderHolder headerHolder) {
             headerHolder.titleView.setText(entry.headerTitle != null ? entry.headerTitle : "");
+            bindFold(headerHolder, entry);
             boolean isLocationHeader = MetadataDisplayer.SECTION_LOCATION.equalsIgnoreCase(entry.sectionId);
             int headerColor = isLocationHeader
                     ? MaterialColors.getColor(headerHolder.itemView, androidx.appcompat.R.attr.colorError,
@@ -372,6 +418,22 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         }
     }
 
+    private void bindFold(@NonNull HeaderHolder holder, @NonNull Entry header) {
+        boolean canToggle = header.fold != Fold.FIXED && header.sectionId != null;
+        boolean open = header.fold != Fold.CLOSED;
+        holder.chevronView.setVisibility(canToggle ? View.VISIBLE : View.GONE);
+        holder.chevronView.setRotation(open ? 180f : 0f);
+        holder.itemView.setOnClickListener(canToggle ? v -> {
+            Haptics.tick(v);
+            toggle(header);
+        } : null);
+        holder.itemView.setClickable(canToggle);
+        holder.itemView.setFocusable(canToggle);
+        ViewCompat.setAccessibilityHeading(holder.itemView, true);
+        ViewCompat.setStateDescription(holder.itemView, canToggle ? holder.itemView.getContext().getString(
+                open ? R.string.scan_section_expanded : R.string.scan_section_collapsed) : null);
+    }
+
     @Override
     public int getItemCount() {
         return displayedEntries.size();
@@ -381,12 +443,14 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         public final ImageView iconView;
         public final TextView titleView;
         public final TextView countView;
+        public final ImageView chevronView;
 
         HeaderHolder(@NonNull View itemView) {
             super(itemView);
             iconView = itemView.findViewById(R.id.sectionHeaderIcon);
             titleView = itemView.findViewById(R.id.sectionHeaderTitle);
             countView = itemView.findViewById(R.id.sectionHeaderCount);
+            chevronView = itemView.findViewById(R.id.sectionHeaderChevron);
         }
     }
 

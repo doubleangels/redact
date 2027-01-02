@@ -694,4 +694,6 @@
     <string name="settings_tile_failed">ここからタイルを追加できませんでした。クイック設定パネルの編集画面から追加してください。</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
     <string name="scan_close_file">ファイルを閉じる</string>
+    <string name="scan_section_expanded">展開中</string>
+    <string name="scan_section_collapsed">折りたたみ中</string>
 </resources>

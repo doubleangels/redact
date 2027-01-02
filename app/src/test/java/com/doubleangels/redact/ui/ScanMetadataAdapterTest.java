@@ -194,6 +194,39 @@ public class ScanMetadataAdapterTest {
     }
 
     @Test
+    public void tappingAHeader_hidesItsRows_andASearchStillFindsThem() {
+        java.util.Set<String> closed = new java.util.HashSet<>();
+        adapter.setClosedSections(closed);
+        adapter.setEntries(cameraAndLocation());
+        ScanMetadataAdapter.HeaderHolder header =
+                (ScanMetadataAdapter.HeaderHolder) adapter.onCreateViewHolder(parent, 0);
+        adapter.onBindViewHolder(header, 0);
+        header.itemView.performClick();
+
+        assertEquals(java.util.Set.of("camera"), closed);
+        assertEquals("both headers and the location row", 3, adapter.getItemCount());
+        adapter.onBindViewHolder(header, 0);
+        Context context = parent.getContext();
+        assertEquals(context.getString(R.string.scan_section_collapsed),
+                androidx.core.view.ViewCompat.getStateDescription(header.itemView).toString());
+        assertEquals("the count still says how many are hidden", "3", header.countView.getText().toString());
+
+        adapter.setQuery("pixel");
+        assertEquals(2, adapter.getItemCount());
+        adapter.onBindViewHolder(header, 0);
+        assertEquals(android.view.View.GONE, header.chevronView.getVisibility());
+        assertFalse(header.itemView.isClickable());
+
+        // The next file's rows stay hidden too, until the header is tapped again.
+        adapter.setQuery(null);
+        adapter.setEntries(cameraAndLocation());
+        assertEquals(3, adapter.getItemCount());
+        adapter.onBindViewHolder(header, 0);
+        header.itemView.performClick();
+        assertEquals(6, adapter.getItemCount());
+    }
+
+    @Test
     public void setQuery_keepsMatchingRowsUnderTheirHeaderWithANarrowedCount() {
         adapter.setEntries(cameraAndLocation());
 

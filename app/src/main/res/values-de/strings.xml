@@ -717,4 +717,6 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="settings_tile_failed">Die Kachel konnte hier nicht hinzugefügt werden. Füge sie beim Bearbeiten der Schnelleinstellungen hinzu.</string>
     <string name="convert_item_size_change">%1$s → %2$s</string>
     <string name="scan_close_file">Datei Schließen</string>
+    <string name="scan_section_expanded">Ausgeklappt</string>
+    <string name="scan_section_collapsed">Eingeklappt</string>
 </resources>

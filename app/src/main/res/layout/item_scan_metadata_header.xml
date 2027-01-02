@@ -4,7 +4,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
     android:gravity="center_vertical"
+    android:minHeight="@dimen/touch_target_min"
     android:orientation="horizontal"
     android:paddingStart="@dimen/scan_metadata_row_horizontal_padding"
     android:paddingTop="18dp"
@@ -41,4 +43,14 @@
         android:textAppearance="?attr/textAppearanceLabelSmall"
         android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="8" />
+
+    <!-- Points down while the section's rows are hidden, up while they show. -->
+    <ImageView
+        android:id="@+id/sectionHeaderChevron"
+        android:layout_width="@dimen/icon_size_small"
+        android:layout_height="@dimen/icon_size_small"
+        android:layout_marginStart="@dimen/spacing_small"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_arrow_drop_down"
+        app:tint="?attr/colorOnSurfaceVariant" />
 </LinearLayout>
