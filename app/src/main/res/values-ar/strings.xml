@@ -796,4 +796,6 @@
     <string name="selection_cleared">تم مسح التحديد.</string>
     <string name="clean_scan_file_action">مسح هذا الملف</string>
     <string name="button_open_folder">فتح المجلد</string>
+    <string name="clean_delete_originals">حذف الملفات الأصلية</string>
+    <string name="clean_delete_originals_none">لا يمكن لـ Redact حذف هذه الملفات. احذفها من التطبيق الذي جاءت منه.</string>
 </resources>

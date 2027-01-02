@@ -721,4 +721,6 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="selection_cleared">Seleção limpa.</string>
     <string name="clean_scan_file_action">Escanear Este Arquivo</string>
     <string name="button_open_folder">Abrir Pasta</string>
+    <string name="clean_delete_originals">Excluir Originais</string>
+    <string name="clean_delete_originals_none">O Redact não pode excluir esses arquivos. Exclua-os no aplicativo de onde vieram.</string>
 </resources>

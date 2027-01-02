@@ -696,4 +696,6 @@
     <string name="selection_cleared">चयन साफ़ किया गया।</string>
     <string name="clean_scan_file_action">इस फ़ाइल को स्कैन करें</string>
     <string name="button_open_folder">फ़ोल्डर खोलें</string>
+    <string name="clean_delete_originals">मूल फ़ाइलें हटाएँ</string>
+    <string name="clean_delete_originals_none">Redact इन फ़ाइलों को नहीं हटा सकता। उन्हें उस ऐप में हटाएँ जहाँ से वे आई हैं।</string>
 </resources>

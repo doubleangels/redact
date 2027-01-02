@@ -85,6 +85,7 @@ public class CleanFragment extends TabFragment {
     private View censorResultButton;
     private ImageButton openResultButton;
     private View shareWithoutSavingButton;
+    private View deleteOriginalsButton;
     /** Originals in the trash request on screen, whose clean copies get their names back if it is accepted. */
     @Nullable
     private List<Uri> pendingTrashSources;
@@ -118,7 +119,12 @@ public class CleanFragment extends TabFragment {
                     pendingTrashSources = null;
                     if (result.getResultCode() == Activity.RESULT_OK && trashed != null
                             && viewModel != null) {
+                        // From the button these are still on offer; now they are dealt with.
+                        if (!viewModel.getCleanSucceededSources().isEmpty()) {
+                            viewModel.takeCleanSucceededSources();
+                        }
                         viewModel.restoreCleanOriginalNames(trashed);
+                        updateDeleteOriginals();
                     }
                 });
         mediaPickerLauncher = registerForActivityResult(
@@ -219,6 +225,14 @@ public class CleanFragment extends TabFragment {
                 Haptics.tick(v);
                 OpenResult.openAll(requireActivity(), viewModel.getCleanOutputs(),
                         viewModel.getSelectedItems().getValue());
+            });
+            deleteOriginalsButton = view.findViewById(R.id.deleteOriginalsButton);
+            deleteOriginalsButton.setOnClickListener(v -> {
+                Haptics.tick(v);
+                SentryManager.logEvent("clean", "Deleting the originals was asked for after a clean.");
+                if (!requestTrashOriginals(viewModel.getCleanSucceededSources())) {
+                    Notice.show(requireContext(), R.string.clean_delete_originals_none, true);
+                }
             });
             shareWithoutSavingButton = view.findViewById(R.id.shareWithoutSavingButton);
             shareWithoutSavingButton.setOnClickListener(v -> {
@@ -376,8 +390,23 @@ public class CleanFragment extends TabFragment {
         }
     }
 
-    /** Asks the system (with its own confirmation dialog) to trash the originals of cleaned items. */
-    private void requestTrashOriginals(List<Uri> sources) {
+    /**
+     * Delete Originals shows after a clean that saved copies, until their originals were trashed.
+     * With the setting on, the clean already asked by itself.
+     */
+    private void updateDeleteOriginals() {
+        if (deleteOriginalsButton != null) {
+            deleteOriginalsButton.setVisibility(showingCleanResult()
+                    && !AppPreferences.isDeleteOriginalsAfterClean(requireContext())
+                    && !viewModel.getCleanSucceededSources().isEmpty() ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    /**
+     * Asks the system (with its own confirmation dialog) to trash the originals of cleaned items.
+     * False when none of them is a gallery file it could trash.
+     */
+    private boolean requestTrashOriginals(List<Uri> sources) {
         try {
             List<Uri> mediaUris = new ArrayList<>();
             List<Uri> trashable = new ArrayList<>();
@@ -393,13 +422,17 @@ public class CleanFragment extends TabFragment {
                     // Non-media provider: leave the original alone.
                 }
             }
-            if (mediaUris.isEmpty()) return;
+            if (mediaUris.isEmpty()) {
+                return false;
+            }
             pendingTrashSources = trashable;
             trashRequestLauncher.launch(new IntentSenderRequest.Builder(
                     MediaStore.createTrashRequest(requireContext().getContentResolver(), mediaUris, true)
                             .getIntentSender()).build());
+            return true;
         } catch (Exception e) {
             SentryManager.recordException(e);
+            return false;
         }
     }
 
@@ -697,6 +730,7 @@ public class CleanFragment extends TabFragment {
                             && singleImageOutput() != null ? View.VISIBLE : View.GONE);
                     OpenResult.updateButton(openResultButton, ended, viewModel.getCleanOutputs());
                     updateShareWithoutSaving();
+                    updateDeleteOriginals();
                     // The result line (with what the batch removed) shows only once a clean has ended.
                     statusText.setVisibility(ended ? View.VISIBLE : View.GONE);
                 } catch (Exception e) {
@@ -763,6 +797,7 @@ public class CleanFragment extends TabFragment {
                 List<MediaItem> items = viewModel.getSelectedItems().getValue();
                 uiStateManager.enableStripButton(items != null && !items.isEmpty());
             }
+            updateDeleteOriginals(); // Settings may have changed it while this tab was hidden
             syncPermissionUi();
         }
     }

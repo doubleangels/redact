@@ -721,4 +721,6 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="selection_cleared">Selezione cancellata.</string>
     <string name="clean_scan_file_action">Scansiona Questo File</string>
     <string name="button_open_folder">Apri Cartella</string>
+    <string name="clean_delete_originals">Elimina Originali</string>
+    <string name="clean_delete_originals_none">Redact non può eliminare questi file. Eliminali nell\'app da cui provengono.</string>
 </resources>

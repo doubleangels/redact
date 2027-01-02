@@ -65,6 +65,8 @@ public class FakeMediaStoreProvider extends ContentProvider {
     public static volatile byte[] staleTail;
     /** When true, opening a row for writing throws SecurityException, like a revoked grant. */
     public static volatile boolean denyWrite;
+    /** When set, the gallery item every file maps to, and what a trash request can be made for. */
+    public static volatile Uri galleryItem;
 
     /** Registers the provider for the {@code media} authority and clears earlier rows. */
     public static void install(Context context) {
@@ -73,6 +75,7 @@ public class FakeMediaStoreProvider extends ContentProvider {
         failOpen = false;
         staleTail = null;
         denyWrite = false;
+        galleryItem = null;
         directory = new File(context.getCacheDir(), "fake_media_store");
         //noinspection ResultOfMethodCallIgnored
         directory.mkdirs();
@@ -85,6 +88,7 @@ public class FakeMediaStoreProvider extends ContentProvider {
         failOpen = false;
         staleTail = null;
         denyWrite = false;
+        galleryItem = null;
     }
 
     public static Map<Long, Entry> entries() {
@@ -185,6 +189,18 @@ public class FakeMediaStoreProvider extends ContentProvider {
         //noinspection ResultOfMethodCallIgnored
         removed.file.delete();
         return 1;
+    }
+
+    @Override
+    public android.os.Bundle call(String method, String arg, android.os.Bundle extras) {
+        android.os.Bundle answer = new android.os.Bundle();
+        if (galleryItem != null && "get_media_uri".equals(method)) {
+            answer.putParcelable("uri", galleryItem);
+        } else if (galleryItem != null && "create_trash_request".equals(method)) {
+            answer.putParcelable("result", android.app.PendingIntent.getActivity(getContext(), 0,
+                    new android.content.Intent("trash"), android.app.PendingIntent.FLAG_IMMUTABLE));
+        }
+        return answer;
     }
 
     @Override

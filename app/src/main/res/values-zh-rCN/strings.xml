@@ -671,4 +671,6 @@
     <string name="selection_cleared">已清除所选内容。</string>
     <string name="clean_scan_file_action">扫描此文件</string>
     <string name="button_open_folder">打开文件夹</string>
+    <string name="clean_delete_originals">删除原始文件</string>
+    <string name="clean_delete_originals_none">Redact 无法删除这些文件。请在来源应用中删除。</string>
 </resources>

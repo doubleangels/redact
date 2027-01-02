@@ -672,4 +672,6 @@
     <string name="selection_cleared">選択をクリアしました。</string>
     <string name="clean_scan_file_action">このファイルをスキャン</string>
     <string name="button_open_folder">フォルダを開く</string>
+    <string name="clean_delete_originals">元のファイルを削除</string>
+    <string name="clean_delete_originals_none">Redact ではこれらのファイルを削除できません。元のアプリで削除してください。</string>
 </resources>

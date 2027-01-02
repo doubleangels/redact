@@ -721,4 +721,6 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="selection_cleared">Sélection effacée.</string>
     <string name="clean_scan_file_action">Scanner ce Fichier</string>
     <string name="button_open_folder">Ouvrir le Dossier</string>
+    <string name="clean_delete_originals">Supprimer les Originaux</string>
+    <string name="clean_delete_originals_none">Redact ne peut pas supprimer ces fichiers. Supprimez-les dans l\'application d\'où ils viennent.</string>
 </resources>

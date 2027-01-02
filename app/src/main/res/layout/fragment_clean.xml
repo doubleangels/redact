@@ -129,6 +129,19 @@
                 android:layout_marginBottom="@dimen/spacing_medium"
                 android:visibility="gone" />
 
+            <!-- After a clean with Delete Originals After Cleaning off: asks Android, which asks the
+                 person, to move the originals of the saved copies to the trash. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/deleteOriginalsButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                android:text="@string/clean_delete_originals"
+                android:visibility="gone"
+                app:icon="@drawable/ic_delete" />
+
             <!-- Progress Container -->
             <LinearLayout
                 android:id="@+id/progressContainer"

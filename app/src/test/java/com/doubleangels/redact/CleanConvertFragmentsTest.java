@@ -425,6 +425,37 @@ public class CleanConvertFragmentsTest {
     }
 
     @Test
+    public void clean_deleteOriginals_staysUntilAndroidTrashedThem() throws Exception {
+        View v = cleanOneFile();
+        View button = v.findViewById(R.id.deleteOriginalsButton);
+        assertEquals(View.VISIBLE, button.getVisibility());
+        // The original is not in the gallery, so Android has nothing to trash.
+        button.performClick();
+        assertEquals(activity.getString(R.string.clean_delete_originals_none),
+                com.doubleangels.redact.ui.Notice.lastShownForTests());
+
+        FakeMediaStoreProvider.galleryItem = Uri.parse("content://media/external/images/media/1");
+        for (int answer : new int[] {Activity.RESULT_CANCELED, Activity.RESULT_OK}) {
+            button.performClick();
+            idle();
+            ShadowActivity.IntentForResult asked = shadowOf(activity).getNextStartedActivityForResult();
+            assertNotNull("Android asks before anything is trashed", asked);
+            assertEquals(View.VISIBLE, button.getVisibility());
+            assertTrue(activity.getActivityResultRegistry().dispatchResult(asked.requestCode, answer, null));
+            idle();
+            assertEquals(answer == Activity.RESULT_OK ? View.GONE : View.VISIBLE, button.getVisibility());
+        }
+        FakeMediaStoreProvider.reset();
+    }
+
+    @Test
+    public void clean_deleteOriginals_isNotOfferedWhenTheSettingAlreadyAsks() throws Exception {
+        AppPreferences.setDeleteOriginalsAfterClean(activity, true);
+        assertEquals(View.GONE, visibility(cleanOneFile(), R.id.deleteOriginalsButton));
+        FakeMediaStoreProvider.reset();
+    }
+
+    @Test
     public void clean_openResult_showsOnlyForASingleSavedFile() {
         View v = clean();
         vm.setSelectedItems(Arrays.asList(image("a.jpg")));

@@ -713,4 +713,6 @@
     <string name="selection_cleared">Selection cleared.</string>
     <string name="clean_scan_file_action">Scan This File</string>
     <string name="button_open_folder">Open Folder</string>
+    <string name="clean_delete_originals">Delete Originals</string>
+    <string name="clean_delete_originals_none">Redact can\'t delete these files. Delete them in the app they came from.</string>
 </resources>

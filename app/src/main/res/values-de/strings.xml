@@ -695,4 +695,6 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="selection_cleared">Auswahl geleert.</string>
     <string name="clean_scan_file_action">Diese Datei Scannen</string>
     <string name="button_open_folder">Ordner Öffnen</string>
+    <string name="clean_delete_originals">Originale Löschen</string>
+    <string name="clean_delete_originals_none">Redact kann diese Dateien nicht löschen. Lösche sie in der App, aus der sie stammen.</string>
 </resources>

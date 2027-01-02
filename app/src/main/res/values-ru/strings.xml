@@ -746,4 +746,6 @@
     <string name="selection_cleared">Выбор очищен.</string>
     <string name="clean_scan_file_action">Сканировать Этот Файл</string>
     <string name="button_open_folder">Открыть Папку</string>
+    <string name="clean_delete_originals">Удалить Оригиналы</string>
+    <string name="clean_delete_originals_none">Redact не может удалить эти файлы. Удалите их в приложении, из которого они взяты.</string>
 </resources>

@@ -671,4 +671,6 @@
     <string name="selection_cleared">선택을 지웠습니다.</string>
     <string name="clean_scan_file_action">이 파일 스캔</string>
     <string name="button_open_folder">폴더 열기</string>
+    <string name="clean_delete_originals">원본 삭제</string>
+    <string name="clean_delete_originals_none">Redact에서 이 파일을 삭제할 수 없습니다. 파일을 가져온 앱에서 삭제하세요.</string>
 </resources>

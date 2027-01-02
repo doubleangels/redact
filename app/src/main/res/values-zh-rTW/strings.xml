@@ -671,4 +671,6 @@
     <string name="selection_cleared">已清除所選內容。</string>
     <string name="clean_scan_file_action">掃描此檔案</string>
     <string name="button_open_folder">開啟資料夾</string>
+    <string name="clean_delete_originals">刪除原始檔案</string>
+    <string name="clean_delete_originals_none">Redact 無法刪除這些檔案。請在來源應用程式中刪除。</string>
 </resources>
