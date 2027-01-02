@@ -364,6 +364,8 @@ public class ShareHandlerActivityTest {
         Uri cleaned = share.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
         assertNotNull(cleaned);
         assertEquals("content", cleaned.getScheme());
+        assertEquals("the share sheet opens with what was removed",
+                app.getString(R.string.clean_summary_nothing_found), ShadowToast.getTextOfLatestToast());
         assertFalse(AppProcessingScope.get(RuntimeEnvironment.getApplication()).isShareRunning());
     }
 

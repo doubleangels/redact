@@ -43,6 +43,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.doubleangels.redact.sentry.AppMetrics;
 import com.doubleangels.redact.sentry.SentryManager;
 import com.doubleangels.redact.stats.StatsStore;
+import com.doubleangels.redact.ui.CleanSummary;
 import com.doubleangels.redact.ui.ReviewPrompt;
 import com.doubleangels.redact.ui.SecureWindow;
 import com.doubleangels.redact.ui.ShareResults;
@@ -586,6 +587,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
             boolean[] hasVideo = {false};
             boolean[] hasImage = {false};
             Map<Uri, SharedItem> described = new HashMap<>();
+            List<CleanStats> removed = new ArrayList<>();
             try {
                 BatchRun.Result result = BatchRun.run(AppMetrics.SHARE, uris, alreadyFailed,
                         uri -> describe(described, uri).video,
@@ -612,6 +614,9 @@ public class ShareHandlerActivity extends AppCompatActivity {
                             processedUris.add(cleaned.uri());
                             CleanStats stats = cleaned.stats();
                             StatsStore.recordClean(this, stats != null ? stats : new CleanStats(0, false), item.video, true);
+                            if (stats != null) {
+                                removed.add(stats);
+                            }
                             keepForCleanup(session, cleaned);
                             return BatchRun.Outcome.SUCCEEDED;
                         },
@@ -658,6 +663,12 @@ public class ShareHandlerActivity extends AppCompatActivity {
                                                         finalFailCount),
                                                 Toast.LENGTH_LONG)
                                         .show();
+                            } else {
+                                // The brief form: Android cuts a toast off after two lines.
+                                String summary = CleanSummary.of(removed).describeBriefly(getResources());
+                                if (summary != null) {
+                                    Toast.makeText(ShareHandlerActivity.this, summary, Toast.LENGTH_LONG).show();
+                                }
                             }
                             SentryManager.logEvent("share", "Media processing completed successfully.");
                             if (finalFailCount == 0) {
