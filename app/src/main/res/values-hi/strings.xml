@@ -695,4 +695,5 @@
     <string name="button_add_files">फ़ाइलें जोड़ें</string>
     <string name="selection_cleared">चयन साफ़ किया गया।</string>
     <string name="clean_scan_file_action">इस फ़ाइल को स्कैन करें</string>
+    <string name="button_open_folder">फ़ोल्डर खोलें</string>
 </resources>

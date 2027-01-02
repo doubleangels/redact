@@ -12,7 +12,6 @@ import android.icu.text.CompactDecimalFormat;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.DocumentsContract;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -46,6 +45,7 @@ import com.doubleangels.redact.ui.CrashReportingPrompt;
 import com.doubleangels.redact.ui.FoldDialogs;
 import com.doubleangels.redact.ui.KeepLocationConfirm;
 import com.doubleangels.redact.ui.Notice;
+import com.doubleangels.redact.ui.OpenResult;
 import com.doubleangels.redact.update.UpdateChecker;
 import com.doubleangels.redact.whatsnew.WhatsNew;
 import com.doubleangels.redact.whatsnew.WhatsNewActivity;
@@ -751,21 +751,8 @@ public class SettingsFragment extends TabFragment {
 
     /** Shows the folder {@code video} output currently goes to in the system file manager. */
     private void openOutputFolder(boolean video) {
-        withFolderLocation(context -> OutputDestination.currentFolderDocument(context, video), folder -> {
-            Intent intent = new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR);
-            // Only a chosen folder is under a grant Redact can pass on; asking to grant the default
-            // folder, which Redact holds no grant for, makes startActivity throw.
-            if (DocumentsContract.isTreeUri(folder)) {
-                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            }
-            try {
-                startActivity(intent);
-            } catch (ActivityNotFoundException | SecurityException e) {
-                AppMetrics.externalAppMissing(AppMetrics.EXTERNAL_FILE_MANAGER);
-                Notice.show(requireContext(), R.string.settings_output_open_unavailable, false);
-            }
-        });
+        withFolderLocation(context -> OutputDestination.currentFolderDocument(context, video),
+                folder -> OpenResult.viewFolder(requireContext(), folder));
     }
 
     /**

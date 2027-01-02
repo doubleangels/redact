@@ -720,4 +720,5 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="button_add_files">Aggiungi File</string>
     <string name="selection_cleared">Selezione cancellata.</string>
     <string name="clean_scan_file_action">Scansiona Questo File</string>
+    <string name="button_open_folder">Apri Cartella</string>
 </resources>

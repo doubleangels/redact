@@ -670,4 +670,5 @@
     <string name="button_add_files">新增檔案</string>
     <string name="selection_cleared">已清除所選內容。</string>
     <string name="clean_scan_file_action">掃描此檔案</string>
+    <string name="button_open_folder">開啟資料夾</string>
 </resources>

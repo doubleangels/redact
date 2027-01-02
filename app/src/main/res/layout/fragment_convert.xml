@@ -411,7 +411,7 @@
         app:layout_constraintBottom_toBottomOf="@id/shareResultsButton"
         app:layout_constraintEnd_toStartOf="@id/shareResultsButton" />
 
-    <!-- Opens the one file a convert just saved in the photo or video viewer; an icon FAB beside Scan Result, shown after a convert that saved exactly one file -->
+    <!-- Opens the one file a convert just saved in the photo or video viewer, or the folder of several; an icon FAB beside Scan Result, shown after a convert that saved something -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/openResultButton"
         style="@style/Widget.Material3.FloatingActionButton.Secondary"

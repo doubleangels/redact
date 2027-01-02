@@ -670,4 +670,5 @@
     <string name="button_add_files">파일 추가</string>
     <string name="selection_cleared">선택을 지웠습니다.</string>
     <string name="clean_scan_file_action">이 파일 스캔</string>
+    <string name="button_open_folder">폴더 열기</string>
 </resources>

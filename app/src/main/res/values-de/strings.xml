@@ -694,4 +694,5 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="button_add_files">Dateien Hinzufügen</string>
     <string name="selection_cleared">Auswahl geleert.</string>
     <string name="clean_scan_file_action">Diese Datei Scannen</string>
+    <string name="button_open_folder">Ordner Öffnen</string>
 </resources>

@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -76,7 +77,7 @@ public class ConvertFragment extends TabFragment {
     private TextView statusText;
     private MaterialButton shareResultsButton;
     private View scanResultButton;
-    private View openResultButton;
+    private ImageButton openResultButton;
     private LinearLayout progressContainer;
     private TextView progressText;
     private LinearProgressIndicator progressBar;
@@ -177,10 +178,8 @@ public class ConvertFragment extends TabFragment {
         openResultButton = view.findViewById(R.id.openResultButton);
         openResultButton.setOnClickListener(v -> {
             Haptics.tick(v);
-            List<Uri> outputs = viewModel.getConvertOutputs();
-            if (outputs.size() == 1) {
-                OpenResult.open(requireContext(), outputs.get(0));
-            }
+            OpenResult.openAll(requireActivity(), viewModel.getConvertOutputs(),
+                    viewModel.getConvertSelectedItems().getValue());
         });
         progressContainer = view.findViewById(R.id.progressContainer);
         progressText = view.findViewById(R.id.progressText);

@@ -10,15 +10,25 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.DocumentsContract;
 import android.view.View;
+import android.widget.ImageButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.doubleangels.redact.R;
+import com.doubleangels.redact.media.AppProcessingScope;
+import com.doubleangels.redact.media.MediaItem;
+import com.doubleangels.redact.media.OutputDestination;
+import com.doubleangels.redact.sentry.AppMetrics;
 import com.doubleangels.redact.sentry.SentryManager;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 
 /**
@@ -36,9 +46,78 @@ public final class OpenResult {
     private OpenResult() {
     }
 
-    /** Shows the Open button only after a completed job that saved exactly one file. */
-    public static void updateButton(@NonNull View button, boolean completed, @NonNull List<Uri> outputs) {
-        button.setVisibility(completed && outputs.size() == 1 ? View.VISIBLE : View.GONE);
+    /** Shows the Open button after a job that saved something: the one file, or the folder of several. */
+    public static void updateButton(@NonNull ImageButton button, boolean completed, @NonNull List<Uri> outputs) {
+        boolean several = outputs.size() > 1;
+        CharSequence label = button.getContext().getString(
+                several ? R.string.button_open_folder : R.string.button_open_result);
+        button.setImageResource(several ? R.drawable.ic_folder_open : R.drawable.ic_open_in_new);
+        button.setContentDescription(label);
+        button.setTooltipText(label);
+        button.setVisibility(completed && !outputs.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * Opens what a job saved: the file itself, or for several the folder they went to. Photos and
+     * videos have a folder each, so a {@code batch} of both asks which.
+     */
+    public static void openAll(@NonNull Activity activity, @NonNull List<Uri> outputs,
+                               @Nullable List<MediaItem> batch) {
+        if (outputs.size() == 1) {
+            open(activity, outputs.get(0));
+        }
+        if (outputs.size() <= 1) {
+            return;
+        }
+        boolean photos = false;
+        boolean videos = false;
+        for (MediaItem item : batch != null ? batch : List.<MediaItem>of()) {
+            photos |= !item.isVideo();
+            videos |= item.isVideo();
+        }
+        if (photos && videos) {
+            CharSequence[] folders = {activity.getString(R.string.settings_output_open_images),
+                    activity.getString(R.string.settings_output_open_videos)};
+            FoldDialogs.place(new MaterialAlertDialogBuilder(activity)
+                    .setTitle(R.string.button_open_folder)
+                    .setItems(folders, (dialog, which) -> openFolder(activity, which == 1))
+                    .setNegativeButton(R.string.button_cancel, null)
+                    .show());
+        } else {
+            openFolder(activity, videos);
+        }
+    }
+
+    /** Finds the folder off the main thread, as asking a chosen one's storage can be slow. */
+    private static void openFolder(@NonNull Activity activity, boolean video) {
+        Context app = activity.getApplicationContext();
+        WeakReference<Activity> screen = new WeakReference<>(activity);
+        AppProcessingScope.get(app).ioExecutor().execute(() -> {
+            Uri folder = OutputDestination.currentFolderDocument(app, video);
+            new Handler(Looper.getMainLooper()).post(() -> {
+                Activity showing = screen.get();
+                if (showing != null && !showing.isFinishing() && !showing.isDestroyed()) {
+                    viewFolder(showing, folder);
+                }
+            });
+        });
+    }
+
+    /** Shows {@code folder} in the system file manager, or says that no app can. */
+    public static void viewFolder(@NonNull Context context, @NonNull Uri folder) {
+        Intent intent = new Intent(Intent.ACTION_VIEW)
+                .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR);
+        // Only a chosen folder is under a grant Redact can pass on; asking to grant the default
+        // folder, which Redact holds no grant for, makes startActivity throw.
+        if (DocumentsContract.isTreeUri(folder)) {
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        }
+        try {
+            context.startActivity(intent);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            AppMetrics.externalAppMissing(AppMetrics.EXTERNAL_FILE_MANAGER);
+            Notice.show(context, R.string.settings_output_open_unavailable, false);
+        }
     }
 
     /** Opens {@code uri} for viewing, or says no app can when none is installed. */

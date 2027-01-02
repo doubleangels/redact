@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -82,7 +83,7 @@ public class CleanFragment extends TabFragment {
     private View shareResultsButton;
     private View scanResultButton;
     private View censorResultButton;
-    private View openResultButton;
+    private ImageButton openResultButton;
     private View shareWithoutSavingButton;
     /** Originals in the trash request on screen, whose clean copies get their names back if it is accepted. */
     @Nullable
@@ -216,10 +217,8 @@ public class CleanFragment extends TabFragment {
             openResultButton = view.findViewById(R.id.openResultButton);
             openResultButton.setOnClickListener(v -> {
                 Haptics.tick(v);
-                List<Uri> outputs = viewModel.getCleanOutputs();
-                if (outputs.size() == 1) {
-                    OpenResult.open(requireContext(), outputs.get(0));
-                }
+                OpenResult.openAll(requireActivity(), viewModel.getCleanOutputs(),
+                        viewModel.getSelectedItems().getValue());
             });
             shareWithoutSavingButton = view.findViewById(R.id.shareWithoutSavingButton);
             shareWithoutSavingButton.setOnClickListener(v -> {

@@ -745,4 +745,5 @@
     <string name="button_add_files">Добавить Файлы</string>
     <string name="selection_cleared">Выбор очищен.</string>
     <string name="clean_scan_file_action">Сканировать Этот Файл</string>
+    <string name="button_open_folder">Открыть Папку</string>
 </resources>

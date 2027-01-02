@@ -720,4 +720,5 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="button_add_files">Adicionar Arquivos</string>
     <string name="selection_cleared">Seleção limpa.</string>
     <string name="clean_scan_file_action">Escanear Este Arquivo</string>
+    <string name="button_open_folder">Abrir Pasta</string>
 </resources>

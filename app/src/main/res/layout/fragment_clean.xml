@@ -326,7 +326,7 @@
         app:layout_constraintBottom_toBottomOf="@id/shareResultsButton"
         app:layout_constraintEnd_toStartOf="@id/scanResultButton" />
 
-    <!-- Opens the one file a clean just saved in the photo or video viewer; an icon FAB at the start of the row, shown after a clean that saved exactly one file. With Censor hidden (a video), it sits beside Scan Result. -->
+    <!-- Opens the one file a clean just saved in the photo or video viewer, or the folder of several; an icon FAB at the start of the row, shown after a clean that saved something. With Censor hidden (a video), it sits beside Scan Result. -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/openResultButton"
         style="@style/Widget.Material3.FloatingActionButton.Secondary"

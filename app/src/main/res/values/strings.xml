@@ -712,4 +712,5 @@
     <string name="button_add_files">Add Files</string>
     <string name="selection_cleared">Selection cleared.</string>
     <string name="clean_scan_file_action">Scan This File</string>
+    <string name="button_open_folder">Open Folder</string>
 </resources>

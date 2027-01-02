@@ -720,4 +720,5 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="button_add_files">Ajouter des Fichiers</string>
     <string name="selection_cleared">Sélection effacée.</string>
     <string name="clean_scan_file_action">Scanner ce Fichier</string>
+    <string name="button_open_folder">Ouvrir le Dossier</string>
 </resources>

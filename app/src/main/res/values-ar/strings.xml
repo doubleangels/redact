@@ -795,4 +795,5 @@
     <string name="button_add_files">إضافة ملفات</string>
     <string name="selection_cleared">تم مسح التحديد.</string>
     <string name="clean_scan_file_action">مسح هذا الملف</string>
+    <string name="button_open_folder">فتح المجلد</string>
 </resources>

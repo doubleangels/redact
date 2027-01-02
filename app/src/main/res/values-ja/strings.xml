@@ -671,4 +671,5 @@
     <string name="button_add_files">ファイルを追加</string>
     <string name="selection_cleared">選択をクリアしました。</string>
     <string name="clean_scan_file_action">このファイルをスキャン</string>
+    <string name="button_open_folder">フォルダを開く</string>
 </resources>
