@@ -745,4 +745,8 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="scan_close_file">Cerrar Archivo</string>
     <string name="scan_section_expanded">Expandida</string>
     <string name="scan_section_collapsed">Contraída</string>
+    <string name="scan_kept">Se Conserva</string>
+    <string name="scan_kept_partly">Se Conserva en Parte</string>
+    <string name="scan_kept_description">Limpiar conserva esto con tu configuración actual</string>
+    <string name="scan_kept_partly_description">Limpiar conserva una versión menos exacta de esto con tu configuración actual</string>
 </resources>

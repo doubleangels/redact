@@ -770,4 +770,8 @@
     <string name="scan_close_file">Закрыть Файл</string>
     <string name="scan_section_expanded">Развёрнуто</string>
     <string name="scan_section_collapsed">Свёрнуто</string>
+    <string name="scan_kept">Сохраняется</string>
+    <string name="scan_kept_partly">Сохраняется Частично</string>
+    <string name="scan_kept_description">При текущих настройках очистка сохраняет это</string>
+    <string name="scan_kept_partly_description">При текущих настройках очистка сохраняет это в менее точном виде</string>
 </resources>

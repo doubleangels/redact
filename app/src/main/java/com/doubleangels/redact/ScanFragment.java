@@ -33,6 +33,7 @@ import com.bumptech.glide.Glide;
 import com.doubleangels.redact.media.MediaItem;
 import com.doubleangels.redact.media.MediaPickerContracts;
 import com.doubleangels.redact.media.MediaSelector;
+import com.doubleangels.redact.metadata.KeptFields;
 import com.doubleangels.redact.metadata.MetadataDisplayer;
 import com.doubleangels.redact.permission.PermissionManager;
 import com.doubleangels.redact.sentry.AppMetrics;
@@ -424,6 +425,10 @@ public class ScanFragment extends TabFragment {
             permissionManager.checkPermissions();
             if (metadataCard != null && metadataCard.getVisibility() == View.VISIBLE) {
                 updateScanActionCards(lastMetadataRows);
+                if (lastMetadataSections != null) {
+                    showRows(lastMetadataSections); // what a clean keeps may have been changed meanwhile
+                    updateNoMatches();
+                }
             }
         }
     }
@@ -667,7 +672,17 @@ public class ScanFragment extends TabFragment {
 
         showEmptyState(false);
         updateHeroCard(currentMediaItem, allRows, sections);
+        showRows(sections);
+        metadataSearchLayout.setVisibility(View.VISIBLE);
+        updateNoMatches();
+        metadataCard.setVisibility(View.VISIBLE);
 
+        updateScanActionCards(allRows);
+        syncScanStateToViewModel();
+    }
+
+    /** Lists every section's rows, with what a clean keeps marked for the settings as they are now. */
+    private void showRows(@NonNull Map<String, String> sections) {
         List<ScanMetadataAdapter.Entry> adapterEntries = new ArrayList<>();
         String[] orderedSectionIds = {
                 MetadataDisplayer.SECTION_BASIC_INFO,
@@ -677,7 +692,6 @@ public class ScanFragment extends TabFragment {
                 MetadataDisplayer.SECTION_TECHNICAL
         };
         boolean isVideo = currentMediaItem != null && currentMediaItem.isVideo();
-        Map<String, Integer> availableSections = new HashMap<>();
 
         for (String sectionId : orderedSectionIds) {
             String content = sections.get(sectionId);
@@ -685,7 +699,6 @@ public class ScanFragment extends TabFragment {
                 List<Pair<String, String>> rows = parseMetadataBlockToRows(content);
                 Collections.sort(rows, METADATA_ROW_KEY_ORDER);
                 if (!rows.isEmpty()) {
-                    availableSections.put(sectionId, rows.size());
                     String title = getSectionTitle(sectionId, isVideo);
                     int iconRes = getSectionIcon(sectionId);
                     adapterEntries.add(ScanMetadataAdapter.Entry.header(sectionId, title, iconRes, rows.size()));
@@ -709,7 +722,6 @@ public class ScanFragment extends TabFragment {
                 List<Pair<String, String>> rows = parseMetadataBlockToRows(entry.getValue());
                 Collections.sort(rows, METADATA_ROW_KEY_ORDER);
                 if (!rows.isEmpty()) {
-                    availableSections.put(sectionId, rows.size());
                     adapterEntries.add(ScanMetadataAdapter.Entry.header(sectionId, formatCustomSectionTitle(sectionId), R.drawable.ic_scan, rows.size()));
                     for (Pair<String, String> row : rows) {
                         adapterEntries.add(ScanMetadataAdapter.Entry.row(sectionId, row.first, row.second));
@@ -718,13 +730,24 @@ public class ScanFragment extends TabFragment {
             }
         }
 
+        markKept(adapterEntries, isVideo);
         scanMetadataAdapter.setEntries(adapterEntries);
-        metadataSearchLayout.setVisibility(View.VISIBLE);
-        updateNoMatches();
-        metadataCard.setVisibility(View.VISIBLE);
+    }
 
-        updateScanActionCards(allRows);
-        syncScanStateToViewModel();
+    /** Marks the rows a clean would keep; what is embedded besides them is always removed. */
+    private void markKept(@NonNull List<ScanMetadataAdapter.Entry> entries, boolean isVideo) {
+        Map<String, String> rows = new HashMap<>();
+        for (ScanMetadataAdapter.Entry entry : entries) {
+            if (entry.key != null && !MetadataDisplayer.SECTION_EMBEDDED.equals(entry.sectionId)) {
+                rows.put(entry.key, entry.value);
+            }
+        }
+        Map<String, KeptFields.Kept> kept = KeptFields.of(requireContext(), isVideo, rows);
+        for (ScanMetadataAdapter.Entry entry : entries) {
+            if (!MetadataDisplayer.SECTION_EMBEDDED.equals(entry.sectionId)) {
+                entry.kept = kept.get(entry.key);
+            }
+        }
     }
 
     private void updateHeroCard(@Nullable MediaItem mediaItem,

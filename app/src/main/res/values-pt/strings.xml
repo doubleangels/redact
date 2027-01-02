@@ -745,4 +745,8 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="scan_close_file">Fechar Arquivo</string>
     <string name="scan_section_expanded">Expandida</string>
     <string name="scan_section_collapsed">Recolhida</string>
+    <string name="scan_kept">Mantido</string>
+    <string name="scan_kept_partly">Mantido em Parte</string>
+    <string name="scan_kept_description">A limpeza mantém isto com suas configurações atuais</string>
+    <string name="scan_kept_partly_description">A limpeza mantém uma versão menos exata disto com suas configurações atuais</string>
 </resources>

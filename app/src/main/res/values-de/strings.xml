@@ -719,4 +719,8 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="scan_close_file">Datei Schließen</string>
     <string name="scan_section_expanded">Ausgeklappt</string>
     <string name="scan_section_collapsed">Eingeklappt</string>
+    <string name="scan_kept">Bleibt</string>
+    <string name="scan_kept_partly">Bleibt Teilweise</string>
+    <string name="scan_kept_description">Mit deinen aktuellen Einstellungen bleibt das beim Bereinigen erhalten</string>
+    <string name="scan_kept_partly_description">Mit deinen aktuellen Einstellungen bleibt beim Bereinigen eine ungenauere Fassung davon erhalten</string>
 </resources>

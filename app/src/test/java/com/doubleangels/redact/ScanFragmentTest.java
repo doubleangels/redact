@@ -165,6 +165,48 @@ public class ScanFragmentTest {
         assertEquals(View.GONE, v.findViewById(R.id.metadataCard).getVisibility());
     }
 
+    private java.util.Map<String, String> keptLabels(View v) {
+        androidx.recyclerview.widget.RecyclerView list = v.findViewById(R.id.metadataItemsRecycler);
+        com.doubleangels.redact.ui.ScanMetadataAdapter adapter =
+                (com.doubleangels.redact.ui.ScanMetadataAdapter) list.getAdapter();
+        java.util.Map<String, String> labels = new java.util.HashMap<>();
+        for (int i = 0; i < adapter.getItemCount(); i++) {
+            if (adapter.getItemViewType(i) != com.doubleangels.redact.ui.ScanMetadataAdapter.Entry.VIEW_TYPE_ROW) {
+                continue;
+            }
+            com.doubleangels.redact.ui.ScanMetadataAdapter.RowHolder row =
+                    (com.doubleangels.redact.ui.ScanMetadataAdapter.RowHolder) adapter.onCreateViewHolder(list, 1);
+            adapter.onBindViewHolder(row, i);
+            if (row.keptIndicator.getVisibility() == View.VISIBLE) {
+                labels.put(row.keyView.getText().toString(), row.keptIndicator.getText().toString());
+            }
+        }
+        return labels;
+    }
+
+    @Test
+    public void whatACleanKeeps_isMarked_andFollowsTheSettings() throws Exception {
+        AppPreferences.setStrictClean(activity, true);
+        // The type comes from the provider, as for a file picked on a phone.
+        FakeMediaStoreProvider.install(activity);
+        Uri uri = FakeMediaStoreProvider.add(
+                android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, jpeg(true, false), "image/jpeg");
+        View v = pick(uri);
+        awaitMain(() -> contentShown(v));
+        String make = com.doubleangels.redact.ui.MetadataLabels.format("MAKE");
+        assertFalse(keptLabels(v).containsKey(make));
+
+        AppPreferences.setStrictClean(activity, false);
+        AppPreferences.setPreserveCameraSettings(activity, true);
+        activity.selectTab(R.id.navigation_clean);
+        idle();
+        activity.selectTab(R.id.navigation_scan);
+        idle();
+        assertEquals(activity.getString(R.string.scan_kept), keptLabels(v).get(make));
+        assertFalse("a serial number is never kept", keptLabels(v).containsKey(
+                com.doubleangels.redact.ui.MetadataLabels.format("BODY_SERIAL_NUMBER")));
+    }
+
     @Test
     public void close_forgetsTheFile_andItStaysClosed() throws Exception {
         File f = jpeg(true, false);

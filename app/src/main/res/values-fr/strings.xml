@@ -745,4 +745,8 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="scan_close_file">Fermer le Fichier</string>
     <string name="scan_section_expanded">Développée</string>
     <string name="scan_section_collapsed">Réduite</string>
+    <string name="scan_kept">Conservé</string>
+    <string name="scan_kept_partly">Conservé en Partie</string>
+    <string name="scan_kept_description">Le nettoyage conserve ceci avec vos réglages actuels</string>
+    <string name="scan_kept_partly_description">Le nettoyage conserve une version moins précise de ceci avec vos réglages actuels</string>
 </resources>

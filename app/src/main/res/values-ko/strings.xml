@@ -695,4 +695,8 @@
     <string name="scan_close_file">파일 닫기</string>
     <string name="scan_section_expanded">펼쳐짐</string>
     <string name="scan_section_collapsed">접힘</string>
+    <string name="scan_kept">유지됨</string>
+    <string name="scan_kept_partly">일부 유지됨</string>
+    <string name="scan_kept_description">현재 설정에서는 정리해도 이 정보가 유지됩니다</string>
+    <string name="scan_kept_partly_description">현재 설정에서는 정리 후 덜 정확한 정보가 유지됩니다</string>
 </resources>

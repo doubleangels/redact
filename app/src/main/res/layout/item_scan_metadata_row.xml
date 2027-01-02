@@ -79,6 +79,23 @@
                         android:textStyle="bold"
                         android:visibility="gone"
                         tools:visibility="visible" />
+
+                    <!-- On what a clean would keep with the current settings. -->
+                    <TextView
+                        android:id="@+id/metadataKeptIndicator"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/spacing_small"
+                        android:background="@drawable/bg_rounded_surface"
+                        android:backgroundTint="?attr/colorSecondaryContainer"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="1dp"
+                        android:textAppearance="?attr/textAppearanceLabelSmall"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:text="Kept"
+                        tools:visibility="visible" />
                 </LinearLayout>
 
                 <TextView

@@ -695,4 +695,8 @@
     <string name="scan_close_file">关闭文件</string>
     <string name="scan_section_expanded">已展开</string>
     <string name="scan_section_collapsed">已收起</string>
+    <string name="scan_kept">保留</string>
+    <string name="scan_kept_partly">部分保留</string>
+    <string name="scan_kept_description">按当前设置，清理后会保留此信息</string>
+    <string name="scan_kept_partly_description">按当前设置，清理后会保留精度较低的版本</string>
 </resources>

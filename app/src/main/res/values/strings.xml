@@ -737,4 +737,8 @@
     <string name="scan_close_file">Close File</string>
     <string name="scan_section_expanded">Expanded</string>
     <string name="scan_section_collapsed">Collapsed</string>
+    <string name="scan_kept">Kept</string>
+    <string name="scan_kept_partly">Partly Kept</string>
+    <string name="scan_kept_description">Clean keeps this with your current settings</string>
+    <string name="scan_kept_partly_description">Clean keeps a less exact version of this with your current settings</string>
 </resources>

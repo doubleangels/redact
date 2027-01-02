@@ -720,4 +720,8 @@
     <string name="scan_close_file">फ़ाइल बंद करें</string>
     <string name="scan_section_expanded">खुला हुआ</string>
     <string name="scan_section_collapsed">बंद किया हुआ</string>
+    <string name="scan_kept">रखा जाएगा</string>
+    <string name="scan_kept_partly">कुछ हिस्सा रखा जाएगा</string>
+    <string name="scan_kept_description">आपकी मौजूदा सेटिंग्स के साथ साफ़ करने पर यह बना रहता है</string>
+    <string name="scan_kept_partly_description">आपकी मौजूदा सेटिंग्स के साथ साफ़ करने पर इसका कम सटीक रूप बना रहता है</string>
 </resources>

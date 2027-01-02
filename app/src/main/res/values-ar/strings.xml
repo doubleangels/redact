@@ -820,4 +820,8 @@
     <string name="scan_close_file">إغلاق الملف</string>
     <string name="scan_section_expanded">موسّع</string>
     <string name="scan_section_collapsed">مطوي</string>
+    <string name="scan_kept">يُحتفظ به</string>
+    <string name="scan_kept_partly">يُحتفظ به جزئيًا</string>
+    <string name="scan_kept_description">يحتفظ التنظيف بهذا وفق إعداداتك الحالية</string>
+    <string name="scan_kept_partly_description">يحتفظ التنظيف بنسخة أقل دقة من هذا وفق إعداداتك الحالية</string>
 </resources>

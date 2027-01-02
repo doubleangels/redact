@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.doubleangels.redact.R;
+import com.doubleangels.redact.metadata.KeptFields;
 import com.doubleangels.redact.metadata.MetadataDisplayer;
 import com.google.android.material.color.MaterialColors;
 
@@ -52,6 +53,9 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         public final String value;
         /** True for location metadata (GPS coordinates and the like); shown with a red "Location" badge. */
         public final boolean isLocation;
+        /** Rows only: what a clean keeps of it with the current settings; null for nothing, or not known. */
+        @Nullable
+        public KeptFields.Kept kept;
         /** Headers only. */
         private Fold fold = Fold.OPEN;
         /** The title, name and value as {@link #normalize} gives them, worked out on the first search. */
@@ -254,6 +258,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
                 && a.headerIconRes == b.headerIconRes
                 && a.itemCount == b.itemCount
                 && a.fold == b.fold
+                && a.kept == b.kept
                 && a.isLocation == b.isLocation
                 && Objects.equals(a.value, b.value);
     }
@@ -385,6 +390,16 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
                 rowHolder.riskIndicator.setVisibility(entry.isLocation ? View.VISIBLE : View.GONE);
             }
 
+            rowHolder.keptIndicator.setVisibility(entry.kept != null ? View.VISIBLE : View.GONE);
+            if (entry.kept != null) {
+                boolean whole = entry.kept == KeptFields.Kept.WHOLE;
+                String description = rowHolder.itemView.getContext().getString(whole
+                        ? R.string.scan_kept_description : R.string.scan_kept_partly_description);
+                rowHolder.keptIndicator.setText(whole ? R.string.scan_kept : R.string.scan_kept_partly);
+                rowHolder.keptIndicator.setContentDescription(description);
+                rowHolder.keptIndicator.setTooltipText(description);
+            }
+
             if (entry.key == null || entry.key.isEmpty()) {
                 rowHolder.keyView.setVisibility(View.GONE);
             } else {
@@ -461,6 +476,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
         public final TextView valueView;
         @Nullable
         public final TextView riskIndicator;
+        public final TextView keptIndicator;
         @Nullable
         public final View copyButton;
         @Nullable
@@ -472,6 +488,7 @@ public final class ScanMetadataAdapter extends RecyclerView.Adapter<RecyclerView
             keyView = itemView.findViewById(R.id.metadataFieldKey);
             valueView = itemView.findViewById(R.id.metadataFieldValue);
             riskIndicator = itemView.findViewById(R.id.metadataRiskIndicator);
+            keptIndicator = itemView.findViewById(R.id.metadataKeptIndicator);
             copyButton = itemView.findViewById(R.id.metadataCopyButton);
             divider = itemView.findViewById(R.id.rowDivider);
         }

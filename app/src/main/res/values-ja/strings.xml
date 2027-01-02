@@ -696,4 +696,8 @@
     <string name="scan_close_file">ファイルを閉じる</string>
     <string name="scan_section_expanded">展開中</string>
     <string name="scan_section_collapsed">折りたたみ中</string>
+    <string name="scan_kept">保持</string>
+    <string name="scan_kept_partly">一部保持</string>
+    <string name="scan_kept_description">現在の設定では、クリーン後もこの情報が残ります</string>
+    <string name="scan_kept_partly_description">現在の設定では、クリーン後も精度を落とした情報が残ります</string>
 </resources>

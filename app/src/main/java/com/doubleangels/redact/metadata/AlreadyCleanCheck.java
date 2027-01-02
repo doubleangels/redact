@@ -201,7 +201,7 @@ public final class AlreadyCleanCheck {
         return container.findings.isEmpty() ? Status.ALREADY_CLEAN : Status.NEEDS_CLEANING;
     }
 
-    private static boolean isExifReadableMime(@Nullable String mime) {
+    static boolean isExifReadableMime(@Nullable String mime) {
         if (mime == null) {
             return false;
         }

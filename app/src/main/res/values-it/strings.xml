@@ -745,4 +745,8 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="scan_close_file">Chiudi File</string>
     <string name="scan_section_expanded">Espansa</string>
     <string name="scan_section_collapsed">Compressa</string>
+    <string name="scan_kept">Conservato</string>
+    <string name="scan_kept_partly">Conservato in Parte</string>
+    <string name="scan_kept_description">La pulizia conserva questo dato con le impostazioni attuali</string>
+    <string name="scan_kept_partly_description">La pulizia conserva una versione meno precisa di questo dato con le impostazioni attuali</string>
 </resources>
