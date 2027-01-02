@@ -10,6 +10,7 @@ import android.view.WindowInsetsController;
 import android.widget.EditText;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -63,6 +64,13 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_SELECTED_TAB = "selected_tab";
     /** False until the first tab is up, so only tab changes the user makes fade through. */
     private boolean animateTabSwitches;
+    /** Back on another tab goes to Clean before it leaves the app. */
+    private final OnBackPressedCallback backToClean = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            selectTab(R.id.navigation_clean);
+        }
+    };
     /** Extra set by the launcher shortcuts in res/xml/shortcuts.xml and by the Quick Settings tiles ({@link TabTileService}). */
     public static final String EXTRA_TAB = "tab";
     /**
@@ -174,6 +182,10 @@ public class MainActivity extends AppCompatActivity {
                     .commitNow();
         }
 
+        // Added before any tab adds its own, so Censor's full screen and its question about
+        // unsaved edits are handled first.
+        getOnBackPressedDispatcher().addCallback(backToClean);
+
         NavigationBarView bottomNavigationView = findViewById(R.id.bottomNavigation);
         updateRailLabels();
         bottomNavigationView.setOnItemSelectedListener(item -> {
@@ -205,6 +217,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
                 ft.commit();
+                backToClean.setEnabled(itemId != R.id.navigation_clean);
                 return true;
             } catch (Exception e) {
                 SentryManager.recordException(e);

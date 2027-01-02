@@ -99,6 +99,21 @@ public class MainActivityTest {
     }
 
     @Test
+    public void back_goesToCleanFirst_thenLeaves() {
+        MainActivity activity = launch();
+        select(activity, R.id.navigation_settings);
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(fragment(activity, "clean").isVisible());
+        org.junit.Assert.assertFalse("the app stays open", activity.isFinishing());
+
+        activity.getOnBackPressedDispatcher().onBackPressed();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("Clean has nowhere to go back to", activity.isFinishing() || activity.isTaskRoot());
+        assertTrue(fragment(activity, "clean").isVisible());
+    }
+
+    @Test
     public void switchingTabs_fadesThrough_andEndsWithTheNewTabWhole() {
         MainActivity activity = launch();
         select(activity, R.id.navigation_scan);
