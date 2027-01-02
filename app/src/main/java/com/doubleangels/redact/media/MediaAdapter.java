@@ -7,6 +7,8 @@ import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,6 +32,8 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
 
     @Nullable
     private Consumer<MediaItem> onRemove;
+    @Nullable
+    private Consumer<MediaItem> onOpen;
     private boolean removable = true;
 
     /**
@@ -44,6 +48,11 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
     /** Called with the file whose Remove button was tapped; without one the buttons are hidden. */
     public void setOnRemove(@Nullable Consumer<MediaItem> onRemove) {
         this.onRemove = onRemove;
+    }
+
+    /** Called with the file whose thumbnail was tapped, to scan it. */
+    public void setOnOpen(@Nullable Consumer<MediaItem> onOpen) {
+        this.onOpen = onOpen;
     }
 
     /** Hides the Remove buttons while a job needs the files to stay. */
@@ -97,6 +106,14 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
                 item.isVideo() ? R.string.content_description_selected_video
                         : R.string.content_description_selected_photo,
                 item.displayName(holder.thumbnail.getContext())));
+
+        holder.itemView.setOnClickListener(v -> {
+            if (onOpen != null) {
+                onOpen.accept(item);
+            }
+        });
+        ViewCompat.replaceAccessibilityAction(holder.itemView, AccessibilityActionCompat.ACTION_CLICK,
+                holder.itemView.getContext().getString(R.string.clean_scan_file_action), null);
 
         holder.removeButton.setVisibility(removable && onRemove != null ? View.VISIBLE : View.GONE);
         String removeLabel = holder.itemView.getContext().getString(

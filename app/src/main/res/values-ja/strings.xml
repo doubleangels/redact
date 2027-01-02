@@ -670,4 +670,5 @@
     <string name="share_copying_progress">ファイルをコピー中（%1$d/%2$d）…</string>
     <string name="button_add_files">ファイルを追加</string>
     <string name="selection_cleared">選択をクリアしました。</string>
+    <string name="clean_scan_file_action">このファイルをスキャン</string>
 </resources>

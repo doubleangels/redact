@@ -669,4 +669,5 @@
     <string name="share_copying_progress">正在複製第 %1$d 個檔案（共 %2$d 個）…</string>
     <string name="button_add_files">新增檔案</string>
     <string name="selection_cleared">已清除所選內容。</string>
+    <string name="clean_scan_file_action">掃描此檔案</string>
 </resources>

@@ -261,6 +261,10 @@ public class CleanFragment extends TabFragment {
                     viewModel.setSelectedItems(left);
                 }
             });
+            mediaAdapter.setOnOpen(item -> {
+                SentryManager.logEvent("clean", "A selected file is opening in Scan.");
+                openInScan(item.uri());
+            });
             selectedItemsGrid.setAdapter(mediaAdapter);
             int columns = getResources().getInteger(R.integer.selected_grid_columns);
             GridLayoutManager gridLayout = new GridLayoutManager(requireContext(), columns);
@@ -416,11 +420,14 @@ public class CleanFragment extends TabFragment {
     /** Shows the single file a clean just saved in Scan, so the user can see what it still holds. */
     private void openResultInScan() {
         List<Uri> outputs = viewModel.getCleanOutputs();
-        if (outputs.size() != 1) {
-            return;
+        if (outputs.size() == 1) {
+            openInScan(outputs.get(0));
         }
+    }
+
+    private void openInScan(@NonNull Uri file) {
         new ViewModelProvider(requireActivity()).get(ScanViewModel.class)
-                .setPendingUri(outputs.get(0));
+                .setPendingUri(file);
         if (requireActivity() instanceof MainActivity mainActivity) {
             mainActivity.selectTab(R.id.navigation_scan);
         }

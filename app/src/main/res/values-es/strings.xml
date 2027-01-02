@@ -719,4 +719,5 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="share_copying_progress">Copiando archivo %1$d de %2$d…</string>
     <string name="button_add_files">Añadir Archivos</string>
     <string name="selection_cleared">Selección borrada.</string>
+    <string name="clean_scan_file_action">Escanear Este Archivo</string>
 </resources>

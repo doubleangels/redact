@@ -180,6 +180,18 @@ public class CleanConvertFragmentsTest {
     }
 
     @Test
+    public void clean_tappingAThumbnail_opensItInScan_andKeepsTheSelection() {
+        View v = clean();
+        vm.setSelectedItems(Arrays.asList(image("a.jpg"), image("b.jpg")));
+        idle();
+        thumbnail(v, 1).performClick();
+        idle();
+        assertEquals(R.id.navigation_scan, ((com.google.android.material.navigation.NavigationBarView)
+                activity.findViewById(R.id.bottomNavigation)).getSelectedItemId());
+        assertEquals(2, vm.getSelectedItems().getValue().size());
+    }
+
+    @Test
     public void aRunningJob_keepsItsFiles_andSaysWhyAChangeWasRefused() {
         View v = clean();
         List<MediaItem> batch = Arrays.asList(image("a.jpg"), image("b.jpg"));

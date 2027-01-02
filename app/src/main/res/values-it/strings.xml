@@ -719,4 +719,5 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="share_copying_progress">Copia del file %1$d di %2$d…</string>
     <string name="button_add_files">Aggiungi File</string>
     <string name="selection_cleared">Selezione cancellata.</string>
+    <string name="clean_scan_file_action">Scansiona Questo File</string>
 </resources>

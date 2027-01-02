@@ -719,4 +719,5 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="share_copying_progress">Copiando arquivo %1$d de %2$d…</string>
     <string name="button_add_files">Adicionar Arquivos</string>
     <string name="selection_cleared">Seleção limpa.</string>
+    <string name="clean_scan_file_action">Escanear Este Arquivo</string>
 </resources>
