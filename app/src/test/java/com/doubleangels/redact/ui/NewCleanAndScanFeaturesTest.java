@@ -113,11 +113,11 @@ public class NewCleanAndScanFeaturesTest {
                 new MediaProcessor.Failed(item("c.jpg"), MediaProcessor.FailReason.OUT_OF_MEMORY));
         List<List<MediaItem>> retried = new ArrayList<>();
 
-        FailedFiles.bind(button, failed, retried::add);
+        FailedFiles.bind(button, FailedFiles.Job.CLEAN, failed, retried::add);
 
         assertEquals(View.VISIBLE, button.getVisibility());
         assertEquals("Failed Files (3)", button.getText().toString());
-        String text = FailedFiles.describe(app, failed);
+        String text = FailedFiles.describe(app, FailedFiles.Job.CLEAN, failed);
         assertTrue(text.contains("a.jpg\n" + app.getString(R.string.clean_failed_reason_not_cleaned)));
         assertTrue(text.contains(app.getString(R.string.clean_failed_reason_unsupported)));
         assertTrue(text.contains(app.getString(R.string.clean_failed_reason_memory)));
@@ -130,19 +130,19 @@ public class NewCleanAndScanFeaturesTest {
         assertEquals("a format the phone can't open isn't retried", 1, retried.size());
         assertEquals(List.of(item("a.jpg"), item("c.jpg")), retried.get(0));
 
-        FailedFiles.bind(button, List.of(), retried::add);
+        FailedFiles.bind(button, FailedFiles.Job.CLEAN, List.of(), retried::add);
         assertEquals(View.GONE, button.getVisibility());
         button.setVisibility(View.VISIBLE);
         FailedFiles.hide(button);
         assertEquals(View.GONE, button.getVisibility());
-        FailedFiles.bind(null, failed, retried::add);
+        FailedFiles.bind(null, FailedFiles.Job.CLEAN, failed, retried::add);
         FailedFiles.hide(null);
     }
 
     @Test
     public void failedFiles_onlyUnsupported_offersNoRetry() {
         MaterialButton button = new MaterialButton(themed);
-        FailedFiles.bind(button, List.of(new MediaProcessor.Failed(item("b.svg"),
+        FailedFiles.bind(button, FailedFiles.Job.CLEAN, List.of(new MediaProcessor.Failed(item("b.svg"),
                 MediaProcessor.FailReason.UNSUPPORTED)), items -> { });
         button.performClick();
         AlertDialog dialog = (AlertDialog) ShadowDialog.getLatestDialog();

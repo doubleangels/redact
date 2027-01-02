@@ -673,4 +673,7 @@
     <string name="button_open_folder">폴더 열기</string>
     <string name="clean_delete_originals">원본 삭제</string>
     <string name="clean_delete_originals_none">Redact에서 이 파일을 삭제할 수 없습니다. 파일을 가져온 앱에서 삭제하세요.</string>
+    <string name="convert_failed_title">변환되지 않은 파일</string>
+    <string name="convert_failed_reason_memory">변환할 메모리가 부족했습니다.</string>
+    <string name="convert_failed_reason_other">변환할 수 없어 아무것도 저장되지 않았습니다.</string>
 </resources>

@@ -44,6 +44,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.doubleangels.redact.sentry.AppMetrics;
 import com.doubleangels.redact.sentry.SentryManager;
 import com.doubleangels.redact.ui.ErrorFeedbackPrompt;
+import com.doubleangels.redact.ui.FailedFiles;
 import com.doubleangels.redact.ui.ReviewPrompt;
 import com.doubleangels.redact.ui.ScanViewModel;
 import com.doubleangels.redact.ui.OpenResult;
@@ -76,6 +77,7 @@ public class ConvertFragment extends TabFragment {
     private MaterialButton convertButton;
     private TextView statusText;
     private MaterialButton shareResultsButton;
+    @Nullable private MaterialButton convertFailedButton;
     private View scanResultButton;
     private ImageButton openResultButton;
     private LinearLayout progressContainer;
@@ -170,6 +172,7 @@ public class ConvertFragment extends TabFragment {
             ShareResults.share(
                     requireContext(), viewModel.getConvertOutputs());
         });
+        convertFailedButton = view.findViewById(R.id.convertFailedButton);
         scanResultButton = view.findViewById(R.id.scanResultButton);
         scanResultButton.setOnClickListener(v -> {
             Haptics.tick(v);
@@ -574,6 +577,12 @@ public class ConvertFragment extends TabFragment {
                 }
             }
             statusText.setVisibility(showingResult() ? View.VISIBLE : View.GONE);
+            if (showingResult()) {
+                FailedFiles.bind(convertFailedButton, FailedFiles.Job.CONVERT,
+                        viewModel.getConvertFailed(), this::retryFailed);
+            } else {
+                FailedFiles.hide(convertFailedButton);
+            }
             // A cancelled convert may have saved files before it stopped; they can be used too.
             ShareResults.updateButton(shareResultsButton, showingResult(), viewModel.getConvertOutputs());
             scanResultButton.setVisibility(showingResult()
@@ -590,6 +599,14 @@ public class ConvertFragment extends TabFragment {
                 progressText.setText(msg);
             }
         });
+    }
+
+    /** Converts just the files a batch did not, as the new selection, to the format now chosen. */
+    private void retryFailed(@NonNull List<MediaItem> items) {
+        SentryManager.logEvent("convert", "A conversion of the files that failed is starting.");
+        if (viewModel.setConvertSelectedItems(new ArrayList<>(items))) {
+            runConversion();
+        }
     }
 
     private void runConversion() {

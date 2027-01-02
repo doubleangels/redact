@@ -723,4 +723,7 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="button_open_folder">Abrir Pasta</string>
     <string name="clean_delete_originals">Excluir Originais</string>
     <string name="clean_delete_originals_none">O Redact não pode excluir esses arquivos. Exclua-os no aplicativo de onde vieram.</string>
+    <string name="convert_failed_title">Arquivos Não Convertidos</string>
+    <string name="convert_failed_reason_memory">Não havia memória suficiente para convertê-lo.</string>
+    <string name="convert_failed_reason_other">Não foi possível convertê-lo, então nada foi salvo.</string>
 </resources>

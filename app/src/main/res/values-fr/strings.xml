@@ -723,4 +723,7 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="button_open_folder">Ouvrir le Dossier</string>
     <string name="clean_delete_originals">Supprimer les Originaux</string>
     <string name="clean_delete_originals_none">Redact ne peut pas supprimer ces fichiers. Supprimez-les dans l\'application d\'où ils viennent.</string>
+    <string name="convert_failed_title">Fichiers Non Convertis</string>
+    <string name="convert_failed_reason_memory">La mémoire était insuffisante pour le convertir.</string>
+    <string name="convert_failed_reason_other">Il n\'a pas pu être converti, donc rien n\'a été enregistré.</string>
 </resources>

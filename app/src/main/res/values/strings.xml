@@ -715,4 +715,7 @@
     <string name="button_open_folder">Open Folder</string>
     <string name="clean_delete_originals">Delete Originals</string>
     <string name="clean_delete_originals_none">Redact can\'t delete these files. Delete them in the app they came from.</string>
+    <string name="convert_failed_title">Files Not Converted</string>
+    <string name="convert_failed_reason_memory">There wasn\'t enough memory to convert it.</string>
+    <string name="convert_failed_reason_other">It couldn\'t be converted, so nothing was saved.</string>
 </resources>

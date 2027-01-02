@@ -673,4 +673,7 @@
     <string name="button_open_folder">開啟資料夾</string>
     <string name="clean_delete_originals">刪除原始檔案</string>
     <string name="clean_delete_originals_none">Redact 無法刪除這些檔案。請在來源應用程式中刪除。</string>
+    <string name="convert_failed_title">未轉換的檔案</string>
+    <string name="convert_failed_reason_memory">記憶體不足，無法轉換。</string>
+    <string name="convert_failed_reason_other">無法轉換，因此未儲存任何內容。</string>
 </resources>

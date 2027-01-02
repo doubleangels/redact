@@ -723,4 +723,7 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="button_open_folder">Abrir Carpeta</string>
     <string name="clean_delete_originals">Eliminar Originales</string>
     <string name="clean_delete_originals_none">Redact no puede eliminar estos archivos. Elimínalos en la aplicación de la que proceden.</string>
+    <string name="convert_failed_title">Archivos No Convertidos</string>
+    <string name="convert_failed_reason_memory">No había suficiente memoria para convertirlo.</string>
+    <string name="convert_failed_reason_other">No se pudo convertir, así que no se guardó nada.</string>
 </resources>

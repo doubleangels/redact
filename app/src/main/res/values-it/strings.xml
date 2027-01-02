@@ -723,4 +723,7 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="button_open_folder">Apri Cartella</string>
     <string name="clean_delete_originals">Elimina Originali</string>
     <string name="clean_delete_originals_none">Redact non può eliminare questi file. Eliminali nell\'app da cui provengono.</string>
+    <string name="convert_failed_title">File Non Convertiti</string>
+    <string name="convert_failed_reason_memory">Non c\'era abbastanza memoria per convertirlo.</string>
+    <string name="convert_failed_reason_other">Non è stato possibile convertirlo, quindi non è stato salvato nulla.</string>
 </resources>

@@ -674,4 +674,7 @@
     <string name="button_open_folder">フォルダを開く</string>
     <string name="clean_delete_originals">元のファイルを削除</string>
     <string name="clean_delete_originals_none">Redact ではこれらのファイルを削除できません。元のアプリで削除してください。</string>
+    <string name="convert_failed_title">変換できなかったファイル</string>
+    <string name="convert_failed_reason_memory">変換するためのメモリが足りませんでした。</string>
+    <string name="convert_failed_reason_other">変換できなかったため、何も保存されていません。</string>
 </resources>

@@ -299,6 +299,12 @@ public class MainViewModel extends AndroidViewModel {
         return repository.getConvertOutputs();
     }
 
+    /** The last convert batch's files that were not converted, and why, for the Convert tab to list and retry. */
+    @NonNull
+    public List<MediaProcessor.Failed> getConvertFailed() {
+        return repository.getConvertFailed();
+    }
+
     public List<Uri> getCleanSucceededSources() {
         return repository.getCleanSucceededSources();
     }

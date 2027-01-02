@@ -7,7 +7,8 @@ import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import androidx.annotation.Nullable;
+
 import androidx.annotation.VisibleForTesting;
 
 import com.doubleangels.redact.AppPreferences;
@@ -25,7 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.Executors;
+
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -63,7 +65,14 @@ public class MediaProcessor {
         /** The phone ran out of memory for it. */
         OUT_OF_MEMORY,
         /** It could not be cleaned, or the clean copy could not be vouched for, so nothing was saved. */
-        NOT_CLEANED
+        NOT_CLEANED;
+
+        /** The reason for a batch item that ended as {@code outcome}, as {@link BatchRun} reports it. */
+        @NonNull
+        public static FailReason of(@NonNull String outcome) {
+            return AppMetrics.OUT_OF_MEMORY.equals(outcome) ? OUT_OF_MEMORY
+                    : AppMetrics.UNSUPPORTED.equals(outcome) ? UNSUPPORTED : NOT_CLEANED;
+        }
     }
 
     /** One file of the last batch that was not cleaned, and why. */
@@ -333,9 +342,7 @@ public class MediaProcessor {
                             @Override
                             public void onFailed(@NonNull MediaItem item, int index, @Nullable Throwable error,
                                                  @NonNull String outcome) {
-                                addFailed(item, AppMetrics.OUT_OF_MEMORY.equals(outcome) ? FailReason.OUT_OF_MEMORY
-                                        : AppMetrics.UNSUPPORTED.equals(outcome) ? FailReason.UNSUPPORTED
-                                        : FailReason.NOT_CLEANED);
+                                addFailed(item, FailReason.of(outcome));
                                 if (error == null) {
                                     Log.e(TAG, "Failed to process item at index " + index);
                                     String line = context.getString(R.string.clean_progress_batch,

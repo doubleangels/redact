@@ -90,6 +90,8 @@ public final class ProcessingRepository {
     private final MutableLiveData<Integer> notice = new MutableLiveData<>();
     /** The last convert's saved files. Each run fills its own list, so a cancelled one can't add to the next. */
     private volatile List<Uri> convertOutputs = new CopyOnWriteArrayList<>();
+    /** The last convert's files that were not converted; each run fills its own list, as above. */
+    private volatile List<MediaProcessor.Failed> convertFailed = new CopyOnWriteArrayList<>();
     /**
      * The run the person cancelled last, until the next one starts. It stops a moment after it was
      * told to, and what it had saved by then is reported when it has. Main thread only.
@@ -611,6 +613,12 @@ public final class ProcessingRepository {
         return new ArrayList<>(convertOutputs);
     }
 
+    /** The last convert batch's files that were not converted, and why. */
+    @NonNull
+    List<MediaProcessor.Failed> getConvertFailed() {
+        return new ArrayList<>(convertFailed);
+    }
+
     List<Uri> getCleanSucceededSources() {
         return mediaProcessor.getSucceededSources();
     }
@@ -787,6 +795,8 @@ public final class ProcessingRepository {
         cancelledConvertRun = NO_RUN;
         final List<Uri> outputs = new CopyOnWriteArrayList<>();
         convertOutputs = outputs;
+        final List<MediaProcessor.Failed> failed = new CopyOnWriteArrayList<>();
+        convertFailed = failed;
         final int total = items.size();
         convertBatchTotalCount.setValue(total);
         persistBatchCounts(0, total, KEY_CONVERT_PROCESSED, KEY_CONVERT_BATCH);
@@ -801,7 +811,7 @@ public final class ProcessingRepository {
         convertFeedbackEventId = null;
         final SentryId reportedBefore = SentryManager.lastReportedEventId();
         scope.convertExecutor().execute(() -> runConversion(
-                items, total, formatIndex, imageFormatIndex, outputs, runGeneration, reportedBefore));
+                items, total, formatIndex, imageFormatIndex, outputs, failed, runGeneration, reportedBefore));
     }
 
     private boolean convertStopped(int runGeneration) {
@@ -811,7 +821,8 @@ public final class ProcessingRepository {
     }
 
     private void runConversion(List<MediaItem> items, int total, int formatIndex, int imageFormatIndex,
-                               @NonNull List<Uri> outputs, int runGeneration, @Nullable SentryId reportedBefore) {
+                               @NonNull List<Uri> outputs, @NonNull List<MediaProcessor.Failed> failed,
+                               int runGeneration, @Nullable SentryId reportedBefore) {
         BatchRun.Result result = new BatchRun.Result(0, 0, true);
         try {
             result = BatchRun.run(AppMetrics.CONVERT, items, 0, MediaItem::isVideo,
@@ -821,6 +832,7 @@ public final class ProcessingRepository {
                         @Override
                         public void onFailed(@NonNull MediaItem item, int i, @Nullable Throwable error,
                                              @NonNull String outcome) {
+                            failed.add(new MediaProcessor.Failed(item, MediaProcessor.FailReason.of(outcome)));
                             AppMetrics.convertFormat(targetMimeType(item, formatIndex, imageFormatIndex), outcome);
                         }
 

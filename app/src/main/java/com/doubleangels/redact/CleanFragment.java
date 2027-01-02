@@ -645,7 +645,7 @@ public class CleanFragment extends TabFragment {
                     SummaryCard.setSelectLabel(cleanSummaryCard, state == MainViewModel.ProcessingState.COMPLETED
                             ? R.string.button_select_media : R.string.button_add_files);
                     if (MainViewModel.ProcessingState.isEnded(state)) {
-                        FailedFiles.bind(cleanFailedButton, viewModel.getCleanFailed(), this::retryFailed);
+                        FailedFiles.bind(cleanFailedButton, FailedFiles.Job.CLEAN, viewModel.getCleanFailed(), this::retryFailed);
                     } else {
                         FailedFiles.hide(cleanFailedButton);
                     }

@@ -966,6 +966,21 @@ public class CleanConvertFragmentsTest {
         v = convert();
         assertEquals(activity.getString(R.string.convert_done_failed), text(v, R.id.statusText));
 
+        // The file is listed with Convert's own words, and only it is tried again.
+        v.findViewById(R.id.convertFailedButton).performClick();
+        idle();
+        AlertDialog failed = (AlertDialog) ShadowDialog.getLatestDialog();
+        String listed = ((TextView) failed.findViewById(android.R.id.message)).getText().toString();
+        assertTrue(listed, listed.startsWith("a.jpg\n"));
+        assertEquals(activity.getString(R.string.convert_failed_title),
+                org.robolectric.Shadows.shadowOf(failed).getTitle().toString());
+        List<MainViewModel.ProcessingState> states = new ArrayList<>();
+        vm.getConvertProcessingState().observe(activity, states::add);
+        failed.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        awaitMain(() -> states.contains(MainViewModel.ProcessingState.PROCESSING));
+        awaitMain(() -> vm.getConvertProcessingState().getValue() == MainViewModel.ProcessingState.COMPLETED);
+        assertEquals(1, vm.getConvertFailed().size());
+
         // A new selection ends the result.
         vm.setConvertSelectedItems(Arrays.asList(image("b.jpg")));
         idle();

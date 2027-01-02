@@ -698,4 +698,7 @@
     <string name="button_open_folder">फ़ोल्डर खोलें</string>
     <string name="clean_delete_originals">मूल फ़ाइलें हटाएँ</string>
     <string name="clean_delete_originals_none">Redact इन फ़ाइलों को नहीं हटा सकता। उन्हें उस ऐप में हटाएँ जहाँ से वे आई हैं।</string>
+    <string name="convert_failed_title">रूपांतरित नहीं हुई फ़ाइलें</string>
+    <string name="convert_failed_reason_memory">इसे रूपांतरित करने के लिए पर्याप्त मेमोरी नहीं थी।</string>
+    <string name="convert_failed_reason_other">इसे रूपांतरित नहीं किया जा सका, इसलिए कुछ भी सहेजा नहीं गया।</string>
 </resources>

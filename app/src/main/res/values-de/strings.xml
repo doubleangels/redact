@@ -697,4 +697,7 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="button_open_folder">Ordner Öffnen</string>
     <string name="clean_delete_originals">Originale Löschen</string>
     <string name="clean_delete_originals_none">Redact kann diese Dateien nicht löschen. Lösche sie in der App, aus der sie stammen.</string>
+    <string name="convert_failed_title">Nicht Konvertierte Dateien</string>
+    <string name="convert_failed_reason_memory">Es war nicht genug Speicher frei, um sie zu konvertieren.</string>
+    <string name="convert_failed_reason_other">Sie konnte nicht konvertiert werden, daher wurde nichts gespeichert.</string>
 </resources>

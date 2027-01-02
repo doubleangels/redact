@@ -168,6 +168,16 @@
                 android:visibility="gone"
                 tools:text="@string/convert_status_ready" />
 
+            <!-- After a batch where some files were not converted: lists them and offers a retry. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/convertFailedButton"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="@dimen/spacing_medium"
+                android:visibility="gone" />
+
             <!-- Progress Container -->
             <LinearLayout
                 android:id="@+id/progressContainer"

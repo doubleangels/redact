@@ -798,4 +798,7 @@
     <string name="button_open_folder">فتح المجلد</string>
     <string name="clean_delete_originals">حذف الملفات الأصلية</string>
     <string name="clean_delete_originals_none">لا يمكن لـ Redact حذف هذه الملفات. احذفها من التطبيق الذي جاءت منه.</string>
+    <string name="convert_failed_title">ملفات لم يتم تحويلها</string>
+    <string name="convert_failed_reason_memory">لم تكن هناك ذاكرة كافية لتحويله.</string>
+    <string name="convert_failed_reason_other">تعذّر تحويله، لذلك لم يُحفظ شيء.</string>
 </resources>

@@ -673,4 +673,7 @@
     <string name="button_open_folder">打开文件夹</string>
     <string name="clean_delete_originals">删除原始文件</string>
     <string name="clean_delete_originals_none">Redact 无法删除这些文件。请在来源应用中删除。</string>
+    <string name="convert_failed_title">未转换的文件</string>
+    <string name="convert_failed_reason_memory">内存不足，无法转换。</string>
+    <string name="convert_failed_reason_other">无法转换，因此未保存任何内容。</string>
 </resources>
