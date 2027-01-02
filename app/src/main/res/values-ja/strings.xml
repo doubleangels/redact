@@ -665,4 +665,5 @@
     </plurals>
     <string name="notification_censor_title">隠す処理が完了</string>
     <string name="notification_censor_progress_title">一部を隠した動画を保存中…</string>
+    <string name="share_first_items_only">最初の %1$d 件のファイルのみ共有されます。</string>
 </resources>

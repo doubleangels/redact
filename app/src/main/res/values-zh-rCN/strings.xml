@@ -664,4 +664,5 @@
     </plurals>
     <string name="notification_censor_title">遮挡完成</string>
     <string name="notification_censor_progress_title">正在保存遮挡视频…</string>
+    <string name="share_first_items_only">仅分享前 %1$d 个文件。</string>
 </resources>

@@ -714,4 +714,5 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     </plurals>
     <string name="notification_censor_title">Censure Terminée</string>
     <string name="notification_censor_progress_title">Enregistrement de la Vidéo Censurée…</string>
+    <string name="share_first_items_only">Seuls les %1$d premiers fichiers seront partagés.</string>
 </resources>

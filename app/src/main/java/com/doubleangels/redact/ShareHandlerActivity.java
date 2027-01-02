@@ -374,11 +374,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
                 finishWithError(getString(R.string.share_error_failed_receive_media));
                 return;
             }
-            if (uris.size() > MediaPickerContracts.MAX_SHARE_ITEMS) {
-                finishWithError(getString(R.string.share_error_too_many_items, MediaPickerContracts.MAX_SHARE_ITEMS));
-                return;
-            }
-            prepareAndProcess(uris);
+            prepareAndProcess(firstItems(uris));
         } catch (Exception e) {
             SentryManager.recordException(e);
             finishWithError(getString(R.string.share_error_generic));
@@ -389,11 +385,7 @@ public class ShareHandlerActivity extends AppCompatActivity {
         try {
             List<Uri> uris = extractUrisFromIntent(intent);
             if (!uris.isEmpty()) {
-                if (uris.size() > MediaPickerContracts.MAX_SHARE_ITEMS) {
-                    finishWithError(getString(R.string.share_error_too_many_items, MediaPickerContracts.MAX_SHARE_ITEMS));
-                    return;
-                }
-                prepareAndProcess(uris);
+                prepareAndProcess(firstItems(uris));
             } else {
                 SentryManager.logEvent("share", "The app received an empty media list.");
                 finishWithError(getString(R.string.share_error_failed_receive_media));
@@ -402,6 +394,18 @@ public class ShareHandlerActivity extends AppCompatActivity {
             SentryManager.recordException(e);
             finishWithError(getString(R.string.share_error_generic));
         }
+    }
+
+    /** As many of {@code uris} as one share takes, saying so when that leaves some out. */
+    @NonNull
+    private List<Uri> firstItems(@NonNull List<Uri> uris) {
+        if (uris.size() <= MediaPickerContracts.MAX_SHARE_ITEMS) {
+            return uris;
+        }
+        SentryManager.logEvent("share", "A share had more items than one takes, so only the first ones are used.");
+        Toast.makeText(this, getString(R.string.share_first_items_only, MediaPickerContracts.MAX_SHARE_ITEMS),
+                Toast.LENGTH_LONG).show();
+        return MediaPickerContracts.trimToMax(uris, MediaPickerContracts.MAX_SHARE_ITEMS);
     }
 
     /**

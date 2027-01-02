@@ -714,4 +714,5 @@ Ative apenas se quiser manter a localização de propósito.</string>
     </plurals>
     <string name="notification_censor_title">Censura Concluída</string>
     <string name="notification_censor_progress_title">Salvando Vídeo Censurado…</string>
+    <string name="share_first_items_only">Somente os primeiros %1$d arquivos serão compartilhados.</string>
 </resources>

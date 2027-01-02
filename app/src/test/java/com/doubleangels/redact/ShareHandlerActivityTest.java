@@ -221,18 +221,17 @@ public class ShareHandlerActivityTest {
     }
 
     @Test
-    public void sendMultiple_tooManyItems_finishesWithLimitError() {
-        TestShareProvider.register(app, "com.example");
+    public void sendMultiple_tooManyItems_takesTheFirstOnes_andSaysSo() throws IOException {
+        AppPreferences.setShareConfirmBeforeStrip(app, true);
         ArrayList<Uri> uris = new ArrayList<>();
-        for (int i = 0; i <= MediaPickerContracts.MAX_SHARE_ITEMS; i++) {
-            uris.add(Uri.parse("content://com.example/media/" + i));
+        for (int i = 0; i < MediaPickerContracts.MAX_SHARE_ITEMS + 2; i++) {
+            uris.add(createJpeg());
         }
         ShareHandlerActivity activity = launch(sendMultipleIntent("image/*", uris));
-        assertEquals(app.getString(R.string.share_error_too_many_items,
-                MediaPickerContracts.MAX_SHARE_ITEMS),
-                ShadowToast.getTextOfLatestToast());
-        assertTrue(activity.isFinishing());
-        assertEquals(0, inboundSnapshots().length);
+        assertTrue(ShadowToast.showedToast(app.getString(R.string.share_first_items_only,
+                MediaPickerContracts.MAX_SHARE_ITEMS)));
+        assertFalse(activity.isFinishing());
+        assertEquals(MediaPickerContracts.MAX_SHARE_ITEMS, inboundSnapshots().length);
     }
 
     private Uri createSvg() throws IOException {

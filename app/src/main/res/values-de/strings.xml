@@ -688,4 +688,5 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     </plurals>
     <string name="notification_censor_title">Zensieren Abgeschlossen</string>
     <string name="notification_censor_progress_title">Zensiertes Video Speichern…</string>
+    <string name="share_first_items_only">Nur die ersten %1$d Dateien werden geteilt.</string>
 </resources>
