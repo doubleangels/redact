@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -14,6 +15,7 @@ import com.doubleangels.redact.R;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * RecyclerView adapter for displaying media items (images and videos) in a grid or list.
@@ -26,6 +28,10 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
     /** The collection of media items to display */
     private final List<MediaItem> mediaItems;
 
+    @Nullable
+    private Consumer<MediaItem> onRemove;
+    private boolean removable = true;
+
     /**
      * Creates a new MediaAdapter instance.
      *
@@ -33,6 +39,19 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
      */
     public MediaAdapter(List<MediaItem> mediaItems) {
         this.mediaItems = mediaItems;
+    }
+
+    /** Called with the file whose Remove button was tapped; without one the buttons are hidden. */
+    public void setOnRemove(@Nullable Consumer<MediaItem> onRemove) {
+        this.onRemove = onRemove;
+    }
+
+    /** Hides the Remove buttons while a job needs the files to stay. */
+    public void setRemovable(boolean removable) {
+        if (this.removable != removable) {
+            this.removable = removable;
+            notifyItemRangeChanged(0, getItemCount());
+        }
     }
 
     /**
@@ -78,6 +97,17 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
                 item.isVideo() ? R.string.content_description_selected_video
                         : R.string.content_description_selected_photo,
                 item.displayName(holder.thumbnail.getContext())));
+
+        holder.removeButton.setVisibility(removable && onRemove != null ? View.VISIBLE : View.GONE);
+        String removeLabel = holder.itemView.getContext().getString(
+                R.string.convert_remove_item, item.displayName(holder.itemView.getContext()));
+        holder.removeButton.setContentDescription(removeLabel);
+        holder.removeButton.setTooltipText(removeLabel);
+        holder.removeButton.setOnClickListener(v -> {
+            if (onRemove != null) {
+                onRemove.accept(item);
+            }
+        });
     }
 
     /**
@@ -163,6 +193,9 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
         /** ImageView for the video play indicator (only visible for video items) */
         ImageView videoIndicator;
 
+        /** Takes the file out of the selection */
+        View removeButton;
+
         /**
          * Creates a new MediaViewHolder instance.
          *
@@ -172,6 +205,7 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.MediaViewHol
             super(itemView);
             thumbnail = itemView.findViewById(R.id.mediaItemThumbnail);
             videoIndicator = itemView.findViewById(R.id.videoIndicator);
+            removeButton = itemView.findViewById(R.id.mediaItemRemove);
         }
     }
 }

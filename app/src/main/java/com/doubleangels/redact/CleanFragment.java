@@ -253,6 +253,14 @@ public class CleanFragment extends TabFragment {
             stripButton.setEnabled(false);
 
             mediaAdapter = new MediaAdapter(new ArrayList<>());
+            mediaAdapter.setOnRemove(item -> {
+                List<MediaItem> current = viewModel.getSelectedItems().getValue();
+                if (current != null) {
+                    List<MediaItem> left = new ArrayList<>(current);
+                    left.remove(item);
+                    viewModel.setSelectedItems(left);
+                }
+            });
             selectedItemsGrid.setAdapter(mediaAdapter);
             int columns = getResources().getInteger(R.integer.selected_grid_columns);
             GridLayoutManager gridLayout = new GridLayoutManager(requireContext(), columns);
@@ -594,6 +602,7 @@ public class CleanFragment extends TabFragment {
                     if (cleanClearButton != null) {
                         cleanClearButton.setEnabled(state != MainViewModel.ProcessingState.PROCESSING);
                     }
+                    mediaAdapter.setRemovable(state != MainViewModel.ProcessingState.PROCESSING);
                     SummaryCard.setSelectLabel(cleanSummaryCard, state == MainViewModel.ProcessingState.COMPLETED
                             ? R.string.button_select_media : R.string.button_add_files);
                     if (MainViewModel.ProcessingState.isEnded(state)) {

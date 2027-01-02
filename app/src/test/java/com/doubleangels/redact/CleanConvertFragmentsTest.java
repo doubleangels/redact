@@ -154,6 +154,31 @@ public class CleanConvertFragmentsTest {
         assertEquals(1, vm.getSelectedItems().getValue().size());
     }
 
+    /** The thumbnail at {@code position} of Clean's grid, laid out as on a phone. */
+    private static View thumbnail(View clean, int position) {
+        androidx.recyclerview.widget.RecyclerView grid = clean.findViewById(R.id.selectedItemsGrid);
+        grid.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2000, View.MeasureSpec.AT_MOST));
+        grid.layout(0, 0, 1080, 2000);
+        return grid.findViewHolderForAdapterPosition(position).itemView;
+    }
+
+    @Test
+    public void clean_removeButton_takesOneFileOut_andHidesDuringAClean() {
+        View v = clean();
+        vm.setSelectedItems(Arrays.asList(image("a.jpg"), image("b.jpg")));
+        idle();
+        View remove = thumbnail(v, 0).findViewById(R.id.mediaItemRemove);
+        assertEquals(activity.getString(R.string.convert_remove_item, "a.jpg"), remove.getContentDescription());
+        remove.performClick();
+        idle();
+        assertEquals(Arrays.asList(image("b.jpg")), vm.getSelectedItems().getValue());
+
+        vm.setCleanProcessingState(MainViewModel.ProcessingState.PROCESSING);
+        idle();
+        assertEquals(View.GONE, visibility(thumbnail(v, 0), R.id.mediaItemRemove));
+    }
+
     @Test
     public void aRunningJob_keepsItsFiles_andSaysWhyAChangeWasRefused() {
         View v = clean();
