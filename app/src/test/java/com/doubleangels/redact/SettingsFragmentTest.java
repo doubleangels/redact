@@ -130,6 +130,36 @@ public class SettingsFragmentTest {
     }
 
     @Test
+    @Config(sdk = 33)
+    public void aTileRow_asksAndroidToAddIt_andSaysWhenItCannot() {
+        assertEquals(activity.getString(R.string.settings_tile_add, activity.getString(R.string.navigation_scan)),
+                ((TextView) settings.findViewById(R.id.textScanTile)).getText().toString());
+        settings.findViewById(R.id.rowScanTile).performClick();
+        idle();
+
+        SettingsFragment fragment = (SettingsFragment) fragment();
+        fragment.onTileAnswer(android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED);
+        idle();
+        assertEquals(activity.getString(R.string.settings_tile_already_added),
+                com.doubleangels.redact.ui.Notice.lastShownForTests());
+        fragment.onTileAnswer(android.app.StatusBarManager.TILE_ADD_REQUEST_ERROR_NO_STATUS_BAR_SERVICE);
+        idle();
+        assertEquals(activity.getString(R.string.settings_tile_failed),
+                com.doubleangels.redact.ui.Notice.lastShownForTests());
+        com.doubleangels.redact.ui.Notice.resetForTests();
+        fragment.onTileAnswer(android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED);
+        idle();
+        org.junit.Assert.assertNull("Android says so itself",
+                com.doubleangels.redact.ui.Notice.lastShownForTests());
+    }
+
+    @Test
+    @Config(sdk = 31)
+    public void olderAndroid_hasNoTileRows() {
+        org.junit.Assert.assertNull(settings.findViewById(R.id.cardTiles));
+    }
+
+    @Test
     public void aDisabledSwitchRow_ignoresTaps() {
         sw(R.id.switchNotifications).setChecked(false);
         idle();

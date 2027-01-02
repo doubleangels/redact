@@ -811,4 +811,9 @@
     <string name="censor_next_frame">الإطار التالي</string>
     <string name="censor_next_file">الملف التالي</string>
     <string name="censor_queue_title">%1$d من %2$d · %3$s</string>
+    <string name="settings_section_tiles">مربعات الإعدادات السريعة</string>
+    <string name="settings_tiles_subtitle">افتح علامة تبويب من اللوحة التي تسحبها من أعلى الشاشة.</string>
+    <string name="settings_tile_add">إضافة مربع %1$s</string>
+    <string name="settings_tile_already_added">هذا المربع موجود بالفعل في الإعدادات السريعة.</string>
+    <string name="settings_tile_failed">تعذّرت إضافة المربع من هنا. أضفه بتعديل لوحة الإعدادات السريعة.</string>
 </resources>

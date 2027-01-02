@@ -728,4 +728,9 @@
     <string name="censor_next_frame">Next Frame</string>
     <string name="censor_next_file">Next File</string>
     <string name="censor_queue_title" tools:ignore="PluralsCandidate">%1$d of %2$d · %3$s</string>
+    <string name="settings_section_tiles">Quick Settings Tiles</string>
+    <string name="settings_tiles_subtitle">Open a tab from the panel you swipe down from the top of the screen.</string>
+    <string name="settings_tile_add">Add the %1$s Tile</string>
+    <string name="settings_tile_already_added">That tile is already in Quick Settings.</string>
+    <string name="settings_tile_failed">The tile could not be added here. Add it by editing your Quick Settings panel.</string>
 </resources>

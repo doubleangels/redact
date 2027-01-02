@@ -686,4 +686,9 @@
     <string name="censor_next_frame">下一帧</string>
     <string name="censor_next_file">下一个文件</string>
     <string name="censor_queue_title">第 %1$d 个，共 %2$d 个 · %3$s</string>
+    <string name="settings_section_tiles">快捷设置图块</string>
+    <string name="settings_tiles_subtitle">从屏幕顶部向下滑出的面板中打开标签页。</string>
+    <string name="settings_tile_add">添加“%1$s”图块</string>
+    <string name="settings_tile_already_added">该图块已在快捷设置中。</string>
+    <string name="settings_tile_failed">无法在此处添加图块。请通过编辑快捷设置面板来添加。</string>
 </resources>

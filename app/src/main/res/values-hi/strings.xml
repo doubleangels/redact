@@ -711,4 +711,9 @@
     <string name="censor_next_frame">अगला फ़्रेम</string>
     <string name="censor_next_file">अगली फ़ाइल</string>
     <string name="censor_queue_title">%2$d में से %1$d · %3$s</string>
+    <string name="settings_section_tiles">क्विक सेटिंग टाइल</string>
+    <string name="settings_tiles_subtitle">स्क्रीन के ऊपर से नीचे स्वाइप किए जाने वाले पैनल से कोई टैब खोलें।</string>
+    <string name="settings_tile_add">%1$s टाइल जोड़ें</string>
+    <string name="settings_tile_already_added">वह टाइल पहले से क्विक सेटिंग में है।</string>
+    <string name="settings_tile_failed">टाइल यहाँ से नहीं जोड़ी जा सकी। इसे क्विक सेटिंग पैनल में बदलाव करके जोड़ें।</string>
 </resources>

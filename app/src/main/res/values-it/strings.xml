@@ -736,4 +736,9 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="censor_next_frame">Fotogramma Successivo</string>
     <string name="censor_next_file">File Successivo</string>
     <string name="censor_queue_title">%1$d di %2$d · %3$s</string>
+    <string name="settings_section_tiles">Riquadri delle Impostazioni Rapide</string>
+    <string name="settings_tiles_subtitle">Apri una scheda dal pannello che scorri dalla parte superiore dello schermo.</string>
+    <string name="settings_tile_add">Aggiungi il Riquadro %1$s</string>
+    <string name="settings_tile_already_added">Il riquadro è già nelle Impostazioni rapide.</string>
+    <string name="settings_tile_failed">Impossibile aggiungere il riquadro da qui. Aggiungilo modificando il pannello Impostazioni rapide.</string>
 </resources>

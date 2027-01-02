@@ -736,4 +736,9 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="censor_next_frame">Image Suivante</string>
     <string name="censor_next_file">Fichier Suivant</string>
     <string name="censor_queue_title">%1$d sur %2$d · %3$s</string>
+    <string name="settings_section_tiles">Blocs Réglages Rapides</string>
+    <string name="settings_tiles_subtitle">Ouvrez un onglet depuis le panneau que vous faites glisser du haut de l’écran.</string>
+    <string name="settings_tile_add">Ajouter le Bloc %1$s</string>
+    <string name="settings_tile_already_added">Ce bloc est déjà dans les Réglages rapides.</string>
+    <string name="settings_tile_failed">Impossible d’ajouter le bloc ici. Ajoutez-le en modifiant le panneau Réglages rapides.</string>
 </resources>

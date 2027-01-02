@@ -686,4 +686,9 @@
     <string name="censor_next_frame">下一個影格</string>
     <string name="censor_next_file">下一個檔案</string>
     <string name="censor_queue_title">第 %1$d 個，共 %2$d 個 · %3$s</string>
+    <string name="settings_section_tiles">快速設定方塊</string>
+    <string name="settings_tiles_subtitle">從螢幕頂端向下滑出的面板開啟分頁。</string>
+    <string name="settings_tile_add">新增「%1$s」方塊</string>
+    <string name="settings_tile_already_added">該方塊已在快速設定中。</string>
+    <string name="settings_tile_failed">無法從這裡新增方塊。請編輯快速設定面板來新增。</string>
 </resources>

@@ -687,4 +687,9 @@
     <string name="censor_next_frame">次のフレーム</string>
     <string name="censor_next_file">次のファイル</string>
     <string name="censor_queue_title">%1$d / %2$d · %3$s</string>
+    <string name="settings_section_tiles">クイック設定タイル</string>
+    <string name="settings_tiles_subtitle">画面の上から下にスワイプして開くパネルからタブを開きます。</string>
+    <string name="settings_tile_add">「%1$s」タイルを追加</string>
+    <string name="settings_tile_already_added">そのタイルはすでにクイック設定にあります。</string>
+    <string name="settings_tile_failed">ここからタイルを追加できませんでした。クイック設定パネルの編集画面から追加してください。</string>
 </resources>

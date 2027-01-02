@@ -736,4 +736,9 @@ Activa esto solo si quieres conservar la ubicación a propósito.</string>
     <string name="censor_next_frame">Fotograma Siguiente</string>
     <string name="censor_next_file">Archivo Siguiente</string>
     <string name="censor_queue_title">%1$d de %2$d · %3$s</string>
+    <string name="settings_section_tiles">Mosaicos de Configuración Rápida</string>
+    <string name="settings_tiles_subtitle">Abre una pestaña desde el panel que deslizas desde la parte superior de la pantalla.</string>
+    <string name="settings_tile_add">Añadir el Mosaico %1$s</string>
+    <string name="settings_tile_already_added">Ese mosaico ya está en la Configuración rápida.</string>
+    <string name="settings_tile_failed">No se pudo añadir el mosaico desde aquí. Añádelo editando el panel de Configuración rápida.</string>
 </resources>

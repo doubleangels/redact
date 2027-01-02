@@ -2,12 +2,15 @@ package com.doubleangels.redact;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.StatusBarManager;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Icon;
 import android.icu.text.CompactDecimalFormat;
 import android.net.Uri;
 import android.os.Build;
@@ -27,6 +30,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
@@ -163,6 +167,7 @@ public class SettingsFragment extends TabFragment {
             bindPrivacy(view);
             bindAdvancedSettings();
             bindCleanPreset(view);
+            bindTiles(view);
             bindAbout(view);
             SwitchRows.wire(view);
         } catch (Exception e) {
@@ -921,6 +926,54 @@ public class SettingsFragment extends TabFragment {
         return CompactDecimalFormat.getInstance(
                 Locale.getDefault(),
                 CompactDecimalFormat.CompactStyle.SHORT).format(count);
+    }
+
+    /** A row per Quick Settings tile, which asks Android to offer to add it. */
+    private void bindTiles(@NonNull View view) {
+        View card = view.findViewById(R.id.cardTiles);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            ((ViewGroup) card.getParent()).removeView(card);
+            return;
+        }
+        bindTile(view, R.id.rowCleanTile, R.id.textCleanTile,
+                R.string.navigation_clean, R.drawable.ic_clean, CleanTileService.class);
+        bindTile(view, R.id.rowScanTile, R.id.textScanTile,
+                R.string.navigation_scan, R.drawable.ic_scan, ScanTileService.class);
+        bindTile(view, R.id.rowCensorTile, R.id.textCensorTile,
+                R.string.navigation_censor, R.drawable.ic_censor, CensorTileService.class);
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private void bindTile(@NonNull View view, int rowId, int textId, int labelRes, int iconRes,
+                          @NonNull Class<? extends TabTileService> service) {
+        String label = getString(labelRes);
+        ((TextView) view.findViewById(textId)).setText(getString(R.string.settings_tile_add, label));
+        view.findViewById(rowId).setOnClickListener(v -> {
+            Context context = requireContext();
+            try {
+                context.getSystemService(StatusBarManager.class).requestAddTileService(
+                        new ComponentName(context, service), label, Icon.createWithResource(context, iconRes),
+                        ContextCompat.getMainExecutor(context), this::onTileAnswer);
+            } catch (RuntimeException e) {
+                // A phone without the dialog (some makers leave it out): say where else to add it.
+                SentryManager.recordException(e);
+                onTileAnswer(StatusBarManager.TILE_ADD_REQUEST_ERROR_NO_STATUS_BAR_SERVICE);
+            }
+        });
+    }
+
+    /** Android shows its own dialog and message, so only the cases it stays silent in are told. */
+    @VisibleForTesting
+    void onTileAnswer(int result) {
+        if (!isAdded()) {
+            return;
+        }
+        if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
+            Notice.show(requireContext(), R.string.settings_tile_already_added, false);
+        } else if (result != StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED
+                && result != StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED) {
+            Notice.show(requireContext(), R.string.settings_tile_failed, true);
+        }
     }
 
     private void bindAbout(@NonNull View view) {

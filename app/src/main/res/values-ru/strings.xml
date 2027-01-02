@@ -761,4 +761,9 @@
     <string name="censor_next_frame">Следующий Кадр</string>
     <string name="censor_next_file">Следующий Файл</string>
     <string name="censor_queue_title">%1$d из %2$d · %3$s</string>
+    <string name="settings_section_tiles">Плитки Быстрых Настроек</string>
+    <string name="settings_tiles_subtitle">Открывайте вкладку с панели, которую вы вытягиваете от верхнего края экрана.</string>
+    <string name="settings_tile_add">Добавить Плитку «%1$s»</string>
+    <string name="settings_tile_already_added">Эта плитка уже есть в быстрых настройках.</string>
+    <string name="settings_tile_failed">Не удалось добавить плитку отсюда. Добавьте её в режиме изменения панели быстрых настроек.</string>
 </resources>

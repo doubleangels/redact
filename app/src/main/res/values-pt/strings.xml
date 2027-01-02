@@ -736,4 +736,9 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="censor_next_frame">Próximo Quadro</string>
     <string name="censor_next_file">Próximo Arquivo</string>
     <string name="censor_queue_title">%1$d de %2$d · %3$s</string>
+    <string name="settings_section_tiles">Blocos de Configurações Rápidas</string>
+    <string name="settings_tiles_subtitle">Abra uma aba pelo painel que você desliza do topo da tela.</string>
+    <string name="settings_tile_add">Adicionar o Bloco %1$s</string>
+    <string name="settings_tile_already_added">Esse bloco já está nas Configurações rápidas.</string>
+    <string name="settings_tile_failed">Não foi possível adicionar o bloco por aqui. Adicione-o editando o painel de Configurações rápidas.</string>
 </resources>

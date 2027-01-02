@@ -166,7 +166,7 @@ Pick **one** file to see everything embedded in it, grouped into sections such a
 - **Convert with Redact / Censor with Redact:** the share sheet also lists these. Shared files open in Convert, or a shared photo or video opens in Censor.
 - **Drag and drop, and paste:** drag photos or videos from another app onto Clean, Scan, Convert or Censor, or copy them in another app and tap **Paste** (shown while the clipboard holds a photo or video) or press Ctrl+V. They get the same checks as a share, so only another app's files are taken.
 - **App shortcuts:** long-press the Redact icon on your home screen to go straight to Clean, Scan, Convert or Censor.
-- **Quick Settings tiles:** add the **Clean**, **Scan** or **Censor** tile to open that tab from anywhere.
+- **Quick Settings tiles:** add the **Clean**, **Scan** or **Censor** tile to open that tab from anywhere. On Android 13 and newer, Settings adds them for you.
 
 ### Convert
 
