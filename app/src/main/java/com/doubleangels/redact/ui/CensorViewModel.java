@@ -1,5 +1,6 @@
 package com.doubleangels.redact.ui;
 
+import android.annotation.SuppressLint;
 import android.os.SystemClock;
 import android.app.ActivityManager;
 import android.app.Application;
@@ -11,6 +12,7 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.media.MediaMetadataRetriever;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -19,6 +21,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.SavedStateHandle;
 
 import com.doubleangels.redact.AppPreferences;
 import com.doubleangels.redact.R;
@@ -43,6 +46,7 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -150,7 +154,7 @@ public class CensorViewModel extends AndroidViewModel {
      * One version of the edits: the regions, their times and keyframes, and the crop, as undo and
      * redo restore them.
      */
-    private record Edit(@NonNull List<CensorRegion> regions, @NonNull List<Span> times,
+    record Edit(@NonNull List<CensorRegion> regions, @NonNull List<Span> times,
                         @NonNull List<List<VideoCensorRegion.Keyframe>> motions, @Nullable CensorRegion crop) {
     }
 
@@ -210,12 +214,63 @@ public class CensorViewModel extends AndroidViewModel {
     @Nullable
     private volatile CensorRegion savedCrop;
 
+    /** The key Android keeps {@link CensorSavedState} under. */
+    private static final String SAVED_STATE = "censor";
+    /** What Android kept, until the file it belongs to is open again. Main thread only. */
+    @Nullable
+    private CensorSavedState.Restored restoring;
+
     private final int previewMaxDimension;
 
+    /** For a screen without saved state, and tests. */
+    // A fresh handle for callers without saved state; lint flags the constructor as test-only.
+    @SuppressLint("VisibleForTests")
     public CensorViewModel(@NonNull Application application) {
+        this(application, new SavedStateHandle(new HashMap<>()));
+    }
+
+    /** Reopens the file that was open, with its edits, when Android ended the app meanwhile. */
+    public CensorViewModel(@NonNull Application application, @NonNull SavedStateHandle savedState) {
         super(application);
         effect.setValue(savedEffect(application));
         previewMaxDimension = previewMaxDimension(application);
+        CensorSavedState.Restored restored = CensorSavedState.fromBundle(savedState.get(SAVED_STATE));
+        savedState.setSavedStateProvider(SAVED_STATE, this::saveState);
+        if (restored != null) {
+            SentryManager.logEvent("censor", "The file that was being censored is opening again.");
+            open(new Queue(List.copyOf(restored.files()), restored.index()));
+            restoring = restored;
+        }
+    }
+
+    /** The open file and its edits, for Android to keep while the app is in the background. */
+    @NonNull
+    private Bundle saveState() {
+        if (queue.files().isEmpty() || source == null) {
+            return new Bundle();
+        }
+        CensorSavedState.Restored waiting = restoring;
+        return waiting != null && waiting.edit() != null
+                ? CensorSavedState.toBundle(queue.files(), queue.index(), waiting.edit(), waiting.saved())
+                : CensorSavedState.toBundle(queue.files(), queue.index(), currentEdit(), !hasUnsavedEdits());
+    }
+
+    /** Puts back the edits that were open when Android ended the app, before the file can be edited. */
+    private void finishRestoring() {
+        CensorSavedState.Restored restored = restoring;
+        restoring = null;
+        if (restored == null || restored.edit() == null) {
+            return;
+        }
+        restore(restored.edit());
+        if (restored.saved() && hasEdits()) {
+            savedRegions = new ArrayList<>(regions);
+            savedTimes = new ArrayList<>(times);
+            savedMotions = new ArrayList<>(motions);
+            savedCrop = crop;
+            savedEffect = effect.getValue();
+            bumpHistory();
+        }
     }
 
     /** The preview's longer side for this phone's heap. */
@@ -430,7 +485,12 @@ public class CensorViewModel extends AndroidViewModel {
                 renderedRegions = List.of();
                 fileName.postValue(name);
                 preview.postValue(decoded);
-                state.postValue(State.READY);
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    if (generation == photoGeneration.get()) {
+                        finishRestoring();
+                        state.setValue(State.READY);
+                    }
+                });
                 AppMetrics.censorLoad(AppMetrics.SUCCESS);
             } catch (UnsupportedMediaException e) {
                 SentryManager.logEvent("censor", "A photo could not be decoded for censoring.");
@@ -595,6 +655,7 @@ public class CensorViewModel extends AndroidViewModel {
     }
 
     private void reset() {
+        restoring = null;
         regions.clear();
         times.clear();
         motions.clear();

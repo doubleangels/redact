@@ -364,6 +364,31 @@ public class CensorFragmentTest {
     }
 
     @Test
+    public void edits_comeBack_afterAndroidEndsTheApp() throws Exception {
+        View root = openWithOneRegion();
+        vm.setCrop(com.doubleangels.redact.media.CensorRegion.rect(0f, 0f, 0.8f, 0.8f));
+        java.util.List<com.doubleangels.redact.media.CensorRegion> covered = vm.regions();
+        Uri source = vm.getSource();
+        idle();
+        android.os.Bundle kept = new android.os.Bundle();
+        controller.pause().stop().saveInstanceState(kept).destroy();
+
+        // A new activity from the kept state alone, as after the app was ended.
+        controller = Robolectric.buildActivity(MainActivity.class).setup(kept);
+        activity = controller.get();
+        vm = new ViewModelProvider(activity).get(CensorViewModel.class);
+        awaitMain(() -> vm.getState().getValue() == CensorViewModel.State.READY);
+        idle();
+
+        assertEquals(source, vm.getSource());
+        assertEquals(covered, vm.regions());
+        assertNotNull(vm.getCrop());
+        assertTrue(vm.hasUnsavedEdits());
+        assertFalse("there is nothing to undo to", vm.canUndo());
+        assertNotNull(root);
+    }
+
+    @Test
     public void duplicate_copiesTheSelectedRectangle_andSelectsTheCopy() throws Exception {
         View root = openWithOneRegion();
         selectArea(root, 0);
