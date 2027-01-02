@@ -740,4 +740,5 @@
     <string name="notification_censor_title">Скрытие Завершено</string>
     <string name="notification_censor_progress_title">Сохранение Видео со Скрытыми Областями…</string>
     <string name="share_first_items_only">Будут отправлены только первые %1$d файлов.</string>
+    <string name="clean_summary_kinds">В том числе: %1$s.</string>
 </resources>

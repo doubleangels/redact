@@ -690,4 +690,5 @@
     <string name="notification_censor_title">छिपाना पूरा हुआ</string>
     <string name="notification_censor_progress_title">छिपाया गया वीडियो सहेजा जा रहा है…</string>
     <string name="share_first_items_only">केवल पहली %1$d फ़ाइलें शेयर की जाएँगी।</string>
+    <string name="clean_summary_kinds">इनमें शामिल: %1$s।</string>
 </resources>

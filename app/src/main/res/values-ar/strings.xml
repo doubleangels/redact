@@ -790,4 +790,5 @@
     <string name="notification_censor_title">اكتمل الإخفاء</string>
     <string name="notification_censor_progress_title">جارٍ حفظ الفيديو المخفي الأجزاء…</string>
     <string name="share_first_items_only">ستتم مشاركة أول %1$d ملفًا فقط.</string>
+    <string name="clean_summary_kinds">ومنها: %1$s.</string>
 </resources>

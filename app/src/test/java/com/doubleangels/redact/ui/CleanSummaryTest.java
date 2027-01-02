@@ -50,6 +50,29 @@ public class CleanSummaryTest {
     }
 
     @Test
+    public void oneFile_namesTheKindsItCarried() {
+        assertEquals("Removed 9 metadata fields, including location. "
+                        + "Among them: Date & Time Taken, Camera & Phone, and Names & Authors.",
+                describe(res, new CleanStats(9, true, true, true, true)));
+        assertEquals("Removed 9 metadata fields. Among them: Camera & Phone.",
+                describe(res, new CleanStats(9, false, false, true, false)));
+    }
+
+    @Test
+    public void severalFiles_sayHowManyHadEachKind() {
+        assertEquals("Removed 7 metadata fields. 1 file had location. "
+                        + "Among them: Date & Time Taken (2) and Names & Authors (1).",
+                describe(res, new CleanStats(3, false, true, false, false),
+                        new CleanStats(4, true, true, false, true)));
+    }
+
+    @Test
+    public void theBriefOne_leavesTheKindsOut() {
+        assertEquals("Removed 9 metadata fields.", CleanSummary.of(
+                List.of(new CleanStats(9, false, true, true, true))).describeBriefly(res));
+    }
+
+    @Test
     public void nothingRemoved_saysNothingWasFound() {
         assertEquals("No identifying metadata was found.",
                 describe(res, new CleanStats(0, false), new CleanStats(0, false)));

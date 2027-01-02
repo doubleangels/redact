@@ -665,4 +665,5 @@
     <string name="notification_censor_title">가리기 완료</string>
     <string name="notification_censor_progress_title">일부를 가린 동영상 저장 중…</string>
     <string name="share_first_items_only">처음 %1$d개 파일만 공유됩니다.</string>
+    <string name="clean_summary_kinds">주요 항목: %1$s.</string>
 </resources>

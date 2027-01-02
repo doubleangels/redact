@@ -665,4 +665,5 @@
     <string name="notification_censor_title">遮蔽完成</string>
     <string name="notification_censor_progress_title">正在儲存遮蔽影片…</string>
     <string name="share_first_items_only">僅分享前 %1$d 個檔案。</string>
+    <string name="clean_summary_kinds">其中包括：%1$s。</string>
 </resources>
