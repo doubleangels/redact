@@ -653,7 +653,6 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
     <string name="clean_failed_reason_not_cleaned">Non è stato possibile pulirlo in modo sicuro, quindi non è stato salvato nulla.</string>
     <string name="clean_failed_retry">Riprova</string>
     <string name="scan_batch_title">File Selezionati</string>
-    <string name="scan_batch_location_files">File con posizione:</string>
     <string name="scan_batch_clean">Pulisci Questi File</string>
     <string name="button_paste_media">Incolla</string>
     <string name="scan_share_report">Condividi come Testo</string>
@@ -701,11 +700,6 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
         <item quantity="many">%1$d non sono stati letti</item>
         <item quantity="other">%1$d non sono stati letti</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="one">e altro %1$d</item>
-        <item quantity="many">e altri %1$d</item>
-        <item quantity="other">e altri %1$d</item>
-    </plurals>
     <string name="selection_locked">I file non si possono cambiare finché questo batch non è terminato.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="one">Annullato. Prima è stato salvato %1$d file.</item>
@@ -731,4 +725,8 @@ Attiva solo se vuoi mantenere la posizione intenzionalmente.</string>
         <item quantity="many">Pulisci %1$d File</item>
         <item quantity="other">Pulisci %1$d File</item>
     </plurals>
+    <string name="scan_file_nothing">Niente da rimuovere</string>
+    <string name="scan_file_unreadable">Non è stato possibile leggerlo</string>
+    <string name="scan_file_other">Altri dettagli</string>
+    <string name="scan_batch_files">Tocca un file per scansionarlo:</string>
 </resources>

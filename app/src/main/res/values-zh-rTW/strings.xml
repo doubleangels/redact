@@ -623,7 +623,6 @@
     <string name="clean_failed_reason_not_cleaned">無法安全清理，因此未儲存任何內容。</string>
     <string name="clean_failed_retry">重試</string>
     <string name="scan_batch_title">所選檔案</string>
-    <string name="scan_batch_location_files">含位置的檔案：</string>
     <string name="scan_batch_clean">清理這些檔案</string>
     <string name="button_paste_media">貼上</string>
     <string name="scan_share_report">以文字分享</string>
@@ -655,9 +654,6 @@
     <plurals name="scan_batch_unreadable">
         <item quantity="other">%1$d 個無法讀取</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="other">以及另外 %1$d 個</item>
-    </plurals>
     <string name="selection_locked">此批次完成前無法變更檔案。</string>
     <plurals name="status_cancelled_saved">
         <item quantity="other">已取消。先前已儲存 %1$d 個檔案。</item>
@@ -679,4 +675,8 @@
     <plurals name="scan_batch_clean_some">
         <item quantity="other">清理 %1$d 個檔案</item>
     </plurals>
+    <string name="scan_file_nothing">沒有可移除的內容</string>
+    <string name="scan_file_unreadable">無法讀取</string>
+    <string name="scan_file_other">其他資訊</string>
+    <string name="scan_batch_files">點按檔案即可掃描：</string>
 </resources>

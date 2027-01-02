@@ -623,7 +623,6 @@
     <string name="clean_failed_reason_not_cleaned">안전하게 정리할 수 없어 아무것도 저장하지 않았습니다.</string>
     <string name="clean_failed_retry">다시 시도</string>
     <string name="scan_batch_title">선택한 파일</string>
-    <string name="scan_batch_location_files">위치가 있는 파일:</string>
     <string name="scan_batch_clean">이 파일들 정리</string>
     <string name="button_paste_media">붙여넣기</string>
     <string name="scan_share_report">텍스트로 공유</string>
@@ -655,9 +654,6 @@
     <plurals name="scan_batch_unreadable">
         <item quantity="other">%1$d개를 읽을 수 없음</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="other">외 %1$d개</item>
-    </plurals>
     <string name="selection_locked">이 배치가 끝날 때까지 파일을 변경할 수 없습니다.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="other">취소되었습니다. 그 전에 파일 %1$d개가 저장되었습니다.</item>
@@ -679,4 +675,8 @@
     <plurals name="scan_batch_clean_some">
         <item quantity="other">파일 %1$d개 정리</item>
     </plurals>
+    <string name="scan_file_nothing">제거할 항목 없음</string>
+    <string name="scan_file_unreadable">읽을 수 없음</string>
+    <string name="scan_file_other">기타 정보</string>
+    <string name="scan_batch_files">파일을 탭하면 스캔합니다:</string>
 </resources>

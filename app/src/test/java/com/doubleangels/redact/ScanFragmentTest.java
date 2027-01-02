@@ -231,7 +231,39 @@ public class ScanFragmentTest {
     @Test
     public void pickingSeveralFiles_showsASummary_andCanSendThemToClean() throws Exception {
         File tagged = jpeg(true, true);
-        File plain = jpeg(false, false);
+        AlertDialog summary = pickSeveral(tagged, jpeg(false, false));
+        String message = ((TextView) summary.findViewById(R.id.batchScanSummary)).getText().toString();
+        assertTrue(message, message.startsWith("2 files checked:"));
+
+        // The plain one has nothing to remove, so only the other goes to Clean.
+        assertEquals(activity.getResources().getQuantityString(R.plurals.scan_batch_clean_some, 1, 1),
+                summary.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
+        summary.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        idle();
+        MainViewModel viewModel = new ViewModelProvider(activity).get(MainViewModel.class);
+        assertEquals(1, viewModel.getSelectedItems().getValue().size());
+        assertEquals(Uri.fromFile(tagged), viewModel.getSelectedItems().getValue().get(0).uri());
+    }
+
+    @Test
+    public void tappingAFileInTheSummary_scansIt() throws Exception {
+        File tagged = jpeg(true, true);
+        AlertDialog summary = pickSeveral(jpeg(false, false), tagged);
+        ViewGroup files = summary.findViewById(R.id.batchScanFiles);
+        assertEquals(2, files.getChildCount());
+        assertEquals(activity.getString(R.string.scan_file_nothing), ((TextView) files.getChildAt(0)
+                .findViewById(R.id.batchScanFileDetails)).getText().toString());
+
+        files.getChildAt(1).performClick();
+
+        assertFalse(summary.isShowing());
+        View v = scanView();
+        awaitMain(() -> contentShown(v));
+        assertTrue(((TextView) v.findViewById(R.id.heroFileName)).getText().toString().endsWith(tagged.getName()));
+    }
+
+    /** Picks both files at once and waits for the summary to have read them. */
+    private AlertDialog pickSeveral(File tagged, File plain) throws Exception {
         View v = scanView();
         v.findViewById(R.id.emptyStateSelectButton).performClick();
         idle();
@@ -246,18 +278,7 @@ public class ScanFragmentTest {
         awaitMain(() -> ShadowDialog.getLatestDialog() instanceof AlertDialog d
                 && d.getButton(AlertDialog.BUTTON_POSITIVE) != null
                 && d.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled());
-        AlertDialog summary = (AlertDialog) ShadowDialog.getLatestDialog();
-        String message = ((TextView) summary.findViewById(android.R.id.message)).getText().toString();
-        assertTrue(message, message.startsWith("2 files checked:"));
-
-        // The plain one has nothing to remove, so only the other goes to Clean.
-        assertEquals(activity.getResources().getQuantityString(R.plurals.scan_batch_clean_some, 1, 1),
-                summary.getButton(AlertDialog.BUTTON_POSITIVE).getText().toString());
-        summary.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        idle();
-        MainViewModel viewModel = new ViewModelProvider(activity).get(MainViewModel.class);
-        assertEquals(1, viewModel.getSelectedItems().getValue().size());
-        assertEquals(Uri.fromFile(tagged), viewModel.getSelectedItems().getValue().get(0).uri());
+        return (AlertDialog) ShadowDialog.getLatestDialog();
     }
 
     @Test

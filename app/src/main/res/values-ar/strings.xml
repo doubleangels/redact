@@ -698,7 +698,6 @@
     <string name="clean_failed_reason_not_cleaned">تعذّر تنظيفه بأمان، لذا لم يُحفظ شيء.</string>
     <string name="clean_failed_retry">إعادة المحاولة</string>
     <string name="scan_batch_title">الملفات المحددة</string>
-    <string name="scan_batch_location_files">ملفات تحتوي على موقع:</string>
     <string name="scan_batch_clean">تنظيف هذه الملفات</string>
     <string name="button_paste_media">لصق</string>
     <string name="scan_share_report">مشاركة كنص</string>
@@ -770,14 +769,6 @@
         <item quantity="many">%1$d تعذّرت قراءته</item>
         <item quantity="other">%1$d تعذّرت قراءته</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="zero">و%1$d غيرها</item>
-        <item quantity="one">و%1$d غيرها</item>
-        <item quantity="two">و%1$d غيرها</item>
-        <item quantity="few">و%1$d غيرها</item>
-        <item quantity="many">و%1$d غيرها</item>
-        <item quantity="other">و%1$d غيرها</item>
-    </plurals>
     <string name="selection_locked">لا يمكن تغيير الملفات حتى تنتهي هذه الدفعة.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="zero">تم الإلغاء. لم يُحفظ أي ملف (%1$d).</item>
@@ -809,4 +800,8 @@
         <item quantity="many">تنظيف %1$d ملفًا</item>
         <item quantity="other">تنظيف %1$d ملف</item>
     </plurals>
+    <string name="scan_file_nothing">لا شيء لإزالته</string>
+    <string name="scan_file_unreadable">تعذّرت قراءته</string>
+    <string name="scan_file_other">تفاصيل أخرى</string>
+    <string name="scan_batch_files">اضغط على ملف لمسحه:</string>
 </resources>

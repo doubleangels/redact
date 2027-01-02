@@ -653,7 +653,6 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
     <string name="clean_failed_reason_not_cleaned">Il n\'a pas pu être nettoyé en toute sécurité, donc rien n\'a été enregistré.</string>
     <string name="clean_failed_retry">Réessayer</string>
     <string name="scan_batch_title">Fichiers Sélectionnés</string>
-    <string name="scan_batch_location_files">Fichiers avec une position :</string>
     <string name="scan_batch_clean">Nettoyer Ces Fichiers</string>
     <string name="button_paste_media">Coller</string>
     <string name="scan_share_report">Partager en Texte</string>
@@ -701,11 +700,6 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
         <item quantity="many">%1$d n\'ont pas pu être lus</item>
         <item quantity="other">%1$d n\'ont pas pu être lus</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="one">et %1$d autre</item>
-        <item quantity="many">et %1$d autres</item>
-        <item quantity="other">et %1$d autres</item>
-    </plurals>
     <string name="selection_locked">Les fichiers ne peuvent pas être modifiés avant la fin de ce lot.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="one">Annulé. %1$d fichier a été enregistré avant.</item>
@@ -731,4 +725,8 @@ Activez ceci uniquement si vous souhaitez conserver la position volontairement.<
         <item quantity="many">Nettoyer %1$d Fichiers</item>
         <item quantity="other">Nettoyer %1$d Fichiers</item>
     </plurals>
+    <string name="scan_file_nothing">Rien à supprimer</string>
+    <string name="scan_file_unreadable">Lecture impossible</string>
+    <string name="scan_file_other">Autres informations</string>
+    <string name="scan_batch_files">Touchez un fichier pour le scanner :</string>
 </resources>

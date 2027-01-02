@@ -191,7 +191,7 @@ public class ScanFragment extends TabFragment {
                 scanUri(items.get(0).uri());
                 return;
             }
-            BatchScanSummary.show(this, items, this::openInCleanTab);
+            BatchScanSummary.show(this, items, this::openInCleanTab, item -> scanUri(item.uri()));
         });
     }
 

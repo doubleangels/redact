@@ -653,7 +653,6 @@ Ative apenas se quiser manter a localização de propósito.</string>
     <string name="clean_failed_reason_not_cleaned">Não foi possível limpá-lo com segurança, então nada foi salvo.</string>
     <string name="clean_failed_retry">Tentar Novamente</string>
     <string name="scan_batch_title">Arquivos Selecionados</string>
-    <string name="scan_batch_location_files">Arquivos com localização:</string>
     <string name="scan_batch_clean">Limpar Estes Arquivos</string>
     <string name="button_paste_media">Colar</string>
     <string name="scan_share_report">Compartilhar como Texto</string>
@@ -701,11 +700,6 @@ Ative apenas se quiser manter a localização de propósito.</string>
         <item quantity="many">%1$d não puderam ser lidos</item>
         <item quantity="other">%1$d não puderam ser lidos</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="one">e mais %1$d</item>
-        <item quantity="many">e mais %1$d</item>
-        <item quantity="other">e mais %1$d</item>
-    </plurals>
     <string name="selection_locked">Os arquivos não podem ser alterados até este lote terminar.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="one">Cancelado. %1$d arquivo foi salvo antes.</item>
@@ -731,4 +725,8 @@ Ative apenas se quiser manter a localização de propósito.</string>
         <item quantity="many">Limpar %1$d Arquivos</item>
         <item quantity="other">Limpar %1$d Arquivos</item>
     </plurals>
+    <string name="scan_file_nothing">Nada a remover</string>
+    <string name="scan_file_unreadable">Não foi possível ler</string>
+    <string name="scan_file_other">Outros detalhes</string>
+    <string name="scan_batch_files">Toque em um arquivo para escaneá-lo:</string>
 </resources>

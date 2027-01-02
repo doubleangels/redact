@@ -68,10 +68,10 @@ public class NewCleanAndScanFeaturesTest {
     @Test
     public void tally_countsEachKindOfDetail_andNamesTheFilesWithALocation() {
         BatchScanSummary.Tally tally = new BatchScanSummary.Tally();
-        tally.add("beach.jpg", new CleanStats(12, true, true, true, false));
-        tally.add("receipt.jpg", new CleanStats(3, false, true, false, true));
-        tally.add("clean.png", new CleanStats(0, false));
-        tally.add("broken.heic", null);
+        tally.add(new CleanStats(12, true, true, true, false));
+        tally.add(new CleanStats(3, false, true, false, true));
+        tally.add(new CleanStats(0, false));
+        tally.add(null);
 
         String text = tally.describe(app.getResources());
 
@@ -86,8 +86,6 @@ public class NewCleanAndScanFeaturesTest {
         assertTrue(text, text.contains("1 has a location"));
         assertTrue(text, text.contains("2 have a date"));
         assertTrue(text, text.contains("1 couldn't be read"));
-        assertTrue(text, text.contains("• beach.jpg"));
-        assertFalse(text, text.contains("receipt.jpg"));
     }
 
     @Test
@@ -98,15 +96,15 @@ public class NewCleanAndScanFeaturesTest {
     }
 
     @Test
-    public void tally_namesTenFilesAtMost() {
-        BatchScanSummary.Tally tally = new BatchScanSummary.Tally();
-        for (int i = 0; i < 13; i++) {
-            tally.add("photo" + i + ".jpg", new CleanStats(1, true));
-        }
-        String text = tally.describe(app.getResources());
-        assertTrue(text.contains("photo9.jpg"));
-        assertFalse(text.contains("photo10.jpg"));
-        assertTrue(text, text.contains("and 3 more"));
+    public void eachFilesRow_saysWhatItCarries() {
+        android.content.res.Resources res = app.getResources();
+        assertEquals("Location · Camera & Phone",
+                BatchScanSummary.details(res, new CleanStats(4, true, false, true, false)));
+        assertEquals("Date & Time Taken · Names & Authors",
+                BatchScanSummary.details(res, new CleanStats(4, false, true, false, true)));
+        assertEquals("Other details", BatchScanSummary.details(res, new CleanStats(2, false)));
+        assertEquals("Nothing to remove", BatchScanSummary.details(res, new CleanStats(0, false)));
+        assertEquals("Couldn't be read", BatchScanSummary.details(res, null));
     }
 
     // ---- failed files -------------------------------------------------------------------------

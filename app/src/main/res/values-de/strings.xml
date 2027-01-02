@@ -637,7 +637,6 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
     <string name="clean_failed_reason_not_cleaned">Sie konnte nicht sicher bereinigt werden, daher wurde nichts gespeichert.</string>
     <string name="clean_failed_retry">Erneut Versuchen</string>
     <string name="scan_batch_title">Ausgewählte Dateien</string>
-    <string name="scan_batch_location_files">Dateien mit Standort:</string>
     <string name="scan_batch_clean">Diese Dateien Bereinigen</string>
     <string name="button_paste_media">Einfügen</string>
     <string name="scan_share_report">Als Text Teilen</string>
@@ -677,10 +676,6 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
         <item quantity="one">%1$d konnte nicht gelesen werden</item>
         <item quantity="other">%1$d konnten nicht gelesen werden</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="one">und %1$d weitere</item>
-        <item quantity="other">und %1$d weitere</item>
-    </plurals>
     <string name="selection_locked">Die Dateien können erst geändert werden, wenn dieser Stapel fertig ist.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="one">Abgebrochen. %1$d Datei wurde vorher gespeichert.</item>
@@ -704,4 +699,8 @@ Nur aktivieren, wenn Sie den Standort absichtlich behalten möchten.</string>
         <item quantity="one">%1$d Datei Bereinigen</item>
         <item quantity="other">%1$d Dateien Bereinigen</item>
     </plurals>
+    <string name="scan_file_nothing">Nichts zu entfernen</string>
+    <string name="scan_file_unreadable">Konnte nicht gelesen werden</string>
+    <string name="scan_file_other">Andere Angaben</string>
+    <string name="scan_batch_files">Tippe auf eine Datei, um sie zu scannen:</string>
 </resources>

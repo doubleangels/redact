@@ -638,7 +638,6 @@
     <string name="clean_failed_reason_not_cleaned">इसे सुरक्षित रूप से साफ़ नहीं किया जा सका, इसलिए कुछ भी सहेजा नहीं गया।</string>
     <string name="clean_failed_retry">फिर से कोशिश करें</string>
     <string name="scan_batch_title">चुनी गई फ़ाइलें</string>
-    <string name="scan_batch_location_files">स्थान वाली फ़ाइलें:</string>
     <string name="scan_batch_clean">इन फ़ाइलों को साफ़ करें</string>
     <string name="button_paste_media">पेस्ट करें</string>
     <string name="scan_share_report">टेक्स्ट के रूप में शेयर करें</string>
@@ -678,10 +677,6 @@
         <item quantity="one">%1$d पढ़ी नहीं जा सकी</item>
         <item quantity="other">%1$d पढ़ी नहीं जा सकीं</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="one">और %1$d</item>
-        <item quantity="other">और %1$d</item>
-    </plurals>
     <string name="selection_locked">यह बैच पूरा होने तक फ़ाइलें बदली नहीं जा सकतीं।</string>
     <plurals name="status_cancelled_saved">
         <item quantity="one">रद्द किया गया। उससे पहले %1$d फ़ाइल सहेजी गई।</item>
@@ -705,4 +700,8 @@
         <item quantity="one">%1$d फ़ाइल साफ़ करें</item>
         <item quantity="other">%1$d फ़ाइलें साफ़ करें</item>
     </plurals>
+    <string name="scan_file_nothing">हटाने के लिए कुछ नहीं</string>
+    <string name="scan_file_unreadable">पढ़ा नहीं जा सका</string>
+    <string name="scan_file_other">अन्य विवरण</string>
+    <string name="scan_batch_files">स्कैन करने के लिए किसी फ़ाइल पर टैप करें:</string>
 </resources>

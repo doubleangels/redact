@@ -624,7 +624,6 @@
     <string name="clean_failed_reason_not_cleaned">安全にクリーンできなかったため、何も保存されていません。</string>
     <string name="clean_failed_retry">再試行</string>
     <string name="scan_batch_title">選択したファイル</string>
-    <string name="scan_batch_location_files">位置情報を含むファイル:</string>
     <string name="scan_batch_clean">これらのファイルをクリーン</string>
     <string name="button_paste_media">貼り付け</string>
     <string name="scan_share_report">テキストとして共有</string>
@@ -656,9 +655,6 @@
     <plurals name="scan_batch_unreadable">
         <item quantity="other">%1$d 件は読み込めませんでした</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="other">ほか %1$d 件</item>
-    </plurals>
     <string name="selection_locked">このバッチが終わるまでファイルは変更できません。</string>
     <plurals name="status_cancelled_saved">
         <item quantity="other">キャンセルしました。それまでに %1$d 件のファイルを保存しました。</item>
@@ -680,4 +676,8 @@
     <plurals name="scan_batch_clean_some">
         <item quantity="other">%1$d 件のファイルをクリーン</item>
     </plurals>
+    <string name="scan_file_nothing">削除するものなし</string>
+    <string name="scan_file_unreadable">読み取れませんでした</string>
+    <string name="scan_file_other">その他の情報</string>
+    <string name="scan_batch_files">ファイルをタップするとスキャンします：</string>
 </resources>

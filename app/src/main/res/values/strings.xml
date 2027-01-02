@@ -655,7 +655,6 @@
     <string name="clean_failed_reason_not_cleaned">It couldn\'t be cleaned safely, so nothing was saved.</string>
     <string name="clean_failed_retry">Retry Failed</string>
     <string name="scan_batch_title">Selected Files</string>
-    <string name="scan_batch_location_files">Files with a location:</string>
     <string name="scan_batch_clean">Clean These Files</string>
     <string name="button_paste_media">Paste</string>
     <string name="scan_share_report">Share as Text</string>
@@ -695,10 +694,6 @@
         <item quantity="one">%1$d couldn\'t be read</item>
         <item quantity="other">%1$d couldn\'t be read</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="one">and %1$d more</item>
-        <item quantity="other">and %1$d more</item>
-    </plurals>
     <string name="selection_locked">Files can\'t be changed until this batch finishes.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="one">Cancelled. %1$d file was saved first.</item>
@@ -722,4 +717,8 @@
         <item quantity="one">Clean %1$d File</item>
         <item quantity="other">Clean %1$d Files</item>
     </plurals>
+    <string name="scan_file_nothing">Nothing to remove</string>
+    <string name="scan_file_unreadable">Couldn\'t be read</string>
+    <string name="scan_file_other">Other details</string>
+    <string name="scan_batch_files">Tap a file to scan it:</string>
 </resources>

@@ -668,7 +668,6 @@
     <string name="clean_failed_reason_not_cleaned">Файл не удалось безопасно очистить, поэтому ничего не сохранено.</string>
     <string name="clean_failed_retry">Повторить</string>
     <string name="scan_batch_title">Выбранные Файлы</string>
-    <string name="scan_batch_location_files">Файлы с местоположением:</string>
     <string name="scan_batch_clean">Очистить Эти Файлы</string>
     <string name="button_paste_media">Вставить</string>
     <string name="scan_share_report">Поделиться Текстом</string>
@@ -724,12 +723,6 @@
         <item quantity="many">%1$d не удалось прочитать</item>
         <item quantity="other">%1$d не удалось прочитать</item>
     </plurals>
-    <plurals name="scan_batch_more">
-        <item quantity="one">и ещё %1$d</item>
-        <item quantity="few">и ещё %1$d</item>
-        <item quantity="many">и ещё %1$d</item>
-        <item quantity="other">и ещё %1$d</item>
-    </plurals>
     <string name="selection_locked">Файлы нельзя изменить, пока не завершится этот пакет.</string>
     <plurals name="status_cancelled_saved">
         <item quantity="one">Отменено. До этого сохранён %1$d файл.</item>
@@ -757,4 +750,8 @@
         <item quantity="many">Очистить %1$d Файлов</item>
         <item quantity="other">Очистить %1$d Файла</item>
     </plurals>
+    <string name="scan_file_nothing">Удалять нечего</string>
+    <string name="scan_file_unreadable">Не удалось прочитать</string>
+    <string name="scan_file_other">Другие сведения</string>
+    <string name="scan_batch_files">Нажмите на файл, чтобы просканировать его:</string>
 </resources>
